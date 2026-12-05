@@ -5,6 +5,7 @@ import { Avatar, AppText, AppPressable, Button, colors, radii, spacing, ProBadge
 import { MessageCircle, Store, Star } from 'lucide-react-native';
 import { formatDate, formatListingWhatsAppOrderMessage, buildWhatsAppLink, Haptics } from '@daloa/utils';
 import { useAuth } from '../../context/AuthContext';
+import { userBehaviorService } from '../../services/userBehaviorService';
 
 interface ListingSellerBoxProps {
   seller: any;
@@ -21,12 +22,25 @@ interface ListingSellerBoxProps {
 export const ListingSellerBox: React.FC<ListingSellerBoxProps> = ({ seller, isPro, listing }) => {
   const router = useRouter();
   const accent = useAccent();
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
   const shopName = seller?.shop_name || seller?.full_name || 'Boutique Partenaire';
   const memberSince = seller?.created_at ? formatDate(seller.created_at) : null;
   const rating = seller?.rating != null ? Number(seller.rating) : null;
   const reviewCount = seller?.review_count ?? 0;
+
+  const trackContact = (channel: 'whatsapp' | 'message') =>
+    userBehaviorService.trackInteraction(
+      {
+        type: 'contact',
+        listingId: listing?.id,
+        price: listing?.price,
+        district: listing?.district ?? undefined,
+        channel,
+        source: listing ? 'listing' : 'shop',
+      },
+      user?.id
+    );
 
   const goToShop = () => seller?.id && router.push(`/seller/${seller.id}` as any);
 
@@ -37,6 +51,7 @@ export const ListingSellerBox: React.FC<ListingSellerBoxProps> = ({ seller, isPr
       router.push('/auth/login' as any);
       return;
     }
+    trackContact('message');
     router.push({
       pathname: `/chat/${seller.id}` as any,
       params: {
@@ -64,7 +79,10 @@ export const ListingSellerBox: React.FC<ListingSellerBoxProps> = ({ seller, isPr
       : `Bonjour ${shopName}, je suis intéressé(e) par vos articles sur DaloaMarket.`;
 
     const link = buildWhatsAppLink(seller.phone, message);
-    if (link) Linking.openURL(link);
+    if (link) {
+      trackContact('whatsapp');
+      Linking.openURL(link);
+    }
   };
 
   return (

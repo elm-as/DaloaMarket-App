@@ -27,6 +27,8 @@ export interface UserInteraction {
   title?: string;
   district?: string;
   searchQuery?: string;
+  channel?: 'whatsapp' | 'message';
+  source?: 'listing' | 'shop';
   timestamp: number;
 }
 
@@ -148,6 +150,9 @@ class UserBehaviorService {
           price: fullInteraction.price,
           district: fullInteraction.district,
           searchQuery: fullInteraction.searchQuery,
+          channel: fullInteraction.channel,
+          source: fullInteraction.source,
+          platform: 'mobile',
         },
       });
     }

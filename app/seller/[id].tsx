@@ -13,6 +13,8 @@ import {
   ArrowLeft, Share2, MapPin, Store, Package, Star, ShieldCheck, AlertCircle,
 } from 'lucide-react-native';
 import { ListingCard } from '../../src/components/ListingCard';
+import { useAuth } from '../../src/context/AuthContext';
+import { userBehaviorService } from '../../src/services/userBehaviorService';
 import { formatWhatsAppPhone, formatShopWhatsAppShareMessage, buildWhatsAppLink, Haptics } from '@daloa/utils';
 
 const BANNER_FALLBACK = 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&q=80';
@@ -23,6 +25,7 @@ export default function SellerShopScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const accent = useAccent();
+  const { user } = useAuth();
 
   const [seller, setSeller] = useState<SellerInfo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -134,7 +137,10 @@ export default function SellerShopScreen() {
       seller?.phone,
       `Bonjour ${seller?.shop_name || seller?.full_name}, je visite votre boutique sur DaloaMarket.`
     );
-    if (link) Linking.openURL(link);
+    if (link) {
+      userBehaviorService.trackInteraction({ type: 'contact', channel: 'whatsapp', source: 'shop' }, user?.id);
+      Linking.openURL(link);
+    }
   };
 
   if (isLoading) {
