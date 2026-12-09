@@ -9,10 +9,9 @@ import { supabase, authService, useActiveOrdersCount } from '@daloa/api';
 import { colors, useAccent, ConfirmDialog, showAlert } from '@daloa/ui';
 import { Haptics } from '@daloa/utils';
 import { ProfileGuestView } from '../../src/components/profile/ProfileGuestView';
-import { ProfileHero } from '../../src/components/profile/ProfileHero';
+import { ProfileMoiHeader } from '../../src/components/profile/ProfileMoiHeader';
 import { ProfileAlertsBanner } from '../../src/components/profile/ProfileAlertsBanner';
 import { ProfileProBanner } from '../../src/components/profile/ProfileProBanner';
-import { ProfileQuickActions } from '../../src/components/profile/ProfileQuickActions';
 import { ProfileMenuSections } from '../../src/components/profile/ProfileMenuSections';
 
 export default function ProfileScreen() {
@@ -171,7 +170,6 @@ export default function ProfileScreen() {
     user?.user_metadata?.full_name ||
     (user?.email && !user.email.includes('@daloamarket.ci') ? user.email.split('@')[0] : '') ||
     'Commerçant Daloa';
-  const displayPhone = profile?.phone || user?.user_metadata?.phone || '';
   const displayAvatar = profile?.avatar_url || user?.user_metadata?.avatar_url;
 
   return (
@@ -183,33 +181,27 @@ export default function ProfileScreen() {
           <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} tintColor={accent.DEFAULT} />
         }
       >
-        {/* 1. Hero identity banner */}
-        <ProfileHero
+        <ProfileMoiHeader
           displayName={displayName}
           avatarUrl={displayAvatar}
-          phone={displayPhone}
           district={profile?.district}
+          memberSince={(profile as any)?.created_at || user.created_at}
           rating={profile?.rating}
           isPro={isPro}
+          isUploadingAvatar={isUploadingAvatar}
+          activeOrders={activeOrders?.total ?? 0}
+          listingsCount={stats.activeCount}
+          soldCount={stats.soldCount}
+          onEditAvatar={handlePickAvatar}
           onOpenSettings={() => router.push('/settings' as any)}
           onOpenAdmin={isAdmin ? () => router.push('/admin' as any) : undefined}
-          onEditAvatar={handlePickAvatar}
-          isUploadingAvatar={isUploadingAvatar}
-          stats={[
-            { label: 'En vente', value: stats.activeCount, onPress: () => router.push('/seller/my-listings?tab=active' as any) },
-            { label: 'Vendues', value: stats.soldCount, onPress: () => router.push('/seller/my-listings?tab=sold' as any) },
-            { label: 'Avis', value: stats.reviewCount },
-          ]}
-        />
-
-        {/* 2. Raccourcis : une carte qui déborde sur le bandeau, tout visible */}
-        <ProfileQuickActions
-          onOpenMyListings={() => router.push('/seller/my-listings' as any)}
           onOpenOrders={() => router.push('/(tabs)/orders' as any)}
+          onOpenFavorites={() => router.push('/favorites' as any)}
+          onOpenShop={() => router.push('/seller/my-listings' as any)}
+          onOpenExpress={() => router.push('/express' as any)}
+          onOpenAddress={() => router.push('/settings/account' as any)}
           onOpenDeliverers={() => router.push('/affiliations' as any)}
-          onOpenShop={() => router.push('/settings/shop' as any)}
-          onShareShopWhatsApp={handleShareShopWhatsApp}
-          activeOrdersCount={activeOrders?.total ?? 0}
+          onShareShop={handleShareShopWhatsApp}
         />
 
         {/* 3. Alertes proactives (GPS ou Payout manquant) */}
