@@ -38,8 +38,10 @@ import { OwnerActionSheet } from '../../src/components/listing-detail/OwnerActio
 import { getRecommendationsForUser, getTrendingRecommendations } from '../../src/lib/recommendationEngine';
 import { userBehaviorService } from '../../src/services/userBehaviorService';
 
+import { useScreenTop } from '../../src/hooks/useScreenTop';
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
+  const screenTop = useScreenTop();
   const router = useRouter();
   const { user, profile } = useAuth();
   const district: string = (profile as any)?.district ? `${(profile as any).district}, Daloa` : 'Daloa';
@@ -256,7 +258,7 @@ export default function HomeScreen() {
   return (
     <View style={[styles.rootContainer, { paddingTop: insets.top }]}>
       {/* En-tête (maquette Accueil) : où l'on est livré, commandes, panier, puis la recherche */}
-      <View style={styles.appBar}>
+      <View style={[styles.appBar, { paddingTop: screenTop - insets.top }]}>
         <View style={styles.topRow}>
           <AppPressable
             haptic="none"

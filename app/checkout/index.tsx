@@ -26,6 +26,7 @@ import { CheckoutStepLocation } from '../../src/components/checkout/CheckoutStep
 import { CheckoutStepPayment } from '../../src/components/checkout/CheckoutStepPayment';
 import { useCheckoutState } from '../../src/components/checkout/useCheckoutState';
 
+import { useScreenTop } from '../../src/hooks/useScreenTop';
 const FALLBACK_PHOTO =
   'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80';
 
@@ -34,6 +35,7 @@ export default function CheckoutScreen() {
   const router = useRouter();
   const accent = useAccent();
   const insets = useSafeAreaInsets();
+  const screenTop = useScreenTop();
   const { listingId, variantId, qty, quantity: qtyParam, cart } = useLocalSearchParams<{
     listingId?: string;
     variantId?: string;
@@ -175,7 +177,7 @@ export default function CheckoutScreen() {
 
   return (
     <KeyboardScreen>
-      <View style={[styles.container, { paddingTop: insets.top + spacing[2] }]}>
+      <View style={[styles.container, { paddingTop: screenTop }]}>
         <View style={styles.header}>
           <AppPressable
             onPress={() => (state.step === 2 ? leaveAddress() : router.back())}

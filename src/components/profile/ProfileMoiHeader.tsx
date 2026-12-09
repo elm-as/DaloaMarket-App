@@ -19,6 +19,7 @@ import {
 import { AppPressable, AppText, Avatar, ProBadge, colors, spacing, typography } from '@daloa/ui';
 import { Haptics } from '@daloa/utils';
 
+import { useScreenTop } from '../../hooks/useScreenTop';
 type Row = { label: string; value?: string; icon: React.ComponentType<any>; onPress: () => void };
 
 interface Props {
@@ -53,6 +54,7 @@ const INVITE_MESSAGE =
  */
 export function ProfileMoiHeader(p: Props) {
   const insets = useSafeAreaInsets();
+  const screenTop = useScreenTop();
   const since = p.memberSince
     ? new Date(p.memberSince).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
     : null;
@@ -82,7 +84,7 @@ export function ProfileMoiHeader(p: Props) {
   };
 
   return (
-    <View style={[styles.wrap, { paddingTop: insets.top + spacing[2] }]}>
+    <View style={[styles.wrap, { paddingTop: screenTop }]}>
       <View style={styles.topRow}>
         <AppText variant="h2" style={styles.title}>Moi</AppText>
         {p.onOpenAdmin && (

@@ -132,7 +132,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="search"
         options={{
-          title: 'Recherche',
+          title: 'Explorer',
           tabBarIcon: ({ focused }) => (
             <TabItemView icon={Search} label="Explorer" focused={focused} />
           ),
@@ -203,7 +203,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profil',
+          title: 'Moi',
           tabBarIcon: ({ focused }) => (
             <TabItemView icon={User} label="Profil" focused={focused} />
           ),

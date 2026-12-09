@@ -10,6 +10,7 @@ import { MessageSquare, ArrowLeft } from 'lucide-react-native';
 import { formatRelativeTime } from '@daloa/utils';
 import { AuthGuardView } from '../../src/components/common/AuthGuardView';
 
+import { useScreenTop } from '../../src/hooks/useScreenTop';
 /**
  * Messages (maquette Messages) : une liste simple sur fond blanc. Chaque
  * ligne montre la personne, l'article concerné en vignette, le dernier
@@ -19,6 +20,7 @@ export default function ChatListScreen({ isTab = false }: { isTab?: boolean }) {
   const router = useRouter();
   const accent = useAccent();
   const insets = useSafeAreaInsets();
+  const screenTop = useScreenTop();
   const { user } = useAuth();
   const { data: conversations, isLoading, refetch, isRefetching } = useConversations(user?.id);
 
@@ -35,7 +37,7 @@ export default function ChatListScreen({ isTab = false }: { isTab?: boolean }) {
   const list = conversations || [];
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + spacing[2] }]}>
+    <View style={[styles.container, { paddingTop: screenTop }]}>
       <View style={styles.header}>
         {!isTab && (
           <AppPressable onPress={() => router.back()} style={styles.backBtn} accessibilityLabel="Retour">

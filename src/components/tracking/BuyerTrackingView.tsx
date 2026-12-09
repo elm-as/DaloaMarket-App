@@ -10,6 +10,7 @@ import { LiveTrackingMap } from '../maps/LiveTrackingMap';
 import { useLiveDriverLocation } from '../../hooks/useLiveDriverLocation';
 import { getBuyerTrackingState, type GroupedProgress } from './trackingState';
 
+import { useScreenTop } from '../../hooks/useScreenTop';
 interface BuyerTrackingViewProps {
   order: any;
   grouped?: (GroupedProgress & { stops?: any[] }) | null;
@@ -30,6 +31,7 @@ interface BuyerTrackingViewProps {
  */
 export function BuyerTrackingView({ order, grouped, onBack, onCancel, onReportProblem, banner, children }: BuyerTrackingViewProps) {
   const insets = useSafeAreaInsets();
+  const screenTop = useScreenTop();
   const { height } = useWindowDimensions();
   const assignment = order.delivery_assignment;
   const driver = order.delivery_person;
@@ -88,7 +90,7 @@ export function BuyerTrackingView({ order, grouped, onBack, onCancel, onReportPr
 
       <AppPressable
         onPress={onBack}
-        style={[styles.backBtn, { top: insets.top + spacing[2] }, !showMap && styles.backBtnFlat]}
+        style={[styles.backBtn, { top: screenTop }, !showMap && styles.backBtnFlat]}
         accessibilityLabel="Retour"
       >
         <ArrowLeft size={20} color={colors.text.DEFAULT} />

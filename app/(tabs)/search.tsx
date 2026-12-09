@@ -19,12 +19,14 @@ import { VariantPickerSheet } from '../../src/components/listing-detail/VariantP
 import { OwnerActionSheet } from '../../src/components/listing-detail/OwnerActionSheet';
 import { filterAndRankListings } from '../../src/components/search/search-relevance';
 
+import { useScreenTop } from '../../src/hooks/useScreenTop';
 const EMPTY_FILTERS: SearchFilterValues = {
   category: null, district: null, condition: null, minPrice: '', maxPrice: '',
 };
 
 export default function SearchScreen() {
   const insets = useSafeAreaInsets();
+  const screenTop = useScreenTop();
   const router = useRouter();
   const { items, addToCart, updateQuantity, setListingVariants } = useCart();
   const { isFavorited, toggleFavorite } = useFavorites();
@@ -194,7 +196,7 @@ export default function SearchScreen() {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={[styles.container, { paddingTop: screenTop }]}>
       {/* 1. Header & Filtres Rapides */}
       <SearchTopBar
         searchQuery={searchQuery}

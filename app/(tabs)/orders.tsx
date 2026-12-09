@@ -10,12 +10,14 @@ import { AuthGuardView } from '../../src/components/common/AuthGuardView';
 import { LiveOrderCard, PastOrderCard, isOrderLive } from '../../src/components/orders/OrderListCards';
 import { safeBack } from '../../src/utils/navigation';
 
+import { useScreenTop } from '../../src/hooks/useScreenTop';
 /**
  * Mes commandes (maquette Commandes) : achats ou ventes, puis « En cours »
  * en premier avec une phrase d'état et une barre, et « Terminées » dessous.
  */
 export default function OrdersScreen() {
   const insets = useSafeAreaInsets();
+  const screenTop = useScreenTop();
   const router = useRouter();
   const accent = useAccent();
   const { user, isAuthenticated } = useAuth();
@@ -38,7 +40,7 @@ export default function OrdersScreen() {
   }
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + spacing[2] }]}>
+    <View style={[styles.container, { paddingTop: screenTop }]}>
       <View style={styles.header}>
         <AppPressable onPress={() => safeBack(router, '/(tabs)')} style={styles.backBtn} accessibilityLabel="Retour">
           <ArrowLeft size={20} color={colors.text.DEFAULT} />

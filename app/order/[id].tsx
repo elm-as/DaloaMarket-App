@@ -43,6 +43,7 @@ import { orderTrackingStyles as styles } from '../../src/components/orders/order
 import { JustOrderedBanner } from '../../src/components/orders/JustOrderedBanner';
 import { BuyerTrackingView } from '../../src/components/tracking/BuyerTrackingView';
 
+import { useScreenTop } from '../../src/hooks/useScreenTop';
 /** Motifs les plus fréquents : un tap suffit, le détail reste facultatif. */
 const DISPUTE_REASONS = ['Article différent', 'Article abîmé', 'Article manquant', 'Livreur injoignable', 'Autre problème'];
 
@@ -50,6 +51,7 @@ export default function OrderTrackingScreen() {
   const { id, justOrdered } = useLocalSearchParams<{ id: string; justOrdered?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const screenTop = useScreenTop();
   const accent = useAccent();
   const { user } = useAuth();
 
@@ -270,7 +272,7 @@ export default function OrderTrackingScreen() {
   if (isLoading || (!order && !isError)) {
     return (
       <View style={[styles.container, { paddingTop: 0 }]}>
-        <View style={[styles.header, { paddingTop: insets.top + spacing[2] }]}>
+        <View style={[styles.header, { paddingTop: screenTop }]}>
           <AppPressable onPress={() => router.back()} rippleBorderless style={styles.backBtn} accessibilityLabel="Retour">
             <ArrowLeft size={20} color={colors.text.DEFAULT} />
           </AppPressable>
@@ -287,7 +289,7 @@ export default function OrderTrackingScreen() {
   if (isError || !order) {
     return (
       <View style={[styles.container, { paddingTop: 0 }]}>
-        <View style={[styles.header, { paddingTop: insets.top + spacing[2] }]}>
+        <View style={[styles.header, { paddingTop: screenTop }]}>
           <AppPressable onPress={() => router.back()} rippleBorderless style={styles.backBtn} accessibilityLabel="Retour">
             <ArrowLeft size={20} color={colors.text.DEFAULT} />
           </AppPressable>
@@ -413,7 +415,7 @@ export default function OrderTrackingScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, { paddingTop: insets.top + spacing[2] }]}>
+      <View style={[styles.header, { paddingTop: screenTop }]}>
         <AppPressable onPress={() => router.back()} rippleBorderless style={styles.backBtn} accessibilityLabel="Retour">
           <ArrowLeft size={20} color={colors.text.DEFAULT} />
         </AppPressable>

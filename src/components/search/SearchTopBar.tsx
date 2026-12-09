@@ -133,7 +133,7 @@ export const SearchTopBar: React.FC<SearchTopBarProps> = ({
 };
 
 const styles = StyleSheet.create({
-  wrapper: { paddingHorizontal: spacing[4], paddingTop: spacing[2], gap: spacing[3], backgroundColor: colors.bg.DEFAULT },
+  wrapper: { paddingHorizontal: spacing[4], gap: spacing[3], backgroundColor: colors.bg.DEFAULT },
   title: { fontSize: 24, fontFamily: typography.families.extrabold },
   searchRow: { flexDirection: 'row', gap: spacing[2] },
   searchField: {

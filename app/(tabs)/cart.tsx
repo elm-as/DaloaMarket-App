@@ -10,6 +10,7 @@ import { PRICING_CONFIG, calculateGroupedDeliveryQuote } from '@daloa/config';
 import { formatFCFA, Haptics } from '@daloa/utils';
 import { useAuth } from '../../src/context/AuthContext';
 
+import { useScreenTop } from '../../src/hooks/useScreenTop';
 type ShopGroup = { sellerId: string; name: string; district?: string | null; items: CartItem[] };
 
 /**
@@ -20,6 +21,7 @@ type ShopGroup = { sellerId: string; name: string; district?: string | null; ite
  */
 export default function CartScreen() {
   const insets = useSafeAreaInsets();
+  const screenTop = useScreenTop();
   const router = useRouter();
   const accent = useAccent();
   const { isAuthenticated } = useAuth();
@@ -63,7 +65,7 @@ export default function CartScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + spacing[2] }]}>
+    <View style={[styles.container, { paddingTop: screenTop }]}>
       <View style={styles.header}>
         <AppPressable onPress={() => router.back()} style={styles.backBtn} accessibilityLabel="Retour">
           <ArrowLeft size={20} color={colors.text.DEFAULT} />

@@ -16,12 +16,14 @@ import { useAuth } from '../../src/context/AuthContext';
 import { userBehaviorService } from '../../src/services/userBehaviorService';
 import { formatWhatsAppPhone, formatShopWhatsAppShareMessage, buildWhatsAppLink, Haptics } from '@daloa/utils';
 
+import { useScreenTop } from '../../src/hooks/useScreenTop';
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default function SellerShopScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const screenTop = useScreenTop();
   const accent = useAccent();
   const { user } = useAuth();
 
@@ -191,7 +193,7 @@ export default function SellerShopScreen() {
           {seller.shop_banner_url ? (
             <Image source={{ uri: seller.shop_banner_url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
           ) : null}
-          <View style={[styles.bannerControls, { paddingTop: insets.top + spacing[2] }]}>
+          <View style={[styles.bannerControls, { paddingTop: screenTop }]}>
             <AppPressable onPress={() => router.back()} style={styles.controlBtn} accessibilityLabel="Retour">
               <ArrowLeft size={20} color={colors.text.DEFAULT} />
             </AppPressable>
