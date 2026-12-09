@@ -112,6 +112,16 @@ export function useActiveOrdersCount(userId?: string | null) {
   });
 }
 
+/** Dernier achat en cours, pour la carte de suivi de l'accueil. */
+export function useLatestActiveBuyerOrder(userId?: string | null) {
+  return useQuery({
+    queryKey: ['latest_active_buyer_order', userId],
+    queryFn: () => (userId ? ordersService.getLatestActiveBuyerOrder(userId) : null),
+    enabled: Boolean(userId),
+    refetchInterval: 30000,
+  });
+}
+
 export function useOrderDetail(orderId?: string | null) {
   return useQuery({
     queryKey: ['order', orderId],

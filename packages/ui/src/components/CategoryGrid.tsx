@@ -82,7 +82,7 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
             ]}
           >
             <LayoutGrid
-              size={17}
+              size={24}
               color={selectedCategory === null ? colors.text.inverse : colors.grey[600]}
               strokeWidth={2.5}
             />
@@ -118,7 +118,7 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
               ]}
             >
               <IconComponent
-                size={17}
+                size={24}
                 color={isSelected ? colors.text.inverse : cat.color || colors.primary.DEFAULT}
                 strokeWidth={2}
               />
@@ -138,40 +138,33 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
   );
 };
 
+/* Maquette Accueil : tuiles carrées arrondies de 56 px, sans cadre, libellé dessous. */
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: spacing[3],
-    paddingVertical: 6,
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[1],
     gap: spacing[2],
   },
   itemCard: {
     alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.bg.surface,
-    borderWidth: 1,
-    borderColor: colors.border.DEFAULT,
-    borderRadius: radii.xl,
-    paddingVertical: spacing[2],
-    paddingHorizontal: spacing[3],
-    minWidth: 70,
-    gap: 5,
-    overflow: 'hidden',
+    width: 68,
+    gap: 6,
+    paddingVertical: 2,
   },
-  itemCardSelected: {
-    borderColor: colors.primary.DEFAULT,
-    backgroundColor: colors.primary[50],
-  },
+  itemCardSelected: {},
   iconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.full,
+    width: 56,
+    height: 56,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
   label: {
-    fontFamily: typography.families.bold,
+    fontSize: 11,
+    fontFamily: typography.families.medium,
   },
   labelSelected: {
-    fontFamily: typography.families.black,
+    fontSize: 11,
+    fontFamily: typography.families.bold,
   },
 });

@@ -216,6 +216,30 @@ export const ordersService = {
     return { buying, selling, total: buying + selling };
   },
 
+  /**
+   * Dernier achat en cours de l'acheteur, pour la carte « commande en cours »
+   * de l'accueil. Léger : juste de quoi dire où en est la commande.
+   */
+  async getLatestActiveBuyerOrder(userId: string): Promise<any | null> {
+    const { data, error } = await supabase
+      .from('orders')
+      .select(
+        'id, status, payment_method, delivery_mode, delivery_address, delivery_lat, delivery_lng, total_amount, created_at, seller:seller_id(shop_name, full_name), delivery_assignments(id, status, pickup_confirmed_by_seller, delivery_person_id, current_driver_lat, current_driver_lng)'
+      )
+      .eq('buyer_id', userId)
+      .in('status', ['pending', 'paid', 'confirmed', 'in_transit'])
+      .order('created_at', { ascending: false })
+      .limit(5);
+    if (error) throw error;
+    // Une commande en ligne « pending » n'est pas encore payée : ce n'est pas un suivi.
+    const active = (data || []).find(
+      (o: any) => o.status !== 'pending' || o.payment_method === 'cod' || o.payment_method === 'cash_at_shop'
+    ) as any;
+    if (!active) return null;
+    const a = Array.isArray(active.delivery_assignments) ? active.delivery_assignments[0] : active.delivery_assignments;
+    return { ...active, delivery_assignment: a || null };
+  },
+
   /** Récupère le détail complet d'une commande. */
   async getOrderById(orderId: string): Promise<OrderWithDetails> {
     let rawData: any = null;

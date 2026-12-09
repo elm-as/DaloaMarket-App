@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { View, StyleSheet, RefreshControl, Image, ActivityIndicator, ScrollView } from 'react-native';
+import { View, StyleSheet, RefreshControl, ActivityIndicator, ScrollView } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Search, ShoppingCart, Package, Sparkles, Heart, Flame } from 'lucide-react-native';
+import { Search, ShoppingCart, Package, Sparkles, Flame, MapPin } from 'lucide-react-native';
 import {
   colors,
   radii,
@@ -16,6 +16,7 @@ import {
   useResponsive,
   CurrencyText,
   useAccent,
+  typography,
 } from '@daloa/ui';
 import { Image as ExpoImage } from 'expo-image';
 import {
@@ -31,6 +32,7 @@ import { HomeBannerCarousel } from '../../src/components/home/HomeBannerCarousel
 import { HomeFlashDeals } from '../../src/components/home/HomeFlashDeals';
 import { HomeDeliveryBanner } from '../../src/components/home/HomeDeliveryBanner';
 import { HomeForYouSection } from '../../src/components/home/HomeForYouSection';
+import { HomeActiveOrderCard } from '../../src/components/home/HomeActiveOrderCard';
 import { VariantPickerSheet } from '../../src/components/listing-detail/VariantPickerSheet';
 import { OwnerActionSheet } from '../../src/components/listing-detail/OwnerActionSheet';
 import { getRecommendationsForUser, getTrendingRecommendations } from '../../src/lib/recommendationEngine';
@@ -39,7 +41,8 @@ import { userBehaviorService } from '../../src/services/userBehaviorService';
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const district: string = (profile as any)?.district ? `${(profile as any).district}, Daloa` : 'Daloa';
   const { itemCount, addToCart, updateQuantity, setListingVariants, items } = useCart();
   const { isFavorited, toggleFavorite } = useFavorites();
   /* Achats en cours + ventes à traiter : l'icône « Mes commandes » n'indiquait
@@ -211,38 +214,34 @@ export default function HomeScreen() {
 
   const ListHeader = (
     <View>
-      <HomeBannerCarousel />
-      <HomeDeliveryBanner />
-      <HomeFlashDeals />
-
-      {/* Recommandations : personnalisé d'abord, tendance en complément */}
-      <HomeForYouSection
-        recommendations={forYouRecommendations}
-        onPressItem={(item) => router.push(`/listing/${item.id}` as any)}
-        onAddToCart={(item) => handleAddToCart(item.id)}
-        onToggleFavorite={(id) => toggleFavorite(id)}
-        isFavorited={(id) => isFavorited(id)}
-        getCartQty={getCartQty}
-      />
-
-      <View style={styles.sectionHeader}>
-        <AppText variant="title">Catégories</AppText>
-        {selectedCategory && (
-          <AppPressable haptic="selection" rippleBorderless onPress={() => setSelectedCategory(null)}>
-            <AppText variant="label" color={colors.primary.DEFAULT}>
-              Réinitialiser
-            </AppText>
-          </AppPressable>
-        )}
-      </View>
+      <View style={styles.headerSpacer} />
+      <HomeActiveOrderCard userId={user?.id} sellingCount={activeOrders?.selling ?? 0} />
 
       <CategoryGrid selectedCategory={selectedCategory} onSelectCategory={setSelectedCategory} showAllOption />
+
+      {!selectedCategory && (
+        <>
+          <HomeBannerCarousel />
+          <HomeDeliveryBanner />
+          <HomeFlashDeals />
+
+          {/* Recommandations : personnalisé d'abord, tendance en complément */}
+          <HomeForYouSection
+            recommendations={forYouRecommendations}
+            onPressItem={(item) => router.push(`/listing/${item.id}` as any)}
+            onAddToCart={(item) => handleAddToCart(item.id)}
+            onToggleFavorite={(id) => toggleFavorite(id)}
+            isFavorited={(id) => isFavorited(id)}
+            getCartQty={getCartQty}
+          />
+        </>
+      )}
 
       <View style={[styles.sectionHeader, styles.sectionHeaderSpaced]}>
         <View style={styles.sectionTitleRow}>
           <Sparkles size={16} color={colors.primary.DEFAULT} />
-          <AppText variant="title">
-            {selectedCategory ? 'Annonces filtrées' : 'Dernières annonces'}
+          <AppText variant="title" style={styles.feedTitle}>
+            {selectedCategory ? 'Dans cette catégorie' : 'Les dernières annonces'}
           </AppText>
         </View>
         <View style={styles.countBadge}>
@@ -256,40 +255,29 @@ export default function HomeScreen() {
 
   return (
     <View style={[styles.rootContainer, { paddingTop: insets.top }]}>
-      {/* App Bar */}
+      {/* En-tête (maquette Accueil) : où l'on est livré, commandes, panier, puis la recherche */}
       <View style={styles.appBar}>
-        <AppPressable haptic="none" rippleBorderless onPress={() => router.push('/(tabs)' as any)} style={styles.logoBox}>
-          <Image source={require('../../assets/logo.png')} style={styles.logoImage} resizeMode="contain" />
-        </AppPressable>
-
-        <AppPressable
-          haptic="none"
-          onPress={() => router.push('/(tabs)/search' as any)}
-          style={styles.searchTrigger}
-          accessibilityRole="search"
-          accessibilityLabel="Rechercher un article ou un quartier"
-        >
-          <Search size={16} color={colors.text.subtle} />
-          <AppText variant="body" color={colors.text.subtle} style={styles.searchFlex} numberOfLines={1}>
-            Chercher un article, quartier...
-          </AppText>
-        </AppPressable>
-
-        <View style={styles.actionsGroup}>
-          <AppPressable rippleBorderless onPress={() => router.push('/favorites' as any)} style={styles.iconBtn} accessibilityLabel="Mes favoris">
-            <Heart size={20} color={colors.grey[600]} />
+        <View style={styles.topRow}>
+          <AppPressable
+            haptic="none"
+            disabled={!user}
+            onPress={() => router.push('/settings/account' as any)}
+            style={styles.locationBtn}
+            accessibilityLabel={`Livré à ${district}${user ? ', changer de quartier' : ''}`}
+          >
+            <MapPin size={18} color={colors.primary[700]} />
+            <View style={styles.searchFlex}>
+              <AppText variant="caption" color={colors.text.muted} style={styles.locationLabel}>Livré à</AppText>
+              <AppText variant="bodyStrong" numberOfLines={1} style={styles.locationValue}>{district}</AppText>
+            </View>
           </AppPressable>
           <AppPressable
             rippleBorderless
             onPress={() => router.push('/(tabs)/orders' as any)}
             style={styles.iconBtn}
-            accessibilityLabel={
-              activeOrdersCount > 0
-                ? `Mes commandes, ${activeOrdersCount} en cours`
-                : 'Mes commandes'
-            }
+            accessibilityLabel={activeOrdersCount > 0 ? `Mes commandes, ${activeOrdersCount} en cours` : 'Mes commandes'}
           >
-            <Package size={20} color={colors.grey[600]} />
+            <Package size={20} color={colors.text.DEFAULT} />
             {activeOrdersCount > 0 && (
               <View style={styles.ordersBadge}>
                 <AppText variant="caption" color={colors.text.inverse} style={styles.cartBadgeText}>
@@ -301,19 +289,32 @@ export default function HomeScreen() {
           <AppPressable
             rippleBorderless
             onPress={() => router.push('/(tabs)/cart' as any)}
-            style={[styles.iconBtn, styles.cartBtn]}
+            style={styles.iconBtn}
             accessibilityLabel={`Panier, ${itemCount} article${itemCount > 1 ? 's' : ''}`}
           >
-            <ShoppingCart size={20} color={colors.primary.DEFAULT} />
+            <ShoppingCart size={20} color={colors.text.DEFAULT} />
             {itemCount > 0 && (
               <View style={styles.cartBadge}>
                 <AppText variant="caption" color={colors.text.inverse} style={styles.cartBadgeText}>
-                  {itemCount}
+                  {itemCount > 9 ? '9+' : itemCount}
                 </AppText>
               </View>
             )}
           </AppPressable>
         </View>
+
+        <AppPressable
+          haptic="none"
+          onPress={() => router.push('/(tabs)/search' as any)}
+          style={styles.searchTrigger}
+          accessibilityRole="search"
+          accessibilityLabel="Chercher un article ou une boutique"
+        >
+          <Search size={20} color={colors.text.muted} />
+          <AppText variant="body" color={colors.text.muted} style={styles.searchFlex} numberOfLines={1}>
+            Chercher un article, une boutique
+          </AppText>
+        </AppPressable>
       </View>
 
       {/* Contenu */}
@@ -417,36 +418,37 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg.DEFAULT,
   },
   appBar: {
+    paddingHorizontal: spacing[4],
+    paddingTop: spacing[2],
+    paddingBottom: spacing[3],
+    backgroundColor: colors.bg.surface,
+    gap: spacing[3],
+  },
+  topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing[3],
-    paddingVertical: spacing[2],
-    backgroundColor: colors.bg.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border.subtle,
     gap: spacing[2],
   },
-  logoBox: {
-    width: 36,
-    height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoImage: {
-    width: 36,
-    height: 36,
-  },
-  searchTrigger: {
+  locationBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.bg.subtle,
-    borderRadius: radii.full,
-    paddingHorizontal: spacing[3],
-    height: 40,
-    gap: spacing[2],
-    overflow: 'hidden',
+    gap: 6,
+    minHeight: 44,
   },
+  locationLabel: { fontSize: 11, lineHeight: 14 },
+  locationValue: { fontSize: 15, fontFamily: typography.families.bold },
+  searchTrigger: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.bg.subtle,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    height: 48,
+    gap: 10,
+  },
+  headerSpacer: { height: spacing[3] },
+  feedTitle: { fontSize: 18, fontFamily: typography.families.extrabold },
   searchFlex: {
     flex: 1,
   },
@@ -456,20 +458,17 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   iconBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: radii.full,
+    width: 44,
+    height: 44,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.bg.subtle,
   },
-  cartBtn: {
-    backgroundColor: colors.primary[50],
-  },
   cartBadge: {
     position: 'absolute',
-    top: -2,
-    right: -2,
+    top: 4,
+    right: 4,
     backgroundColor: colors.primary.DEFAULT,
     minWidth: 16,
     height: 16,
@@ -485,8 +484,8 @@ const styles = StyleSheet.create({
      commande en cours demande une action. */
   ordersBadge: {
     position: 'absolute',
-    top: -2,
-    right: -2,
+    top: 4,
+    right: 4,
     backgroundColor: colors.status.error,
     minWidth: 16,
     height: 16,
