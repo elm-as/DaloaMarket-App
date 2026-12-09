@@ -5,7 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '../../src/context/AuthContext';
 import { usePhase } from '../../src/context/PhaseContext';
 import { openDeliveryApp } from '../../src/lib/openDeliveryApp';
-import { supabase, authService, useActiveOrdersCount } from '@daloa/api';
+import { supabase, authService, useActiveOrdersCount, useUnreadNotificationsCount } from '@daloa/api';
 import { colors, useAccent, ConfirmDialog, showAlert } from '@daloa/ui';
 import { Haptics } from '@daloa/utils';
 import { ProfileGuestView } from '../../src/components/profile/ProfileGuestView';
@@ -20,6 +20,7 @@ export default function ProfileScreen() {
   const { user, profile, logout, isAuthenticated, isLoading, refreshProfile, isAdmin } = useAuth();
   const { enableBoost } = usePhase();
   const { data: activeOrders } = useActiveOrdersCount(user?.id);
+  const { data: unreadNotifications = 0 } = useUnreadNotificationsCount(user?.id);
 
   const [stats, setStats] = useState({
     activeCount: 0,
@@ -221,6 +222,9 @@ export default function ProfileScreen() {
           payoutLabel={hasPayoutAccount ? String((profile as any)?.payout_network).toUpperCase() : null}
           isPro={isPro}
           showBoosts={enableBoost}
+          onOpenNotifications={() => router.push('/notifications' as any)}
+          onOpenAlerts={() => router.push('/alerts' as any)}
+          unreadNotifications={unreadNotifications}
           onOpenRevenue={() => router.push('/pro/revenue' as any)}
           onOpenPayoutSettings={() => router.push('/settings/payout' as any)}
           onOpenDeliverers={() => router.push('/affiliations' as any)}

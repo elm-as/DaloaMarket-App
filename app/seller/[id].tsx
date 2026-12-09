@@ -3,13 +3,13 @@ import { View, ScrollView, StyleSheet, Share, Linking, ActivityIndicator } from 
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { supabase, useListings, PUBLIC_USER_COLUMNS, attachContactPhones } from '@daloa/api';
+import { supabase, useListings, PUBLIC_USER_COLUMNS, attachContactPhones, useShopFollow } from '@daloa/api';
 import { SellerInfo } from '@daloa/types';
 import {
   colors, spacing, typography, Avatar, Button,
   EmptyState, AppText, AppPressable, useAccent, WhatsAppIcon,
 } from '@daloa/ui';
-import { ArrowLeft, Share2, Store, AlertCircle } from 'lucide-react-native';
+import { ArrowLeft, Share2, Store, AlertCircle, BellPlus, BellRing } from 'lucide-react-native';
 import { MARKET_CATEGORIES } from '@daloa/config';
 import { ListingCard } from '../../src/components/ListingCard';
 import { useAuth } from '../../src/context/AuthContext';
@@ -34,6 +34,8 @@ export default function SellerShopScreen() {
 
   // Requête des annonces liée au vrai UUID du vendeur
   const { data: listingsData } = useListings(seller?.id ? { sellerId: seller.id } : undefined);
+  const follow = useShopFollow(user?.id, seller?.id);
+  const isOwnShop = !!user?.id && user.id === seller?.id;
   const listings = listingsData?.data || [];
   const [category, setCategory] = useState<string | null>(null);
   const shopCategories = useMemo(
@@ -137,6 +139,16 @@ export default function SellerShopScreen() {
     });
   };
 
+  const handleFollow = () => {
+    if (!seller?.id) return;
+    if (!user) {
+      router.push({ pathname: '/auth/login', params: { returnTo: `/seller/${seller.id}` } } as any);
+      return;
+    }
+    Haptics.lightImpact();
+    follow.toggle.mutate(!follow.isFollowing);
+  };
+
   const handleWhatsApp = () => {
     Haptics.lightImpact();
     const link = buildWhatsAppLink(
@@ -218,7 +230,11 @@ export default function SellerShopScreen() {
               )}
             </View>
             <AppText variant="caption" color={colors.text.body} numberOfLines={3}>
-              {[seller.shop_description, seller.district || 'Daloa'].filter(Boolean).join(' · ')}
+              {[
+                seller.shop_description,
+                seller.district || 'Daloa',
+                follow.followers > 0 ? `${follow.followers} abonné${follow.followers > 1 ? 's' : ''}` : null,
+              ].filter(Boolean).join(' · ')}
             </AppText>
           </View>
 
@@ -232,25 +248,44 @@ export default function SellerShopScreen() {
           </View>
 
           <View style={styles.ctaRow}>
-            {seller.phone ? (
+            {isOwnShop ? (
               <Button
-                title="Écrire sur WhatsApp"
+                title="Partager ma boutique"
+                variant="market"
+                size="lg"
+                leftIcon={<Share2 size={16} color={colors.text.inverse} />}
+                onPress={handleShareShop}
+                style={styles.flex1}
+              />
+            ) : (
+              <Button
+                title={follow.isFollowing ? 'Boutique suivie' : 'Suivre la boutique'}
+                variant={follow.isFollowing ? 'outline' : 'market'}
+                size="lg"
+                leftIcon={follow.isFollowing
+                  ? <BellRing size={18} color={colors.primary[700]} />
+                  : <BellPlus size={18} color={colors.text.inverse} />}
+                onPress={handleFollow}
+                style={styles.flex1}
+              />
+            )}
+            {seller.phone && !isOwnShop ? (
+              <Button
+                title="Message"
                 variant="whatsapp"
                 size="lg"
                 leftIcon={<WhatsAppIcon size={18} color={colors.text.inverse} />}
                 onPress={handleWhatsApp}
-                style={styles.flex1}
               />
             ) : null}
-            <Button
-              title="Partager"
-              variant="outline"
-              size="lg"
-              leftIcon={<Share2 size={16} color={colors.text.DEFAULT} />}
-              onPress={handleShareShop}
-              style={seller.phone ? undefined : styles.flex1}
-            />
           </View>
+          {!isOwnShop && (
+            <AppText variant="caption" color={colors.text.muted} style={styles.followHint}>
+              {follow.isFollowing
+                ? 'Vous serez prévenu des nouveautés de cette boutique. Touchez à nouveau pour arrêter.'
+                : 'Suivre = être prévenu des nouveautés et des promos de cette boutique.'}
+            </AppText>
+          )}
 
           {listings.length > 0 && (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
@@ -314,6 +349,7 @@ const styles = StyleSheet.create({
   statValue: { fontSize: 16, fontFamily: typography.families.extrabold },
   ctaRow: { flexDirection: 'row', gap: spacing[2] },
   flex1: { flex: 1 },
+  followHint: { marginTop: -6 },
   tabs: { gap: spacing[2], paddingBottom: spacing[1] },
   tab: { height: 36, paddingHorizontal: 14, borderRadius: 18, justifyContent: 'center', backgroundColor: colors.bg.surface, borderWidth: 1, borderColor: colors.border.DEFAULT },
   tabOn: { backgroundColor: colors.primary[50], borderColor: colors.primary.DEFAULT },

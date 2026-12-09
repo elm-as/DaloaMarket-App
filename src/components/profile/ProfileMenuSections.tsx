@@ -1,6 +1,8 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import {
+  Bell,
+  BellRing,
   Bike,
   ChevronRight,
   CreditCard,
@@ -41,6 +43,9 @@ interface ProfileMenuSectionsProps {
   onOpenPacks?: () => void;
   onOpenProCarousel?: () => void;
   onOpenExpress: () => void;
+  onOpenNotifications: () => void;
+  onOpenAlerts: () => void;
+  unreadNotifications?: number;
   onOpenAddress: () => void;
   onOpenAccountSettings: () => void;
   onJoinDelivery: () => void;
@@ -68,6 +73,13 @@ export const ProfileMenuSections: React.FC<ProfileMenuSectionsProps> = (p) => {
   if (p.isPro && p.onOpenProCarousel) sell.push({ label: "Affiche sur l'accueil", icon: Sparkles, onPress: p.onOpenProCarousel });
 
   const everyday: Row[] = [
+    {
+      label: 'Notifications',
+      value: p.unreadNotifications ? `${p.unreadNotifications} non lue${p.unreadNotifications > 1 ? 's' : ''}` : undefined,
+      icon: Bell,
+      onPress: p.onOpenNotifications,
+    },
+    { label: 'Alertes de recherche', icon: BellRing, onPress: p.onOpenAlerts },
     { label: 'Envoyer un colis', value: 'Express', icon: Bike, onPress: p.onOpenExpress },
     { label: 'Mon quartier', value: p.district || 'À choisir', icon: MapPin, onPress: p.onOpenAddress },
     { label: 'Paramètres', icon: Settings, onPress: p.onOpenAccountSettings },

@@ -29,6 +29,8 @@ export * from './services/deliveryPersonService';
 export * from './services/referralService';
 export * from './services/antiLapinService';
 export * from './services/groupedDeliveryService';
+export * from './services/inboxService';
 export * from './queries/index';
+export * from './queries/inbox';
 export * from './lib/feedCuration';
 export * from './lib/rpc';

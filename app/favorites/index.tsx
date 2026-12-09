@@ -79,6 +79,11 @@ export default function FavoritesScreen() {
             <AppText variant="h2" color={colors.text.DEFAULT}>
               Mes favoris
             </AppText>
+            {user && list.length > 0 ? (
+              <AppText variant="caption" color={colors.text.muted}>
+                On vous prévient si un prix baisse.
+              </AppText>
+            ) : null}
           </View>
           {list.length > 0 ? (
             <View style={styles.countBadge}>

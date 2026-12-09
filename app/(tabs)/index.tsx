@@ -3,7 +3,7 @@ import { View, StyleSheet, RefreshControl, ActivityIndicator, ScrollView } from 
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Search, ShoppingCart, Package, Sparkles, Flame, MapPin } from 'lucide-react-native';
+import { Search, ShoppingCart, Package, Sparkles, Flame, MapPin, Bell } from 'lucide-react-native';
 import {
   colors,
   radii,
@@ -24,6 +24,7 @@ import {
   useFavoriteListings,
   useActiveOrdersCount,
   interleaveSellerListings,
+  useUnreadNotificationsCount,
 } from '@daloa/api';
 import { useAuth } from '../../src/context/AuthContext';
 import { useCart } from '../../src/context/CartContext';
@@ -46,6 +47,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const { user, profile } = useAuth();
   const storedDistrict = usePreferredDistrict();
+  const { data: unreadNotifs = 0 } = useUnreadNotificationsCount(user?.id);
   const [pickedDistrict, setPickedDistrict] = useState<string | null>(null);
   const guestDistrict = pickedDistrict || storedDistrict;
   const district: string = (profile as any)?.district
@@ -281,6 +283,21 @@ export default function HomeScreen() {
               <AppText variant="caption" color={colors.text.muted} style={styles.locationLabel}>Livré à</AppText>
               <AppText variant="bodyStrong" numberOfLines={1} style={styles.locationValue}>{district}</AppText>
             </View>
+          </AppPressable>
+          <AppPressable
+            rippleBorderless
+            onPress={() => router.push('/notifications' as any)}
+            style={styles.iconBtn}
+            accessibilityLabel={unreadNotifs > 0 ? `Notifications, ${unreadNotifs} non lues` : 'Notifications'}
+          >
+            <Bell size={20} color={colors.text.DEFAULT} />
+            {unreadNotifs > 0 && (
+              <View style={styles.ordersBadge}>
+                <AppText variant="caption" color={colors.text.inverse} style={styles.cartBadgeText}>
+                  {unreadNotifs > 9 ? '9+' : unreadNotifs}
+                </AppText>
+              </View>
+            )}
           </AppPressable>
           <AppPressable
             rippleBorderless

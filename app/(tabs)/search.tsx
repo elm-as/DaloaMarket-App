@@ -13,6 +13,7 @@ import { useFavorites } from '../../src/context/FavoritesContext';
 import { Haptics, expandSmartSearch } from '@daloa/utils';
 import { SearchFilterModal, SearchFilterValues } from '../../src/components/search/SearchFilterModal';
 import { SearchTopBar } from '../../src/components/search/SearchTopBar';
+import { SearchAlertButton } from '../../src/components/search/SearchAlertButton';
 import { SearchCorrectionBanner } from '../../src/components/search/SearchCorrectionBanner';
 import { SearchItemCell } from '../../src/components/search/SearchItemCell';
 import { VariantPickerSheet } from '../../src/components/listing-detail/VariantPickerSheet';
@@ -60,8 +61,14 @@ export default function SearchScreen() {
   const [sortBy, setSortBy] = useState<'recent' | 'price_asc' | 'price_desc'>('recent');
 
   // Applique la catégorie passée en paramètre (deep links)
-  const params = useLocalSearchParams<{ category?: string | string[] }>();
+  const params = useLocalSearchParams<{ category?: string | string[]; q?: string | string[] }>();
   const rawCategoryParam = Array.isArray(params.category) ? params.category[0] : params.category;
+  const rawQueryParam = Array.isArray(params.q) ? params.q[0] : params.q;
+
+  // Recherche passée en paramètre (depuis Mes alertes).
+  useEffect(() => {
+    if (rawQueryParam) setSearchQuery(rawQueryParam);
+  }, [rawQueryParam]);
 
   useEffect(() => {
     if (!rawCategoryParam) return;
@@ -212,6 +219,14 @@ export default function SearchScreen() {
         isLoading={isLoading}
         filters={filters}
         setFilters={setFilters}
+      />
+
+      <SearchAlertButton
+        userId={user?.id}
+        query={debouncedQuery}
+        category={filters.category}
+        district={filters.district}
+        maxPrice={filters.maxPrice ? Number(filters.maxPrice) : null}
       />
 
       {/* 2. Résultats & Bannière d'expansion intelligente */}
