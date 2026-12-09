@@ -1,12 +1,12 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radii, spacing, AppText, AppPressable, Button, useAccent } from '@daloa/ui';
 import { Lock, ArrowLeft, LogIn, UserPlus, Home } from 'lucide-react-native';
 import { safeBack } from '../../utils/navigation';
 
+import { lightHero } from './lightHero';
 interface AuthGuardViewProps {
   title?: string;
   description?: string;
@@ -25,26 +25,21 @@ export const AuthGuardView: React.FC<AuthGuardViewProps> = ({
   return (
     <View style={styles.container}>
       {/* Header dégradé */}
-      <LinearGradient
-        colors={[accent[400], accent[600], accent[700]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.hero, { paddingTop: insets.top + spacing[3] }]}
-      >
+      <View style={[[styles.hero, { paddingTop: insets.top + spacing[3] }], lightHero]}>
         <AppPressable
           onPress={() => safeBack(router, fallbackRoute)}
           rippleBorderless
           style={styles.backBtn}
           accessibilityLabel="Retour"
         >
-          <ArrowLeft size={18} color={colors.text.inverse} />
+          <ArrowLeft size={18} color={colors.text.DEFAULT} />
         </AppPressable>
         <View style={styles.heroCenter}>
-          <AppText variant="title" color={colors.text.inverse}>
+          <AppText variant="title" color={colors.text.DEFAULT}>
             Espace Sécurisé
           </AppText>
         </View>
-      </LinearGradient>
+      </View>
 
       {/* Carte d'accès */}
       <View style={styles.content}>
@@ -113,7 +108,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.full,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

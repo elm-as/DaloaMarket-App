@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radii, spacing, Input, Button, AppText, AppPressable, useAccent, showAlert } from '@daloa/ui';
 import { UserCheck, MapPin, LogOut, Award } from 'lucide-react-native';
@@ -14,6 +13,7 @@ import { Haptics } from '@daloa/utils';
 import { useAuth } from '../../context/AuthContext';
 import { DistrictPickerSheet } from '../settings/DistrictPickerSheet';
 
+import { lightHero } from '../common/lightHero';
 /**
  * Écran de complétion de profil — affiché tant que nom / téléphone / quartier
  * ne sont pas renseignés (ex : compte créé via Google). Bloque l'accès à l'app
@@ -82,18 +82,13 @@ export const CompleteProfileScreen: React.FC = () => {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      <LinearGradient
-        colors={[accent[400], accent[600], accent[700]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.hero}
-      >
+      <View style={[styles.hero, lightHero]}>
         <View style={styles.heroTop}>
           <View style={styles.heroTitles}>
-            <AppText variant="overline" color={accent[100]}>
+            <AppText variant="overline" color={colors.text.muted}>
               Dernière étape
             </AppText>
-            <AppText variant="title" color={colors.text.inverse}>
+            <AppText variant="title" color={colors.text.DEFAULT}>
               Complétez votre profil
             </AppText>
           </View>
@@ -101,7 +96,7 @@ export const CompleteProfileScreen: React.FC = () => {
             <LogOut size={18} color="rgba(255,255,255,0.9)" />
           </AppPressable>
         </View>
-      </LinearGradient>
+      </View>
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={styles.iconBox}>
@@ -195,7 +190,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.lg,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',

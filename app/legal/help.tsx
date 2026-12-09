@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, ScrollView, StyleSheet, Linking, Image } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { colors, radii, spacing, AppText, AppPressable, useAccent, typography, Button } from '@daloa/ui';
@@ -14,6 +13,7 @@ import { supabase } from '@daloa/api';
 import { HelpFeedbackForm } from '../../src/components/legal/HelpFeedbackForm';
 import { UserFeedbacksList } from '../../src/components/legal/UserFeedbacksList';
 
+import { lightHero } from '../../src/components/common/lightHero';
 export default function HelpScreen() {
   const router = useRouter();
   const accent = useAccent();
@@ -56,15 +56,15 @@ export default function HelpScreen() {
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Bannière Hero */}
-        <LinearGradient colors={[accent[500], accent[600], '#D97706']} style={styles.heroCard}>
+        <View style={[styles.heroCard, lightHero]}>
           <View style={styles.logoBadge}>
             <Image source={require('../../assets/logo.png')} style={styles.logoImg} resizeMode="contain" />
           </View>
-          <AppText variant="title" color={colors.text.inverse} style={styles.heroTitle}>Aide &amp; Support</AppText>
-          <AppText variant="caption" color={accent[100]} center style={styles.heroSubtitle}>
+          <AppText variant="title" color={colors.text.DEFAULT} style={styles.heroTitle}>Aide &amp; Support</AppText>
+          <AppText variant="caption" color={colors.text.muted} center style={styles.heroSubtitle}>
             Une question ou un avis ? Notre équipe est à votre écoute.
           </AppText>
-        </LinearGradient>
+        </View>
 
         {/* Assistance directe WhatsApp */}
         <View style={styles.whatsappCard}>

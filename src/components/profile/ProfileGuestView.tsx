@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radii, spacing, AppText, AppPressable, Button, Avatar, useAccent, typography } from '@daloa/ui';
@@ -20,6 +19,7 @@ import {
 } from 'lucide-react-native';
 import { useFavorites } from '../../context/FavoritesContext';
 
+import { lightHero } from '../common/lightHero';
 interface MenuItemProps {
   icon: React.ReactNode;
   tint: string;
@@ -71,24 +71,19 @@ export const ProfileGuestView: React.FC = () => {
     <View style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {/* ── 1. Hero Dégradé identique au profil connecté ── */}
-        <LinearGradient
-          colors={[accent[400], accent[600], accent[700]]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.hero, { paddingTop: insets.top + spacing[4] }]}
-        >
+        <View style={[[styles.hero, { paddingTop: insets.top + spacing[4] }], lightHero]}>
           <View style={styles.avatarBorder}>
             <Avatar name="Invité" size={64} />
           </View>
           <View style={styles.heroInfo}>
-            <AppText variant="h2" color={colors.text.inverse} numberOfLines={1}>
+            <AppText variant="h2" color={colors.text.DEFAULT} numberOfLines={1}>
               Bienvenue sur DaloaMarket
             </AppText>
-            <AppText variant="caption" color={accent[100]}>
+            <AppText variant="caption" color={colors.text.muted}>
               Connectez-vous pour accéder à toutes les fonctionnalités
             </AppText>
           </View>
-        </LinearGradient>
+        </View>
 
         {/* ── 2. Carte d'action : Connexion & Inscription ── */}
         <View style={styles.authCard}>
@@ -226,7 +221,7 @@ const styles = StyleSheet.create({
     height: 70,
     borderRadius: 35,
     borderWidth: 3,
-    borderColor: 'rgba(255,255,255,0.6)',
+    borderColor: colors.border.DEFAULT,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,

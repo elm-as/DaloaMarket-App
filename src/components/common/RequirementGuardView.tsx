@@ -1,12 +1,12 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radii, spacing, AppText, AppPressable, Button, useAccent } from '@daloa/ui';
 import { ArrowLeft } from 'lucide-react-native';
 import { safeBack } from '../../utils/navigation';
 
+import { lightHero } from './lightHero';
 interface RequirementGuardViewProps {
   icon: React.ReactNode;
   title: string;
@@ -30,25 +30,20 @@ export const RequirementGuardView: React.FC<RequirementGuardViewProps> = ({
 
   return (
     <View style={styles.container}>
-      <LinearGradient
-        colors={[accent[400], accent[600], accent[700]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.hero, { paddingTop: insets.top + spacing[3] }]}
-      >
+      <View style={[[styles.hero, { paddingTop: insets.top + spacing[3] }], lightHero]}>
         <AppPressable
           onPress={() => safeBack(router, fallbackRoute)}
           rippleBorderless
           style={styles.backBtn}
           accessibilityLabel="Retour"
         >
-          <ArrowLeft size={18} color={colors.text.inverse} />
+          <ArrowLeft size={18} color={colors.text.DEFAULT} />
         </AppPressable>
         <View style={styles.heroCenter}>
-          <AppText variant="overline" color={accent[100]}>PRÉREQUIS VENDEUR</AppText>
-          <AppText variant="title" color={colors.text.inverse}>Configuration Requise</AppText>
+          <AppText variant="overline" color={colors.text.muted}>PRÉREQUIS VENDEUR</AppText>
+          <AppText variant="title" color={colors.text.DEFAULT}>Configuration Requise</AppText>
         </View>
-      </LinearGradient>
+      </View>
 
       <View style={styles.content}>
         <View style={styles.card}>
@@ -101,7 +96,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.full,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

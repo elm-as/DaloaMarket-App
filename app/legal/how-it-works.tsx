@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, ScrollView, StyleSheet, Linking } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { colors, radii, spacing, AppText, AppPressable, useAccent, Button } from '@daloa/ui';
@@ -11,6 +10,7 @@ import {
 import { ENV_CONFIG, getSupportWhatsAppUrl } from '@daloa/config';
 import { Haptics } from '@daloa/utils';
 
+import { lightHero } from '../../src/components/common/lightHero';
 const STEPS = [
   {
     number: '1', icon: Lock,
@@ -61,20 +61,20 @@ export default function HowItWorksScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      <LinearGradient colors={[accent[400], accent[600], accent[700]]} style={styles.hero}>
+      <View style={[styles.hero, lightHero]}>
         <View style={styles.heroTop}>
           <AppPressable onPress={() => router.back()} rippleBorderless style={styles.backBtn} accessibilityLabel="Retour">
-            <ArrowLeft size={18} color={colors.text.inverse} />
+            <ArrowLeft size={18} color={colors.text.DEFAULT} />
           </AppPressable>
           <View style={styles.heroTitles}>
-            <AppText variant="overline" color={accent[100]}>Protection Anti-Arnaque</AppText>
-            <AppText variant="title" color={colors.text.inverse}>Garantie séquestre & litiges</AppText>
+            <AppText variant="overline" color={colors.text.muted}>Protection Anti-Arnaque</AppText>
+            <AppText variant="title" color={colors.text.DEFAULT}>Garantie séquestre & litiges</AppText>
           </View>
           <View style={styles.iconCircle}>
-            <ShieldCheck size={18} color={accent[200]} />
+            <ShieldCheck size={18} color={colors.primary[700]} />
           </View>
         </View>
-      </LinearGradient>
+      </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.escrowHeaderCard}>
@@ -153,9 +153,9 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.DEFAULT },
   hero: { paddingHorizontal: spacing[3], paddingTop: spacing[2], paddingBottom: spacing[5], borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  backBtn: { width: 36, height: 36, borderRadius: radii.lg, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
+  backBtn: { width: 36, height: 36, borderRadius: radii.lg, backgroundColor: colors.bg.surface, alignItems: 'center', justifyContent: 'center' },
   heroTitles: { flex: 1, marginLeft: spacing[2] },
-  iconCircle: { width: 36, height: 36, borderRadius: radii.full, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
+  iconCircle: { width: 36, height: 36, borderRadius: radii.full, backgroundColor: colors.bg.surface, alignItems: 'center', justifyContent: 'center' },
   scrollContent: { padding: spacing[4], gap: spacing[3] },
   flex1: { flex: 1 },
   gap2: { gap: spacing[2] },

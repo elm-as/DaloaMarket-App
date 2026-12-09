@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View, ScrollView, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { authService } from '@daloa/api';
@@ -8,6 +7,7 @@ import { colors, radii, spacing, Input, Button, AppText, AppPressable, useAccent
 import { KeyRound, Mail, ArrowLeft } from 'lucide-react-native';
 import { Haptics } from '@daloa/utils';
 
+import { lightHero } from '../../src/components/common/lightHero';
 export default function ResetPasswordScreen() {
   const router = useRouter();
   const accent = useAccent();
@@ -38,12 +38,7 @@ export default function ResetPasswordScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      <LinearGradient
-        colors={[accent[400], accent[600], accent[700]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.hero}
-      >
+      <View style={[styles.hero, lightHero]}>
         <View style={styles.heroTop}>
           <AppPressable
             onPress={() => router.back()}
@@ -51,21 +46,21 @@ export default function ResetPasswordScreen() {
             style={styles.backBtn}
             accessibilityLabel="Retour"
           >
-            <ArrowLeft size={18} color={colors.text.inverse} />
+            <ArrowLeft size={18} color={colors.text.DEFAULT} />
           </AppPressable>
           <View style={styles.heroTitles}>
-            <AppText variant="overline" color={accent[100]}>
+            <AppText variant="overline" color={colors.text.muted}>
               Récupération de compte
             </AppText>
-            <AppText variant="title" color={colors.text.inverse}>
+            <AppText variant="title" color={colors.text.DEFAULT}>
               Mot de passe oublié ?
             </AppText>
           </View>
           <View style={styles.iconCircle}>
-            <KeyRound size={18} color={accent[200]} />
+            <KeyRound size={18} color={colors.primary[700]} />
           </View>
         </View>
-      </LinearGradient>
+      </View>
 
       <KeyboardAvoidingView style={styles.flex1} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -126,7 +121,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.lg,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -139,7 +134,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.full,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

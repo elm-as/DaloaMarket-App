@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { View, ScrollView, StyleSheet, ActivityIndicator, Image } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/context/AuthContext';
@@ -11,6 +10,7 @@ import { Haptics } from '@daloa/utils';
 import { safeBack } from '../../src/utils/navigation';
 import { AuthGuardView } from '../../src/components/common/AuthGuardView';
 
+import { lightHero } from '../../src/components/common/lightHero';
 interface Operator {
   id: string;
   name: string;
@@ -138,25 +138,20 @@ export default function PayoutSettingsScreen() {
   return (
     <View style={styles.container}>
       {/* Header dégradé */}
-      <LinearGradient
-        colors={[accent[400], accent[600], accent[700]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.header, { paddingTop: insets.top + spacing[3] }]}
-      >
+      <View style={[[styles.header, { paddingTop: insets.top + spacing[3] }], lightHero]}>
         <AppPressable
           onPress={() => safeBack(router, '/(tabs)/profile')}
           rippleBorderless
           style={styles.backBtn}
           accessibilityLabel="Retour"
         >
-          <ArrowLeft size={18} color={colors.text.inverse} />
+          <ArrowLeft size={18} color={colors.text.DEFAULT} />
         </AppPressable>
         <View style={styles.headerTitles}>
-          <AppText variant="overline" color={accent[100]}>PAIEMENTS & RETRAITS</AppText>
-          <AppText variant="title" color={colors.text.inverse}>Coordonnées de retrait</AppText>
+          <AppText variant="overline" color={colors.text.muted}>PAIEMENTS & RETRAITS</AppText>
+          <AppText variant="title" color={colors.text.DEFAULT}>Coordonnées de retrait</AppText>
         </View>
-      </LinearGradient>
+      </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Banner feedback */}
@@ -284,7 +279,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.full,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

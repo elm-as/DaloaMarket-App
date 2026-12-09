@@ -6,7 +6,6 @@ import {
   TextInput,
   RefreshControl,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/context/AuthContext';
@@ -32,6 +31,7 @@ import { safeBack } from '../../src/utils/navigation';
 import { AuthGuardView } from '../../src/components/common/AuthGuardView';
 
 
+import { lightHero } from '../../src/components/common/lightHero';
 function ProGate({ accent }: { accent: any }) {
   const router = useRouter();
   return (
@@ -150,12 +150,7 @@ export default function AffiliationsScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      <LinearGradient
-        colors={[accent[400], accent[600], accent[700]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.hero}
-      >
+      <View style={[styles.hero, lightHero]}>
         <View style={styles.heroRow}>
           <AppPressable
             onPress={() => safeBack(router, '/(tabs)/profile')}
@@ -163,29 +158,29 @@ export default function AffiliationsScreen() {
             style={styles.backBtn}
             accessibilityLabel="Retour"
           >
-            <ArrowLeft size={18} color={colors.text.inverse} />
+            <ArrowLeft size={18} color={colors.text.DEFAULT} />
           </AppPressable>
           <View style={styles.heroTitles}>
-            <AppText variant="overline" color={accent[100]}>
+            <AppText variant="overline" color={colors.text.muted}>
               Réseau de livraison
             </AppText>
-            <AppText variant="title" color={colors.text.inverse}>
+            <AppText variant="title" color={colors.text.DEFAULT}>
               Livreurs affiliés
             </AppText>
           </View>
           {list.length > 0 ? (
             <View style={styles.countBadge}>
-              <AppText variant="caption" color={colors.text.inverse}>
+              <AppText variant="caption" color={colors.text.DEFAULT}>
                 {active.length}
               </AppText>
             </View>
           ) : (
             <View style={styles.iconCircle}>
-              <Bike size={18} color={accent[200]} />
+              <Bike size={18} color={colors.primary[700]} />
             </View>
           )}
         </View>
-      </LinearGradient>
+      </View>
 
       {isGated ? (
         <ProGate accent={accent} />
@@ -370,7 +365,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.lg,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -383,7 +378,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.full,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -391,9 +386,9 @@ const styles = StyleSheet.create({
     minWidth: 36,
     height: 36,
     borderRadius: radii.full,
-    backgroundColor: 'rgba(255,255,255,0.22)',
+    backgroundColor: colors.bg.surface,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.25)',
+    borderColor: colors.border.DEFAULT,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing[2],

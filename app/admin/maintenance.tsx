@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, StyleSheet, Switch, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Redirect, useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -9,6 +8,7 @@ import { colors, radii, spacing, AppText, AppPressable, Button, useAccent, showA
 import { systemSettingsService, useSystemSettings, DEFAULT_MAINTENANCE, type MaintenanceConfig } from '@daloa/api';
 import { useAuth } from '../../src/context/AuthContext';
 
+import { lightHero } from '../../src/components/common/lightHero';
 /**
  * Maintenance du site et des apps, réglable depuis le téléphone. Les admins
  * continuent de naviguer pendant la maintenance : c'est ici qu'on la coupe.
@@ -58,22 +58,17 @@ export default function AdminMaintenanceScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <LinearGradient
-        colors={[accent[400], accent[600], accent[700]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.hero, { paddingTop: insets.top + spacing[2] }]}
-      >
+      <View style={[[styles.hero, { paddingTop: insets.top + spacing[2] }], lightHero]}>
         <View style={styles.heroRow}>
           <AppPressable onPress={() => router.back()} rippleBorderless style={styles.backBtn} accessibilityLabel="Retour">
-            <ArrowLeft size={18} color={colors.text.inverse} />
+            <ArrowLeft size={18} color={colors.text.DEFAULT} />
           </AppPressable>
-          <AppText variant="title" color={colors.text.inverse} style={styles.flex}>
+          <AppText variant="title" color={colors.text.DEFAULT} style={styles.flex}>
             Maintenance
           </AppText>
-          <Wrench size={20} color={accent[100]} />
+          <Wrench size={20} color={colors.text.muted} />
         </View>
-      </LinearGradient>
+      </View>
 
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + spacing[8] }]}>
         <View

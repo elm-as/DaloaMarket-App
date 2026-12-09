@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View, ScrollView, StyleSheet, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { authService } from '@daloa/api';
@@ -9,6 +8,7 @@ import { AlertTriangle, Trash2, ArrowLeft } from 'lucide-react-native';
 import { Haptics } from '@daloa/utils';
 import { useAuth } from '../../src/context/AuthContext';
 
+import { lightHero } from '../../src/components/common/lightHero';
 const CONFIRM_WORD = 'SUPPRIMER';
 
 const CONSEQUENCES = [
@@ -70,12 +70,7 @@ export default function DeleteAccountScreen() {
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       {/* Hero danger */}
-      <LinearGradient
-        colors={['#7F1D1D', '#991B1B', '#B91C1C']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.hero}
-      >
+      <View style={[styles.hero, lightHero]}>
         <View style={styles.heroTop}>
           <AppPressable
             onPress={() => router.back()}
@@ -83,7 +78,7 @@ export default function DeleteAccountScreen() {
             style={styles.backBtn}
             accessibilityLabel="Retour"
           >
-            <ArrowLeft size={18} color="rgba(255,255,255,0.9)" />
+            <ArrowLeft size={18} color={colors.text.DEFAULT} />
           </AppPressable>
           <View style={styles.heroTitles}>
             <AppText variant="overline" style={styles.overlineText}>
@@ -94,10 +89,10 @@ export default function DeleteAccountScreen() {
             </AppText>
           </View>
           <View style={styles.iconCircle}>
-            <AlertTriangle size={18} color="rgba(255,200,200,0.9)" />
+            <AlertTriangle size={18} color={colors.status.error} />
           </View>
         </View>
-      </LinearGradient>
+      </View>
 
       <KeyboardAvoidingView
         style={styles.flex1}
@@ -188,7 +183,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.lg,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -198,7 +193,7 @@ const styles = StyleSheet.create({
     marginLeft: spacing[2],
   },
   overlineText: {
-    color: 'rgba(255,180,180,0.9)',
+    color: colors.status.errorDark,
     fontSize: 10,
     letterSpacing: 1,
     textTransform: 'uppercase',
@@ -210,7 +205,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.full,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

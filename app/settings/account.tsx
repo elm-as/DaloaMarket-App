@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
@@ -13,6 +12,7 @@ import { safeBack } from '../../src/utils/navigation';
 import { DistrictPickerSheet } from '../../src/components/settings/DistrictPickerSheet';
 import { AuthGuardView } from '../../src/components/common/AuthGuardView';
 
+import { lightHero } from '../../src/components/common/lightHero';
 export default function AccountSettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -108,25 +108,20 @@ export default function AccountSettingsScreen() {
   return (
     <View style={styles.container}>
       {/* Header dégradé */}
-      <LinearGradient
-        colors={[accent[500], accent[600], accent[700]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.header, { paddingTop: insets.top + spacing[3] }]}
-      >
+      <View style={[[styles.header, { paddingTop: insets.top + spacing[3] }], lightHero]}>
         <AppPressable
           onPress={() => safeBack(router, '/settings')}
           rippleBorderless
           style={styles.backBtn}
           accessibilityLabel="Retour"
         >
-          <ArrowLeft size={18} color={colors.text.inverse} />
+          <ArrowLeft size={18} color={colors.text.DEFAULT} />
         </AppPressable>
         <View style={styles.headerTitles}>
-          <AppText variant="overline" color={accent[100]}>MON COMPTE</AppText>
-          <AppText variant="title" color={colors.text.inverse}>Informations personnelles</AppText>
+          <AppText variant="overline" color={colors.text.muted}>MON COMPTE</AppText>
+          <AppText variant="title" color={colors.text.DEFAULT}>Informations personnelles</AppText>
         </View>
-      </LinearGradient>
+      </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {feedback && (
@@ -260,7 +255,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.full,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

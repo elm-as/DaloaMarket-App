@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View, ScrollView, StyleSheet, Platform } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { PRICING_CONFIG } from '@daloa/config';
@@ -12,6 +11,7 @@ import { useAuth } from '../../src/context/AuthContext';
 import { openPaymentGateway } from '../../src/lib/openPaymentGateway';
 import { ProBeforeAfterCard } from '../../src/components/pro/ProBeforeAfterCard';
 
+import { lightHero } from '../../src/components/common/lightHero';
 const PERKS = [
   { title: 'Badge PRO certifié', desc: 'Renforcez la confiance des acheteurs sur toutes vos annonces.' },
   { title: 'Commission réduite (2.5%)', desc: 'Économisez 1% sur toutes vos ventes par rapport aux vendeurs standards.' },
@@ -79,12 +79,7 @@ export default function BecomeProScreen() {
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       {/* Hero */}
-      <LinearGradient
-        colors={[accent[400], accent[600], accent[700]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.hero}
-      >
+      <View style={[styles.hero, lightHero]}>
         <View style={styles.heroTop}>
           <AppPressable
             onPress={() => router.back()}
@@ -92,25 +87,25 @@ export default function BecomeProScreen() {
             style={styles.backBtn}
             accessibilityLabel="Retour"
           >
-            <ArrowLeft size={18} color={colors.text.inverse} />
+            <ArrowLeft size={18} color={colors.text.DEFAULT} />
           </AppPressable>
           <View style={styles.heroTitles}>
-            <AppText variant="overline" color={accent[100]}>
+            <AppText variant="overline" color={colors.text.muted}>
               Abonnement marchand
             </AppText>
-            <AppText variant="title" color={colors.text.inverse}>
+            <AppText variant="title" color={colors.text.DEFAULT}>
               Vendeur Pro
             </AppText>
           </View>
           <View style={styles.iconCircle}>
-            <Sparkles size={18} color={accent[200]} />
+            <Sparkles size={18} color={colors.primary[700]} />
           </View>
         </View>
 
-        <AppText variant="caption" color="rgba(255,255,255,0.85)" style={styles.heroSub}>
+        <AppText variant="caption" color={colors.text.body} style={styles.heroSub}>
           Propulsez vos ventes à Daloa avec des outils professionnels et une visibilité maximale.
         </AppText>
-      </LinearGradient>
+      </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {/* Avant / Après & Appartenance */}
@@ -211,7 +206,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.lg,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -224,7 +219,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.full,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

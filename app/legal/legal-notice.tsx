@@ -1,12 +1,12 @@
 import React from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { colors, radii, spacing, AppText, AppPressable, useAccent, typography } from '@daloa/ui';
 import { FileText, ArrowLeft, Building2 } from 'lucide-react-native';
 import { LEGAL_NOTICE_DATA } from '../../src/legal/legal-notice-data';
 
+import { lightHero } from '../../src/components/common/lightHero';
 export default function LegalNoticeScreen() {
   const router = useRouter();
   const accent = useAccent();
@@ -14,12 +14,7 @@ export default function LegalNoticeScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      <LinearGradient
-        colors={[accent[500], accent[600], accent[700]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.hero}
-      >
+      <View style={[styles.hero, lightHero]}>
         <View style={styles.heroTop}>
           <AppPressable
             onPress={() => router.back()}
@@ -27,27 +22,27 @@ export default function LegalNoticeScreen() {
             style={styles.backBtn}
             accessibilityLabel="Retour"
           >
-            <ArrowLeft size={18} color={colors.text.inverse} />
+            <ArrowLeft size={18} color={colors.text.DEFAULT} />
           </AppPressable>
           <View style={styles.heroTitles}>
-            <AppText variant="overline" color={accent[100]}>
+            <AppText variant="overline" color={colors.text.muted}>
               Informations Officielles
             </AppText>
-            <AppText variant="title" color={colors.text.inverse}>
+            <AppText variant="title" color={colors.text.DEFAULT}>
               Mentions Légales
             </AppText>
           </View>
           <View style={styles.iconCircle}>
-            <Building2 size={18} color={accent[100]} />
+            <Building2 size={18} color={colors.text.muted} />
           </View>
         </View>
 
         <View style={styles.metaBadge}>
-          <AppText variant="caption" color={colors.text.inverse} style={styles.metaText}>
+          <AppText variant="caption" color={colors.text.DEFAULT} style={styles.metaText}>
             Éditeur officiel • Daloa / Abidjan, Côte d'Ivoire
           </AppText>
         </View>
-      </LinearGradient>
+      </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.contentWrap}>
@@ -98,7 +93,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.lg,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -110,7 +105,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.lg,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

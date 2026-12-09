@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl, Linking } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Redirect, useRouter } from 'expo-router';
 import {
@@ -28,6 +27,7 @@ import { colors, radii, spacing, typography, AppText, AppPressable, useAccent } 
 import { adminService, useSystemSettings, type AdminKpis, type AdminPendingCounts } from '@daloa/api';
 import { useAuth } from '../../src/context/AuthContext';
 
+import { lightHero } from '../../src/components/common/lightHero';
 const WEB_ADMIN = 'https://daloamarket.com';
 const DELIVERY_ADMIN = 'https://delivery.daloamarket.com/admin';
 
@@ -94,20 +94,15 @@ export default function AdminHomeScreen() {
 
   return (
     <View style={styles.container}>
-      <LinearGradient
-        colors={[accent[400], accent[600], accent[700]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.hero, { paddingTop: insets.top + spacing[2] }]}
-      >
+      <View style={[[styles.hero, { paddingTop: insets.top + spacing[2] }], lightHero]}>
         <View style={styles.heroRow}>
           <AppPressable onPress={() => router.back()} rippleBorderless style={styles.backBtn} accessibilityLabel="Retour">
-            <ArrowLeft size={18} color={colors.text.inverse} />
+            <ArrowLeft size={18} color={colors.text.DEFAULT} />
           </AppPressable>
-          <AppText variant="title" color={colors.text.inverse} style={styles.flex}>
+          <AppText variant="title" color={colors.text.DEFAULT} style={styles.flex}>
             Administration
           </AppText>
-          <ShieldCheck size={20} color={accent[100]} />
+          <ShieldCheck size={20} color={colors.text.muted} />
         </View>
 
         {/* Chiffres clés */}
@@ -119,15 +114,15 @@ export default function AdminHomeScreen() {
             { label: 'Signalements', value: kpis?.reports, icon: Flag },
           ].map(({ label, value, icon: Icon }) => (
             <View key={label} style={styles.kpiTile}>
-              <Icon size={15} color={accent[100]} />
-              <AppText variant="h2" color={colors.text.inverse} style={styles.tnum}>
+              <Icon size={15} color={colors.text.muted} />
+              <AppText variant="h2" color={colors.text.DEFAULT} style={styles.tnum}>
                 {value ?? '…'}
               </AppText>
-              <AppText variant="caption" color={accent[50]}>{label}</AppText>
+              <AppText variant="caption" color={colors.text.muted}>{label}</AppText>
             </View>
           ))}
         </View>
-      </LinearGradient>
+      </View>
 
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + spacing[8] }]}
@@ -229,7 +224,7 @@ const styles = StyleSheet.create({
     gap: 2,
     padding: spacing[3],
     borderRadius: radii.lg,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: colors.bg.surface,
   },
   scroll: { padding: spacing[4] },
   sectionLabel: { marginTop: spacing[2], marginBottom: spacing[2], marginLeft: spacing[1] },

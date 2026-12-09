@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { View, ScrollView, StyleSheet, LayoutAnimation, Platform, UIManager } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { colors, radii, spacing, AppText, AppPressable, useAccent, typography } from '@daloa/ui';
@@ -13,6 +12,7 @@ import {
 import { buildTermsArticles, TERMS_LAST_UPDATE, LegalArticle } from '../../src/legal/terms-data';
 import { usePhaseFacts } from '../../src/legal/usePhaseFacts';
 
+import { lightHero } from '../../src/components/common/lightHero';
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
@@ -45,12 +45,7 @@ export default function TermsScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      <LinearGradient
-        colors={[accent[500], accent[600], accent[700]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.hero}
-      >
+      <View style={[styles.hero, lightHero]}>
         <View style={styles.heroTop}>
           <AppPressable
             onPress={() => router.back()}
@@ -58,27 +53,27 @@ export default function TermsScreen() {
             style={styles.backBtn}
             accessibilityLabel="Retour"
           >
-            <ArrowLeft size={18} color={colors.text.inverse} />
+            <ArrowLeft size={18} color={colors.text.DEFAULT} />
           </AppPressable>
           <View style={styles.heroTitles}>
-            <AppText variant="overline" color={accent[100]}>
+            <AppText variant="overline" color={colors.text.muted}>
               Cadre Contractuel Officiel
             </AppText>
-            <AppText variant="title" color={colors.text.inverse}>
+            <AppText variant="title" color={colors.text.DEFAULT}>
               Conditions Générales (CGU)
             </AppText>
           </View>
           <View style={styles.iconCircle}>
-            <FileText size={18} color={accent[100]} />
+            <FileText size={18} color={colors.text.muted} />
           </View>
         </View>
 
         <View style={styles.metaBadge}>
-          <AppText variant="caption" color={colors.text.inverse} style={styles.metaText}>
+          <AppText variant="caption" color={colors.text.DEFAULT} style={styles.metaText}>
             Dernière mise à jour : {TERMS_LAST_UPDATE} • Daloa, Côte d'Ivoire
           </AppText>
         </View>
-      </LinearGradient>
+      </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.actionRow}>
@@ -176,7 +171,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.lg,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -188,7 +183,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.lg,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

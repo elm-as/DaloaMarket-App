@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { View, ScrollView, StyleSheet, Image } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/context/AuthContext';
@@ -11,6 +10,7 @@ import { Mail, Lock, ArrowLeft, LogIn, Sparkles, UserPlus, ShieldCheck, Truck } 
 import { Haptics, formatUserErrorMessage } from '@daloa/utils';
 import { safeBack } from '../../src/utils/navigation';
 
+import { lightHero } from '../../src/components/common/lightHero';
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -89,32 +89,27 @@ export default function LoginScreen() {
         contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top }]}
       >
         {/* 1. Header dégradé incurvé */}
-        <LinearGradient
-          colors={[accent[400], accent[600], accent[700]]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.curvedHeader}
-        >
+        <View style={[styles.curvedHeader, lightHero]}>
           <AppPressable
             onPress={() => safeBack(router, '/(tabs)/profile')}
             rippleBorderless
             style={styles.backBtn}
             accessibilityLabel="Retour"
           >
-            <ArrowLeft size={18} color={colors.text.inverse} />
+            <ArrowLeft size={18} color={colors.text.DEFAULT} />
           </AppPressable>
 
           <View style={styles.logoBadge}>
             <Image source={require('../../assets/logo.png')} style={styles.logoImg} resizeMode="contain" />
           </View>
 
-          <AppText variant="h1" color={colors.text.inverse}>
+          <AppText variant="h1" color={colors.text.DEFAULT}>
             Bon retour !
           </AppText>
-          <AppText variant="body" color={accent[100]}>
+          <AppText variant="body" color={colors.text.muted}>
             Connectez-vous à votre espace DaloaMarket
           </AppText>
-        </LinearGradient>
+        </View>
 
         {/* 2. Carte formulaire flottante */}
         <View style={styles.formCard}>
@@ -241,7 +236,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.lg,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',

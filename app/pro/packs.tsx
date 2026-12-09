@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { View, ScrollView, StyleSheet, Platform } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { PRICING_CONFIG } from '@daloa/config';
@@ -11,6 +10,7 @@ import { formatFCFA, Haptics } from '@daloa/utils';
 import { useAuth } from '../../src/context/AuthContext';
 import { openPaymentGateway } from '../../src/lib/openPaymentGateway';
 
+import { lightHero } from '../../src/components/common/lightHero';
 interface PackMeta {
   badge: string;
   perCredit: number;
@@ -87,12 +87,7 @@ export default function PacksScreen() {
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       {/* ── HEADER ── */}
-      <LinearGradient
-        colors={[accent[500], accent[600], accent[700]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.hero}
-      >
+      <View style={[styles.hero, lightHero]}>
         <View style={styles.heroRow}>
           <AppPressable
             onPress={() => router.back()}
@@ -100,24 +95,24 @@ export default function PacksScreen() {
             style={styles.backBtn}
             accessibilityLabel="Retour"
           >
-            <ArrowLeft size={18} color={colors.text.inverse} />
+            <ArrowLeft size={18} color={colors.text.DEFAULT} />
           </AppPressable>
           <View style={styles.heroTitles}>
-            <AppText variant="overline" color={accent[100]}>
+            <AppText variant="overline" color={colors.text.muted}>
               VISIBILITÉ & VENTES RAPIDES
             </AppText>
-            <AppText variant="title" color={colors.text.inverse}>
+            <AppText variant="title" color={colors.text.DEFAULT}>
               Packs de Crédits Boost
             </AppText>
           </View>
           <View style={styles.balanceBadge}>
             <Zap size={14} color="#FBBF24" fill="#FBBF24" />
-            <AppText variant="caption" color={colors.text.inverse} style={styles.balanceText}>
+            <AppText variant="caption" color={colors.text.DEFAULT} style={styles.balanceText}>
               {creditBalance} crédit{creditBalance > 1 ? 's' : ''}
             </AppText>
           </View>
         </View>
-      </LinearGradient>
+      </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {!boostsEnabled && (
@@ -269,9 +264,9 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.DEFAULT },
   hero: { paddingHorizontal: spacing[4], paddingTop: spacing[3], paddingBottom: spacing[4], borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
   heroRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  backBtn: { width: 36, height: 36, borderRadius: radii.md, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
+  backBtn: { width: 36, height: 36, borderRadius: radii.md, backgroundColor: colors.bg.surface, alignItems: 'center', justifyContent: 'center' },
   heroTitles: { flex: 1, marginLeft: spacing[3] },
-  balanceBadge: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(0,0,0,0.25)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radii.full, borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)' },
+  balanceBadge: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(0,0,0,0.25)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radii.full, borderWidth: 1, borderColor: colors.border.DEFAULT },
   balanceText: { fontFamily: typography.families.bold, fontVariant: ['tabular-nums'] },
   scrollContent: { padding: spacing[4], gap: spacing[3] },
   disabledBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FEF3C7', borderWidth: 1, borderColor: '#FDE68A', borderRadius: radii.lg, padding: spacing[3], gap: spacing[2] },

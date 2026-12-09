@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, ScrollView, StyleSheet, Image, Linking } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { colors, radii, spacing, AppText, AppPressable, useAccent, typography } from '@daloa/ui';
@@ -10,6 +9,7 @@ import {
 import { ENV_CONFIG } from '@daloa/config';
 import { Haptics } from '@daloa/utils';
 
+import { lightHero } from '../../src/components/common/lightHero';
 const METRICS = [
   { value: '100%', label: 'Local Daloa' },
   { value: 'Double OTP', label: 'Sécurité physique' },
@@ -51,20 +51,20 @@ export default function AboutScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      <LinearGradient colors={[accent[400], accent[600], accent[700]]} style={styles.hero}>
+      <View style={[styles.hero, lightHero]}>
         <View style={styles.heroTop}>
           <AppPressable onPress={() => router.back()} rippleBorderless style={styles.backBtn} accessibilityLabel="Retour">
-            <ArrowLeft size={18} color={colors.text.inverse} />
+            <ArrowLeft size={18} color={colors.text.DEFAULT} />
           </AppPressable>
           <View style={styles.heroTitles}>
-            <AppText variant="overline" color={accent[100]}>Histoire & Vision</AppText>
-            <AppText variant="title" color={colors.text.inverse}>À propos de DaloaMarket</AppText>
+            <AppText variant="overline" color={colors.text.muted}>Histoire & Vision</AppText>
+            <AppText variant="title" color={colors.text.DEFAULT}>À propos de DaloaMarket</AppText>
           </View>
           <View style={styles.logoBadgeHero}>
             <Image source={require('../../assets/logo.png')} style={styles.logoHeroImg} resizeMode="contain" />
           </View>
         </View>
-      </LinearGradient>
+      </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.card}>
@@ -163,9 +163,9 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.DEFAULT },
   hero: { paddingHorizontal: spacing[3], paddingTop: spacing[2], paddingBottom: spacing[5], borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  backBtn: { width: 36, height: 36, borderRadius: radii.lg, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
+  backBtn: { width: 36, height: 36, borderRadius: radii.lg, backgroundColor: colors.bg.surface, alignItems: 'center', justifyContent: 'center' },
   heroTitles: { flex: 1, marginLeft: spacing[2] },
-  logoBadgeHero: { width: 36, height: 36, borderRadius: radii.lg, backgroundColor: 'rgba(255,255,255,0.95)', alignItems: 'center', justifyContent: 'center' },
+  logoBadgeHero: { width: 36, height: 36, borderRadius: radii.lg, backgroundColor: colors.bg.surface, alignItems: 'center', justifyContent: 'center' },
   logoHeroImg: { width: 26, height: 26 },
   scrollContent: { padding: spacing[4], gap: spacing[3] },
   card: { backgroundColor: colors.bg.surface, borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border.DEFAULT, padding: spacing[4], gap: spacing[3] },

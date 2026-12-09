@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { View, ScrollView, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radii, spacing, Input, Button, AppText, AppPressable, typography, showAlert } from '@daloa/ui';
 import { ShieldAlert, Send, LogOut, AlertCircle } from 'lucide-react-native';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '@daloa/api';
 
+import { lightHero } from '../common/lightHero';
 /**
  * Écran de blocage pour compte suspendu/banni :
  * Affiche le motif du ban, un formulaire de recours (RPC submit_ban_appeal)
@@ -44,12 +44,7 @@ export const BannedScreen: React.FC = () => {
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       {/* Hero danger */}
-      <LinearGradient
-        colors={['#7F1D1D', '#991B1B', '#B91C1C']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.hero}
-      >
+      <View style={[styles.hero, lightHero]}>
         <View style={styles.heroTop}>
           <AppPressable
             onPress={() => logout()}
@@ -57,7 +52,7 @@ export const BannedScreen: React.FC = () => {
             style={styles.logoutBtn}
             accessibilityLabel="Se déconnecter"
           >
-            <LogOut size={18} color="rgba(255,255,255,0.9)" />
+            <LogOut size={18} color={colors.text.DEFAULT} />
           </AppPressable>
           <View style={styles.heroTitles}>
             <AppText variant="overline" style={styles.overlineText}>
@@ -68,10 +63,10 @@ export const BannedScreen: React.FC = () => {
             </AppText>
           </View>
           <View style={styles.iconCircle}>
-            <ShieldAlert size={18} color="rgba(255,200,200,0.9)" />
+            <ShieldAlert size={18} color={colors.status.error} />
           </View>
         </View>
-      </LinearGradient>
+      </View>
 
       <KeyboardAvoidingView style={styles.flex1} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -157,7 +152,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.lg,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -167,7 +162,7 @@ const styles = StyleSheet.create({
     marginLeft: spacing[2],
   },
   overlineText: {
-    color: 'rgba(255,180,180,0.9)',
+    color: colors.status.errorDark,
     fontSize: 10,
     letterSpacing: 1,
     textTransform: 'uppercase',
@@ -179,7 +174,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.full,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

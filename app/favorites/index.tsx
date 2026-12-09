@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,6 +21,7 @@ import { useAuth } from '../../src/context/AuthContext';
 import { useCart } from '../../src/context/CartContext';
 import { useFavorites } from '../../src/context/FavoritesContext';
 
+import { lightHero } from '../../src/components/common/lightHero';
 export default function FavoritesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -65,12 +65,7 @@ export default function FavoritesScreen() {
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       {/* Hero banner */}
-      <LinearGradient
-        colors={[accent[400], accent[600], accent[700]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.heroBanner}
-      >
+      <View style={[styles.heroBanner, lightHero]}>
         <View style={styles.heroRow}>
           <AppPressable
             onPress={() => router.back()}
@@ -78,29 +73,29 @@ export default function FavoritesScreen() {
             style={styles.backBtn}
             accessibilityLabel="Retour"
           >
-            <ArrowLeft size={18} color={colors.text.inverse} />
+            <ArrowLeft size={18} color={colors.text.DEFAULT} />
           </AppPressable>
           <View style={styles.heroTitles}>
-            <AppText variant="overline" color={accent[100]}>
+            <AppText variant="overline" color={colors.text.muted}>
               Vos coups de cœur
             </AppText>
-            <AppText variant="title" color={colors.text.inverse}>
+            <AppText variant="title" color={colors.text.DEFAULT}>
               Mes favoris
             </AppText>
           </View>
           {list.length > 0 ? (
             <View style={styles.countBadge}>
-              <AppText variant="caption" color={colors.text.inverse}>
+              <AppText variant="caption" color={colors.text.DEFAULT}>
                 {list.length} article{list.length > 1 ? 's' : ''}
               </AppText>
             </View>
           ) : (
             <View style={styles.iconCircle}>
-              <Heart size={18} color={accent[200]} />
+              <Heart size={18} color={colors.primary[700]} />
             </View>
           )}
         </View>
-      </LinearGradient>
+      </View>
 
       {/* Message de synchronisation pour les invités */}
       {!isAuthenticated && list.length > 0 && (
@@ -194,7 +189,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.lg,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -204,18 +199,18 @@ const styles = StyleSheet.create({
     marginLeft: spacing[2],
   },
   countBadge: {
-    backgroundColor: 'rgba(255,255,255,0.22)',
+    backgroundColor: colors.bg.surface,
     paddingHorizontal: spacing[2],
     paddingVertical: 3,
     borderRadius: radii.full,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.25)',
+    borderColor: colors.border.DEFAULT,
   },
   iconCircle: {
     width: 36,
     height: 36,
     borderRadius: radii.full,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

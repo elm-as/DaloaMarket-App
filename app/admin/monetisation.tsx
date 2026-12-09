@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, StyleSheet, Switch, TextInput, ActivityIndicator } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { colors, radii, spacing, AppText, AppPressable, useAccent, showAlert } from '@daloa/ui';
@@ -10,6 +9,7 @@ import { systemSettingsService } from '@daloa/api';
 import { useAuth } from '../../src/context/AuthContext';
 import { usePhase } from '../../src/context/PhaseContext';
 
+import { lightHero } from '../../src/components/common/lightHero';
 /** Réglages de monétisation (phase, services ouverts, options payantes). */
 export default function AdminMonetisationScreen() {
   const router = useRouter();
@@ -74,29 +74,24 @@ export default function AdminMonetisationScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      <LinearGradient
-        colors={[accent[400], accent[600], accent[700]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.hero}
-      >
+      <View style={[styles.hero, lightHero]}>
         <View style={styles.heroRow}>
           <AppPressable onPress={() => router.back()} rippleBorderless style={styles.backBtn} accessibilityLabel="Retour">
-            <ArrowLeft size={18} color={colors.text.inverse} />
+            <ArrowLeft size={18} color={colors.text.DEFAULT} />
           </AppPressable>
           <View style={styles.heroTitles}>
-            <AppText variant="overline" color={accent[100]}>
+            <AppText variant="overline" color={colors.text.muted}>
               Administration
             </AppText>
-            <AppText variant="title" color={colors.text.inverse}>
+            <AppText variant="title" color={colors.text.DEFAULT}>
               Monétisation
             </AppText>
           </View>
           <View style={styles.iconCircle}>
-            <ShieldCheck size={18} color={accent[200]} />
+            <ShieldCheck size={18} color={colors.primary[700]} />
           </View>
         </View>
-      </LinearGradient>
+      </View>
 
       {isLoading && form === null ? (
         <View style={styles.loading}>
@@ -342,7 +337,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.18)',
+    backgroundColor: colors.bg.surface,
   },
   heroTitles: { flex: 1, gap: 2 },
   iconCircle: {
@@ -351,7 +346,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.18)',
+    backgroundColor: colors.bg.surface,
   },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   scroll: { padding: spacing[4], paddingBottom: spacing[12], gap: spacing[2] },
