@@ -1,12 +1,14 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, ActivityIndicator, Pressable } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CheckCircle2, Clock, AlertTriangle, ShoppingBag, ArrowRight, RefreshCw } from 'lucide-react-native';
+import { CheckCircle2, Clock, AlertTriangle, ShoppingBag, ArrowRight, RefreshCw, Check, MessageCircle } from 'lucide-react-native';
 import { paymentService } from '@daloa/api';
 import { Haptics } from '@daloa/utils';
 import { colors, spacing, radii, AppText, Button, useAccent } from '@daloa/ui';
 import { useCart } from '../../src/context/CartContext';
+import { openSupport } from '../../src/lib/support';
+import { isFestiveSeason, festiveGreeting } from '../../src/lib/season';
 
 type PaymentScreenStatus = 'verifying' | 'success' | 'pending_operator' | 'error';
 
@@ -140,6 +142,11 @@ export default function PaymentSuccessScreen() {
             <AppText variant="body" color={colors.text.subtle} style={styles.description}>
               {statusMessage}
             </AppText>
+            {isFestiveSeason() && (
+              <AppText variant="caption" color={colors.primary[700]} style={styles.description}>
+                {festiveGreeting()} de la part de toute l’équipe DaloaMarket 🎄
+              </AppText>
+            )}
           </>
         )}
 
@@ -182,18 +189,46 @@ export default function PaymentSuccessScreen() {
             <AppText variant="body" color={colors.text.subtle} style={styles.description}>
               {statusMessage}
             </AppText>
+            <View style={styles.checklist}>
+              <AppText variant="caption" style={styles.checklistTitle}>À vérifier</AppText>
+              {[
+                'Votre solde Mobile Money couvre le montant',
+                'Vous avez validé avec votre code secret',
+                'Le SMS de votre opérateur (débit ou échec)',
+              ].map((line) => (
+                <View key={line} style={styles.checkRow}>
+                  <Check size={14} color={colors.text.subtle} strokeWidth={2} />
+                  <AppText variant="caption" color={colors.text.muted} style={styles.checkText}>{line}</AppText>
+                </View>
+              ))}
+            </View>
             <View style={styles.buttonStack}>
               <Button
-                title="Consulter mes commandes"
+                title="Vérifier à nouveau"
                 variant="primary"
-                onPress={() => router.replace('/(tabs)/orders' as any)}
-              />
-              <Button
-                title="Réessayer"
-                variant="outline"
                 onPress={() => setRetryCount((c) => c + 1)}
               />
+              <Button
+                title="Débité ? Écrire au support"
+                variant="outline"
+                onPress={() =>
+                  openSupport(
+                    effectiveTxId
+                      ? `Bonjour, mon paiement DaloaMarket n'a pas été confirmé. Référence : ${effectiveTxId}`
+                      : "Bonjour, mon paiement DaloaMarket n'a pas été confirmé.",
+                  )
+                }
+                leftIcon={<MessageCircle size={16} color={colors.status.successDark} />}
+              />
+              <Pressable onPress={() => router.replace('/(tabs)/orders' as any)} hitSlop={8} style={styles.textLink}>
+                <AppText variant="caption" color={colors.text.muted}>Voir mes commandes</AppText>
+              </Pressable>
             </View>
+            {!!effectiveTxId && (
+              <AppText variant="caption" color={colors.text.subtle} style={styles.reference}>
+                Référence : {effectiveTxId}
+              </AppText>
+            )}
           </>
         )}
       </View>
@@ -241,6 +276,19 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     marginBottom: spacing[4],
   },
+  checklist: {
+    width: '100%',
+    backgroundColor: colors.bg.DEFAULT,
+    borderRadius: radii.xl,
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[3],
+    gap: 6,
+  },
+  checklistTitle: { fontWeight: '600', color: colors.text.DEFAULT, marginBottom: 2 },
+  checkRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  checkText: { flex: 1 },
+  textLink: { alignSelf: 'center', paddingVertical: spacing[1] },
+  reference: { marginTop: spacing[3], textAlign: 'center' },
   buttonStack: {
     width: '100%',
     gap: spacing[3],

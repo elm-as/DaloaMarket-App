@@ -181,7 +181,7 @@ export function useCheckoutOrder(params: UseCheckoutOrderParams) {
         });
 
         Haptics.success();
-        const targetPath = firstOrderId ? `/order/${firstOrderId}` : '/(tabs)/orders';
+        const targetPath = firstOrderId ? `/order/${firstOrderId}?justOrdered=1` : '/(tabs)/orders';
         router.replace(targetPath as any);
         setTimeout(() => {
           params.clearCart();
@@ -272,7 +272,7 @@ export function useCheckoutOrder(params: UseCheckoutOrderParams) {
       });
 
       Haptics.success();
-      router.replace(`/order/${order.id}` as any);
+      router.replace(`/order/${order.id}?justOrdered=1` as any);
     } catch (err: any) {
       let msg = err?.message || 'Échec de la commande. Veuillez réessayer.';
       // Devis périmé ou modifié : on en redemande un, l'acheteur revoit le prix

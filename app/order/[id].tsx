@@ -40,9 +40,10 @@ import { CodRefusalSellerModal } from '../../src/components/orders/CodRefusalSel
 import { OrderSellerActionCards } from '../../src/components/orders/OrderSellerActionCards';
 import { OrderTrackingSections, OrderItemsListCard } from '../../src/components/orders/OrderTrackingSections';
 import { orderTrackingStyles as styles } from '../../src/components/orders/orderTrackingStyles';
+import { JustOrderedBanner } from '../../src/components/orders/JustOrderedBanner';
 
 export default function OrderTrackingScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, justOrdered } = useLocalSearchParams<{ id: string; justOrdered?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const accent = useAccent();
@@ -358,6 +359,7 @@ export default function OrderTrackingScreen() {
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        {justOrdered === '1' && !isSeller && <JustOrderedBanner />}
         <OrderStatusHero order={order} steps={steps} isSeller={isSeller} userId={user?.id} driverPhone={driver?.phone} />
         <OrderItemsListCard orderItems={(order as any).order_items} />
 
