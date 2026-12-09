@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/context/AuthContext';
 import { usePayoutSettings, usePayoutHistory, payoutService } from '@daloa/api';
-import { colors, radii, spacing, CurrencyText, StatusPill, EmptyState, AppText, AppPressable, useAccent, typography } from '@daloa/ui';
-import { Wallet, ArrowDownRight, Clock, ArrowLeft, TrendingUp, ShoppingBag } from 'lucide-react-native';
+import { colors, spacing, StatusPill, EmptyState, AppText, AppPressable, useAccent, typography } from '@daloa/ui';
+import { ArrowLeft, ShoppingBag, Wallet } from 'lucide-react-native';
+import { safeBack } from '../../src/utils/navigation';
+import { useScreenTop } from '../../src/hooks/useScreenTop';
 import { formatDate, formatFCFA } from '@daloa/utils';
 
 interface Balance {
@@ -18,6 +19,7 @@ export default function RevenueScreen() {
   const router = useRouter();
   const accent = useAccent();
   const insets = useSafeAreaInsets();
+  const screenTop = useScreenTop();
   const { user, profile } = useAuth();
 
   const { data: payoutSettings } = usePayoutSettings(user?.id);
@@ -53,291 +55,92 @@ export default function RevenueScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
-      {/* Hero */}
-      <LinearGradient
-        colors={[accent[400], accent[600], accent[700]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.hero}
-      >
-        <View style={styles.heroTop}>
-          <AppPressable
-            onPress={() => router.back()}
-            rippleBorderless
-            style={styles.backBtn}
-            accessibilityLabel="Retour"
-          >
-            <ArrowLeft size={18} color={colors.text.inverse} />
-          </AppPressable>
-          <View style={styles.heroTitles}>
-            <AppText variant="overline" color={accent[100]}>
-              Tableau de bord financier
-            </AppText>
-            <AppText variant="title" color={colors.text.inverse}>
-              Revenus
-            </AppText>
-          </View>
-          <View style={styles.iconCircle}>
-            <TrendingUp size={18} color={accent[200]} />
-          </View>
-        </View>
-
-        {/* Balance cards */}
-        <View style={styles.balanceRow}>
-          <View style={styles.balanceCard}>
-            <View style={styles.balanceIconRow}>
-              <Wallet size={14} color={colors.status.successDark} />
-              <AppText variant="overline" color={colors.text.muted}>
-                Disponible
-              </AppText>
-            </View>
-            <CurrencyText
-              amount={isLoadingBalance ? 0 : balance.available}
-              size="xl"
-              weight="bold"
-              color={colors.status.successDark}
-            />
-          </View>
-          <View style={styles.balanceDivider} />
-          <View style={styles.balanceCard}>
-            <View style={styles.balanceIconRow}>
-              <Clock size={14} color={accent[600]} />
-              <AppText variant="overline" color={colors.text.muted}>
-                Séquestre
-              </AppText>
-            </View>
-            <CurrencyText
-              amount={isLoadingBalance ? 0 : balance.escrow}
-              size="xl"
-              weight="bold"
-              color={accent[600]}
-            />
-          </View>
-        </View>
-      </LinearGradient>
+    <View style={[styles.container, { paddingTop: screenTop }]}>
+      <View style={styles.header}>
+        <AppPressable onPress={() => safeBack(router, '/seller/my-listings')} style={styles.backBtn} accessibilityLabel="Retour">
+          <ArrowLeft size={20} color={colors.text.DEFAULT} />
+        </AppPressable>
+        <AppText variant="h2" style={styles.title}>Revenus</AppText>
+      </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={accent.DEFAULT} />
-        }
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + spacing[8] }]}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={accent.DEFAULT} />}
       >
-        {/* Compte de versement automatique */}
-        <View style={styles.withdrawCard}>
-          <View style={styles.withdrawTop}>
-            <View style={styles.flex1}>
-              <AppText variant="bodyStrong">Compte de réception Mobile Money</AppText>
-              <AppText variant="caption" color={colors.text.muted}>
-                {hasPayoutAccount
-                  ? `${String(payoutNetwork).toUpperCase()} · ${payoutPhone}`
-                  : 'Aucun compte configuré pour recevoir vos fonds'}
-              </AppText>
-            </View>
-            <AppPressable
-              onPress={() => router.push('/settings/payout' as any)}
-              style={[styles.configBtn, { backgroundColor: accent[50] }]}
-              accessibilityLabel="Modifier le compte de réception"
-            >
-              <AppText variant="caption" color={accent[700]}>
-                {hasPayoutAccount ? 'Modifier' : 'Configurer'}
-              </AppText>
+        <View style={styles.balanceCard}>
+          <AppText variant="body" color={colors.text.body}>Disponible à retirer</AppText>
+          <AppText style={styles.balance}>{isLoadingBalance ? '…' : formatFCFA(balance.available)}</AppText>
+          {balance.escrow > 0 && (
+            <AppText variant="caption" color={colors.text.body}>
+              + {formatFCFA(balance.escrow)} sous séquestre, libérés après la livraison
+            </AppText>
+          )}
+          <View style={styles.accountRow}>
+            <Wallet size={18} color={colors.primary[700]} />
+            <AppText variant="body" style={styles.flex1} numberOfLines={1}>
+              {hasPayoutAccount ? `Versé sur ${String(payoutNetwork).toUpperCase()} · ${payoutPhone}` : 'Aucun compte pour recevoir vos gains'}
+            </AppText>
+            <AppPressable onPress={() => router.push('/settings/payout' as any)} style={styles.linkBtn} accessibilityLabel="Modifier le compte de réception">
+              <AppText variant="label" color={colors.primary[700]}>{hasPayoutAccount ? 'Modifier' : 'Ajouter'}</AppText>
             </AppPressable>
           </View>
-
-          <View style={styles.autoPayoutBanner}>
-            <View style={styles.autoPayoutIconCircle}>
-              <ArrowDownRight size={14} color={colors.status.successDark} />
-            </View>
-            <View style={styles.flex1}>
-              <AppText variant="caption" color={colors.status.successDark} style={styles.autoPayoutTitle}>
-                Versements 100% automatiques
-              </AppText>
-              <AppText variant="caption" color={colors.text.subtle} style={styles.autoPayoutDesc}>
-                Dès que le coursier valide le code OTP à la livraison, vos gains sont automatiquement virés vers votre compte Mobile Money.
-              </AppText>
-            </View>
-          </View>
+          <AppText variant="caption" color={colors.text.muted}>
+            Versement automatique dès que l'acheteur a reçu sa commande.
+          </AppText>
         </View>
 
-        {/* Historique des versements */}
-        <AppText variant="subtitle">Historique des versements</AppText>
-
+        <AppText variant="label" color={colors.text.muted} style={styles.section}>HISTORIQUE</AppText>
         {!payouts || payouts.length === 0 ? (
           <EmptyState
             icon={<ShoppingBag size={28} color={colors.text.subtle} />}
-            title="Aucun versement effectué"
-            description="Vos retraits Mobile Money apparaîtront ici une fois vos premières ventes livrées."
+            title="Aucun versement pour l'instant"
+            description="Vos versements Mobile Money apparaîtront ici après vos premières ventes livrées."
           />
         ) : (
-          payouts.map((p: any) => {
-            const operator = String(p.withdraw_mode || p.network || 'Mobile Money').toUpperCase();
-            const phone = p.recipient_phone || p.phone || '';
-            const amount = p.amount ?? p.net_amount ?? 0;
-
-            return (
-              <View key={p.id} style={styles.payoutItem}>
-                <View style={styles.payoutLeft}>
-                  <AppText variant="bodyStrong" numberOfLines={1}>
-                    {operator}{phone ? ` · ${phone}` : ''}
-                  </AppText>
-                  <AppText variant="caption" color={colors.text.subtle}>
-                    {formatDate(p.created_at, true)}
-                  </AppText>
+          <View style={styles.list}>
+            {payouts.map((p: any, i: number) => {
+              const operator = String(p.withdraw_mode || p.network || 'Mobile Money').toUpperCase();
+              const amount = p.amount ?? p.net_amount ?? 0;
+              return (
+                <View key={p.id} style={[styles.row, i > 0 && styles.rowBorder]}>
+                  <View style={styles.rowIcon}>
+                    <Wallet size={18} color={colors.status.successDark} />
+                  </View>
+                  <View style={styles.flex1}>
+                    <AppText variant="body" numberOfLines={1}>Versement {operator}</AppText>
+                    <AppText variant="caption" color={colors.text.muted}>{formatDate(p.created_at, true)}</AppText>
+                  </View>
+                  <View style={styles.rowRight}>
+                    <AppText variant="bodyStrong" color={colors.status.successDark} style={styles.tnum}>{formatFCFA(amount)}</AppText>
+                    <StatusPill status={p.status} size="sm" />
+                  </View>
                 </View>
-                <View style={styles.payoutRight}>
-                  <CurrencyText amount={amount} size="base" weight="bold" color={colors.status.successDark} />
-                  <StatusPill status={p.status} size="sm" />
-                </View>
-              </View>
-            );
-          })
+              );
+            })}
+          </View>
         )}
-
-        <View style={{ height: insets.bottom + spacing[8] }} />
       </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.bg.DEFAULT,
-  },
-  hero: {
-    paddingHorizontal: spacing[3],
-    paddingTop: spacing[2],
-    paddingBottom: spacing[5],
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-    gap: spacing[4],
-  },
-  heroTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.lg,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  heroTitles: {
-    flex: 1,
-    marginLeft: spacing[2],
-  },
-  iconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.full,
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  balanceRow: {
-    flexDirection: 'row',
-    backgroundColor: colors.bg.surface,
-    borderRadius: radii.xl,
-    overflow: 'hidden',
-  },
-  balanceCard: {
-    flex: 1,
-    padding: spacing[3],
-    gap: 6,
-  },
-  balanceIconRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  balanceDivider: {
-    width: 1,
-    backgroundColor: colors.border.DEFAULT,
-    marginVertical: spacing[3],
-  },
-  scrollContent: {
-    padding: spacing[4],
-    gap: spacing[4],
-  },
-  flex1: {
-    flex: 1,
-    minWidth: 0,
-  },
-  withdrawCard: {
-    padding: spacing[4],
-    backgroundColor: colors.bg.surface,
-    borderRadius: radii.xl,
-    borderWidth: 1,
-    borderColor: colors.border.DEFAULT,
-  },
-  withdrawTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing[2],
-  },
-  configBtn: {
-    paddingHorizontal: spacing[3],
-    paddingVertical: 5,
-    borderRadius: radii.md,
-    overflow: 'hidden',
-    flexShrink: 0,
-  },
-  autoPayoutBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[2],
-    backgroundColor: '#F0FDF4',
-    borderWidth: 1,
-    borderColor: '#DCFCE7',
-    padding: spacing[3],
-    borderRadius: radii.lg,
-    marginTop: spacing[3],
-  },
-  autoPayoutIconCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#DCFCE7',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  autoPayoutTitle: {
-    fontFamily: typography.families.extrabold,
-    fontSize: 11,
-  },
-  autoPayoutDesc: {
-    fontSize: 10,
-    marginTop: 2,
-    lineHeight: 14,
-  },
-  payoutItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing[2],
-    padding: spacing[3],
-    marginBottom: spacing[2],
-    backgroundColor: colors.bg.surface,
-    borderRadius: radii.xl,
-    borderWidth: 1,
-    borderColor: colors.border.DEFAULT,
-  },
-  payoutLeft: {
-    flex: 1,
-    minWidth: 0,
-    gap: 2,
-  },
-  payoutRight: {
-    flexShrink: 0,
-    alignItems: 'flex-end',
-    gap: 4,
-  },
+  container: { flex: 1, backgroundColor: colors.bg.DEFAULT },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: spacing[4], paddingBottom: spacing[3] },
+  backBtn: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.bg.surface, alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 20, fontFamily: typography.families.extrabold },
+  scrollContent: { paddingHorizontal: spacing[4], gap: spacing[3], maxWidth: 720, width: '100%', alignSelf: 'center' },
+  balanceCard: { backgroundColor: colors.primary[50], borderRadius: 20, padding: 18, gap: 6 },
+  balance: { fontSize: 34, lineHeight: 40, fontFamily: typography.families.extrabold, color: colors.text.DEFAULT, fontVariant: ['tabular-nums'] },
+  accountRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8, padding: 12, borderRadius: 14, backgroundColor: colors.bg.surface },
+  linkBtn: { minHeight: 36, justifyContent: 'center' },
+  flex1: { flex: 1, minWidth: 0 },
+  section: { fontSize: 13, fontFamily: typography.families.bold, marginTop: spacing[2] },
+  list: { backgroundColor: colors.bg.surface, borderRadius: 18, paddingHorizontal: 14 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  rowBorder: { borderTopWidth: 1, borderTopColor: colors.border.subtle },
+  rowIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.status.successLight, alignItems: 'center', justifyContent: 'center' },
+  rowRight: { alignItems: 'flex-end', gap: 4 },
+  tnum: { fontVariant: ['tabular-nums'] },
 });
