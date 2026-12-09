@@ -8,12 +8,11 @@ import {
   showAlert,
 } from '@daloa/ui';
 import { deliveryRadarStyles as styles } from './deliveryRadarCard.styles';
+import { LiveTrackingMap } from '../maps/LiveTrackingMap';
 import {
   Navigation,
   PhoneCall,
   MapPin,
-  ChevronDown,
-  ChevronUp,
   Clock,
   Radio,
   ExternalLink,
@@ -46,19 +45,19 @@ const FRESHNESS_CONFIG: Record<
   { label: string; dotColor: string; bgBadge: string; textBadge: string }
 > = {
   live: {
-    label: 'Signal direct',
+    label: 'En direct',
     dotColor: colors.status.success,
     bgBadge: colors.status.successLight,
     textBadge: colors.status.successDark,
   },
   stale: {
-    label: 'Signal faible',
+    label: 'Position en retard',
     dotColor: colors.status.warning,
     bgBadge: colors.status.warningLight,
     textBadge: colors.status.warningDark,
   },
   disconnected: {
-    label: 'Hors ligne',
+    label: 'Position indisponible',
     dotColor: colors.text.muted,
     bgBadge: colors.bg.subtle,
     textBadge: colors.text.muted,
@@ -81,7 +80,6 @@ export function DeliveryRadarCard({
     const parsed = new Date(initialUpdatedAt).getTime();
     return Number.isFinite(parsed) ? parsed : 0;
   });
-  const [isExpanded, setIsExpanded] = useState(false);
   const [freshness, setFreshness] = useState<RunTrackingFreshness>('disconnected');
 
   useEffect(() => {
@@ -145,11 +143,9 @@ export function DeliveryRadarCard({
     Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encoded}`);
   };
 
-  // Calcul dynamique de la distance et de l'ETA si coordonnées disponibles
-  const defaultDestination = buyerCoords || { lat: 6.8773, lng: -6.4502 };
-  const trackingMetrics = driverCoords
-    ? computeDriverEta(driverCoords, defaultDestination)
-    : null;
+  // Distance et heure d'arrivée seulement si l'acheteur a posé un point GPS :
+  // calculées vers le centre de Daloa, elles seraient fausses.
+  const trackingMetrics = driverCoords && buyerCoords ? computeDriverEta(driverCoords, buyerCoords) : null;
 
   const currentBadge = FRESHNESS_CONFIG[freshness];
 
@@ -171,6 +167,13 @@ export function DeliveryRadarCard({
           </AppText>
         </View>
       </View>
+
+      {/* Carte en direct : visible d'emblée, sans tap */}
+      {(driverCoords || buyerCoords) && (
+        <View style={styles.mapBox}>
+          <LiveTrackingMap driver={driverCoords} home={buyerCoords ?? null} />
+        </View>
+      )}
 
       {/* Profil du livreur & bouton appel */}
       <View style={styles.driverSection}>
@@ -208,7 +211,7 @@ export function DeliveryRadarCard({
             Distance
           </AppText>
           <AppText variant="bodyStrong" color={colors.text.DEFAULT} style={styles.tabularNumber}>
-            {trackingMetrics ? `${trackingMetrics.distanceKm} km` : 'Calcul...'}
+            {trackingMetrics ? `${trackingMetrics.distanceKm} km` : '–'}
           </AppText>
         </View>
 
@@ -223,51 +226,23 @@ export function DeliveryRadarCard({
         </View>
       </View>
 
-      {/* Bouton dépliant Option C */}
-      <AppPressable
-        onPress={() => setIsExpanded((prev) => !prev)}
-        style={styles.expandToggle}
-      >
-        <AppText variant="bodyStrong" color={colors.primary.DEFAULT}>
-          {isExpanded ? 'Masquer les coordonnées' : 'Voir la carte du trajet (1 tap)'}
-        </AppText>
-        {isExpanded ? (
-          <ChevronUp size={16} color={colors.primary.DEFAULT} />
-        ) : (
-          <ChevronDown size={16} color={colors.primary.DEFAULT} />
-        )}
-      </AppPressable>
-
-      {/* Vue dépliée de la carte & itinéraire externe */}
-      {isExpanded && (
-        <View style={styles.expandedContent}>
-          <View style={styles.destinationBox}>
-            <MapPin size={16} color={colors.primary.DEFAULT} style={styles.pinIcon} />
-            <View style={styles.destinationTextGroup}>
-              <AppText variant="caption" color={colors.text.muted}>
-                Adresse de livraison :
-              </AppText>
-              <AppText variant="body" color={colors.text.DEFAULT} numberOfLines={2}>
-                {deliveryAddress}
-              </AppText>
-            </View>
-          </View>
-
-          <AppPressable
-            onPress={handleOpenExternalMap}
-            style={styles.openMapButton}
-          >
-            <ExternalLink size={16} color={colors.text.inverse} />
-            <AppText variant="bodyStrong" color={colors.text.inverse}>
-              Ouvrir le guidage Google Maps
+      <View style={styles.expandedContent}>
+        <View style={styles.destinationBox}>
+          <MapPin size={16} color={colors.secondary.DEFAULT} style={styles.pinIcon} />
+          <View style={styles.destinationTextGroup}>
+            <AppText variant="caption" color={colors.text.muted}>
+              Livraison à
             </AppText>
-          </AppPressable>
-
-          <AppText variant="caption" color={colors.text.subtle} style={styles.radarHint}>
-            Position mise à jour toutes les 15 secondes.
-          </AppText>
+            <AppText variant="body" color={colors.text.DEFAULT} numberOfLines={2}>
+              {deliveryAddress}
+            </AppText>
+          </View>
         </View>
-      )}
+        <AppPressable onPress={handleOpenExternalMap} style={styles.expandToggle} accessibilityLabel="Ouvrir dans Google Maps">
+          <ExternalLink size={15} color={colors.primary[700]} />
+          <AppText variant="label" color={colors.primary[700]}>Ouvrir dans Google Maps</AppText>
+        </AppPressable>
+      </View>
     </View>
   );
 }

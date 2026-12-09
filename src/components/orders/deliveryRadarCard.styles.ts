@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 import { colors, radii, spacing, typography } from '@daloa/ui';
 
 export const deliveryRadarStyles = StyleSheet.create({
+  mapBox: { height: 200, borderRadius: 14, overflow: 'hidden', marginBottom: 12, borderWidth: 1, borderColor: colors.border.DEFAULT },
   cardContainer: {
     backgroundColor: colors.bg.surface,
     borderWidth: 1,
