@@ -14,8 +14,8 @@ const PAYER_OPTIONS: Array<{
   title: string;
   subtitle: string;
 }> = [
-  { role: 'sender', title: 'Je paie au départ', subtitle: 'Au ramassage' },
-  { role: 'recipient', title: 'Destinataire paie', subtitle: 'À la remise' },
+  { role: 'sender', title: 'Moi', subtitle: 'Au ramassage' },
+  { role: 'recipient', title: 'Le destinataire', subtitle: 'À la remise' },
 ];
 
 export const ExpressStepPayment: React.FC<StepPaymentProps> = ({ payerRole, onSelectPayer }) => {
@@ -23,7 +23,7 @@ export const ExpressStepPayment: React.FC<StepPaymentProps> = ({ payerRole, onSe
 
   return (
     <View style={styles.card}>
-      <AppText variant="bodyStrong">3. Qui paie la livraison ?</AppText>
+      <AppText variant="bodyStrong">Qui paie la course ?</AppText>
 
       <View style={styles.payerRow}>
         {PAYER_OPTIONS.map(({ role, title, subtitle }) => {
@@ -61,7 +61,7 @@ export const ExpressStepPayment: React.FC<StepPaymentProps> = ({ payerRole, onSe
       <View style={styles.securityNoteRow}>
         <ShieldCheck size={14} color={colors.status.successDark} />
         <AppText variant="caption" color={colors.text.muted} style={{ flex: 1, fontSize: 11 }}>
-          Double code secret OTP généré (ramassage et réception).
+          Deux codes secrets : un pour le ramassage, un pour la remise.
         </AppText>
       </View>
     </View>

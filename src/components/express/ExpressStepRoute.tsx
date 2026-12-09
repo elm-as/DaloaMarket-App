@@ -28,14 +28,14 @@ interface StepRouteProps {
 export const ExpressStepRoute: React.FC<StepRouteProps> = ({ state, handlers }) => (
   <View style={styles.card}>
     <View style={styles.cardHeader}>
-      <MapPin size={16} color="#EA580C" />
-      <AppText variant="bodyStrong">1. Trajet & contacts</AppText>
+      <MapPin size={16} color={colors.primary.DEFAULT} />
+      <AppText variant="bodyStrong">Le trajet</AppText>
     </View>
 
     <View style={styles.subBlock}>
       <View style={styles.subTitleRow}>
-        <View style={[styles.dot, { backgroundColor: '#EA580C' }]} />
-        <AppText variant="label" color={colors.text.DEFAULT}>Départ (Ramassage)</AppText>
+        <View style={[styles.dot, { backgroundColor: colors.primary.DEFAULT }]} />
+        <AppText variant="label" color={colors.text.DEFAULT}>Récupérer chez</AppText>
       </View>
 
       <View>
@@ -58,7 +58,7 @@ export const ExpressStepRoute: React.FC<StepRouteProps> = ({ state, handlers }) 
       </View>
 
       <View>
-        <AppText variant="caption" style={styles.fieldLabel}>Téléphone expéditeur *</AppText>
+        <AppText variant="caption" style={styles.fieldLabel}>Votre téléphone</AppText>
         <TextInput
           placeholder="Ex : 07 00 00 00 00"
           placeholderTextColor={colors.text.subtle}
@@ -72,8 +72,8 @@ export const ExpressStepRoute: React.FC<StepRouteProps> = ({ state, handlers }) 
 
     <View style={styles.subBlock}>
       <View style={styles.subTitleRow}>
-        <View style={[styles.dot, { backgroundColor: '#059669' }]} />
-        <AppText variant="label" color={colors.text.DEFAULT}>Arrivée (Destinataire)</AppText>
+        <View style={[styles.dot, { backgroundColor: colors.status.successDark }]} />
+        <AppText variant="label" color={colors.text.DEFAULT}>Livrer à</AppText>
       </View>
 
       <View>
@@ -96,7 +96,7 @@ export const ExpressStepRoute: React.FC<StepRouteProps> = ({ state, handlers }) 
       </View>
 
       <View>
-        <AppText variant="caption" style={styles.fieldLabel}>Téléphone destinataire *</AppText>
+        <AppText variant="caption" style={styles.fieldLabel}>Téléphone du destinataire</AppText>
         <TextInput
           placeholder="Ex : 05 00 00 00 00"
           placeholderTextColor={colors.text.subtle}

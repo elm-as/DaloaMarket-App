@@ -28,7 +28,7 @@ export const ExpressStepPackage: React.FC<StepPackageProps> = ({ state, handlers
     <View style={styles.card}>
       <View style={styles.cardHeader}>
         <Package size={16} color={accent.DEFAULT} />
-        <AppText variant="bodyStrong">2. Type de colis</AppText>
+        <AppText variant="bodyStrong">Le colis</AppText>
       </View>
 
       <View style={styles.typesGrid}>

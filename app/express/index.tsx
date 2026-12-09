@@ -62,6 +62,9 @@ export default function ExpressDeliveryScreen() {
     [pickupDistrict, dropoffDistrict],
   );
 
+  // Le livreur rejoint le point de départ puis roule en ville (environ 3 min par km à moto).
+  const courseMinutes = Math.max(15, Math.round((10 + quote.distanceKm * 3) / 5) * 5);
+
   const packageTypeLabel = useMemo(
     () => PACKAGE_TYPES.find((pt) => pt.id === packageType)?.label || 'Colis standard',
     [packageType],
@@ -159,9 +162,9 @@ export default function ExpressDeliveryScreen() {
           <ArrowLeft size={20} color={colors.text.body} />
         </AppPressable>
         <View style={styles.headerTitleBox}>
-          <AppText variant="title">Coursier Express Daloa</AppText>
+          <AppText variant="title">Envoyer un colis</AppText>
           <AppText variant="caption" color={colors.text.muted}>
-            Livraison directe entre quartiers
+            Un livreur le récupère et le livre dans Daloa
           </AppText>
         </View>
       </View>
@@ -176,7 +179,7 @@ export default function ExpressDeliveryScreen() {
             {dropoffDistrict}
           </AppText>
           <AppText variant="caption" color={colors.text.muted} style={styles.tabular}>
-            · ~{quote.distanceKm} km
+            · environ {courseMinutes} min
           </AppText>
         </View>
         <AppText variant="bodyStrong" color={colors.primary[700]} style={styles.tabular}>
@@ -219,10 +222,14 @@ export default function ExpressDeliveryScreen() {
       </ScrollView>
 
       <View style={[styles.footerCta, { paddingBottom: Math.max(insets.bottom, spacing[3]) }]}>
+        <View style={styles.footerLine}>
+          <AppText variant="body" color={colors.text.body}>Course · environ {courseMinutes} min</AppText>
+          <AppText variant="bodyStrong" style={styles.tabular}>{formatFCFA(quote.deliveryFee)}</AppText>
+        </View>
         <Button
           variant="market"
           size="lg"
-          title={`Commander un coursier · ${formatFCFA(quote.deliveryFee)}`}
+          title="Trouver un livreur"
           onPress={handleSubmit}
           loading={isSubmitting}
         />
@@ -243,6 +250,7 @@ export default function ExpressDeliveryScreen() {
 }
 
 const styles = StyleSheet.create({
+  footerLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing[2] },
   container: { flex: 1, backgroundColor: colors.bg.DEFAULT },
   header: {
     flexDirection: 'row',
