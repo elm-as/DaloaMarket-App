@@ -1,15 +1,16 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View, StyleSheet, FlatList, RefreshControl, TextInput } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowLeft, Plus, Search, Tag } from 'lucide-react-native';
+import { ArrowLeft, ChevronRight, Plus, Search, Tag } from 'lucide-react-native';
 import { colors, radii, spacing, AppText, AppPressable, useAccent, ConfirmDialog, EmptyState, Skeleton, typography, showAlert } from '@daloa/ui';
-import { Haptics } from '@daloa/utils';
-import { supabase, listingsService } from '@daloa/api';
+import { Haptics, formatFCFA } from '@daloa/utils';
+import { supabase, listingsService, payoutService, useActiveOrdersCount } from '@daloa/api';
 import { useAuth } from '../../src/context/AuthContext';
 import { safeBack } from '../../src/utils/navigation';
 import { SellerListingCard } from '../../src/components/seller/SellerListingCard';
 import { RestockSheet } from '../../src/components/seller/RestockSheet';
 import { BoostSheet } from '../../src/components/seller/BoostSheet';
+import { useScreenTop } from '../../src/hooks/useScreenTop';
 
 function buildOrphanListing(id: string, embedded: any, price: number, createdAt: string) {
   if (embedded) return { ...embedded, status: embedded.status || 'deleted' };
@@ -30,7 +31,17 @@ export default function MyListingsScreen() {
   const router = useRouter();
   const { tab } = useLocalSearchParams<{ tab?: string }>();
   const accent = useAccent();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const screenTop = useScreenTop();
+  const { data: orderCounts } = useActiveOrdersCount(user?.id);
+  const [available, setAvailable] = useState<number | null>(null);
+  useEffect(() => {
+    if (!user?.id) return;
+    payoutService
+      .getSellerBalance(user.id)
+      .then((b) => setAvailable(b.available))
+      .catch(() => setAvailable(null));
+  }, [user?.id]);
 
   const [activeTab, setActiveTab] = useState<'active' | 'sold'>(tab === 'sold' ? 'sold' : 'active');
   const [searchFilter, setSearchFilter] = useState('');
@@ -121,6 +132,13 @@ export default function MyListingsScreen() {
     () => Object.values(salesByListing).reduce((sum, count) => sum + count, 0),
     [salesByListing]
   );
+  const totalViews = useMemo(
+    () => listings.filter((l) => l.status === 'active').reduce((sum, l) => sum + (l.view_count || 0), 0),
+    [listings]
+  );
+  const toHandle = orderCounts?.selling ?? 0;
+  const rating = Number(profile?.rating) || 0;
+
   const soldTabCount = Math.max(soldListings.length, totalSalesUnits);
 
   const displayedListings = useMemo(() => {
@@ -209,15 +227,43 @@ export default function MyListingsScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: screenTop }]}>
         <AppPressable haptic="selection" onPress={() => safeBack(router, '/(tabs)/profile')} style={styles.backBtn} accessibilityLabel="Retour au profil">
           <ArrowLeft size={20} color={colors.text.DEFAULT} />
         </AppPressable>
-        <AppText variant="subtitle" style={styles.headerTitle}>Mes annonces</AppText>
+        <AppText variant="h2" style={styles.headerTitle}>Ma boutique</AppText>
         <AppPressable haptic="selection" onPress={() => router.push('/listing/create' as any)} style={[styles.createBtn, { backgroundColor: accent.DEFAULT }]} accessibilityLabel="Créer une nouvelle annonce">
           <Plus size={15} color={colors.text.inverse} strokeWidth={2.5} />
-          <AppText variant="caption" color={colors.text.inverse} style={styles.createBtnText}>Publier</AppText>
+          <AppText variant="caption" color={colors.text.inverse} style={styles.createBtnText}>Vendre</AppText>
         </AppPressable>
+      </View>
+
+      <View style={styles.dashboard}>
+        {toHandle > 0 && (
+          <AppPressable onPress={() => router.push('/(tabs)/orders' as any)} style={styles.alertCard} accessibilityLabel={`${toHandle} ventes en cours`}>
+            <View style={styles.flex1}>
+              <AppText variant="bodyStrong" color={colors.text.inverse} style={styles.alertTitle}>
+                {toHandle} vente{toHandle > 1 ? 's' : ''} en cours
+              </AppText>
+              <AppText variant="caption" color={colors.text.inverse}>Confirmez vite, l'acheteur attend</AppText>
+            </View>
+            <ChevronRight size={20} color={colors.text.inverse} />
+          </AppPressable>
+        )}
+        <View style={styles.statsRow}>
+          <AppPressable onPress={() => router.push('/pro/revenue' as any)} style={styles.statTile} accessibilityLabel="Revenus et retraits">
+            <AppText variant="bodyStrong" style={styles.statValue} numberOfLines={1}>{available == null ? '…' : formatFCFA(available)}</AppText>
+            <AppText variant="caption" color={colors.text.muted}>à retirer</AppText>
+          </AppPressable>
+          <View style={styles.statTile}>
+            <AppText variant="bodyStrong" style={styles.statValue}>{totalViews}</AppText>
+            <AppText variant="caption" color={colors.text.muted}>vues</AppText>
+          </View>
+          <View style={styles.statTile}>
+            <AppText variant="bodyStrong" style={styles.statValue}>{rating > 0 ? rating.toFixed(1).replace('.', ',') : '-'}</AppText>
+            <AppText variant="caption" color={colors.text.muted}>note</AppText>
+          </View>
+        </View>
       </View>
 
       <View style={styles.searchWrap}>
@@ -316,13 +362,20 @@ export default function MyListingsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.DEFAULT },
+  flex1: { flex: 1, minWidth: 0 },
+  dashboard: { paddingHorizontal: spacing[4], paddingTop: spacing[3], gap: spacing[3] },
+  alertCard: { flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: 16, borderRadius: 18, backgroundColor: colors.primary.DEFAULT },
+  alertTitle: { fontSize: 16, fontFamily: typography.families.extrabold },
+  statsRow: { flexDirection: 'row', gap: spacing[2] },
+  statTile: { flex: 1, minWidth: 0, alignItems: 'center', paddingVertical: 12, borderRadius: 14, backgroundColor: colors.bg.surface, gap: 2 },
+  statValue: { fontSize: 16, fontFamily: typography.families.extrabold, fontVariant: ['tabular-nums'] },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: spacing[4], paddingTop: spacing[6], paddingBottom: spacing[3],
     backgroundColor: colors.bg.surface, borderBottomWidth: 1, borderBottomColor: colors.border.subtle,
   },
   backBtn: { padding: spacing[1] },
-  headerTitle: { flex: 1, textAlign: 'center' },
+  headerTitle: { flex: 1, marginLeft: spacing[2], fontSize: 20, fontFamily: typography.families.extrabold },
   createBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radii.full },
   createBtnText: { fontFamily: typography.families.bold },
   searchWrap: {
