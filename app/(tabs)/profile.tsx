@@ -198,10 +198,6 @@ export default function ProfileScreen() {
           onOpenOrders={() => router.push('/(tabs)/orders' as any)}
           onOpenFavorites={() => router.push('/favorites' as any)}
           onOpenShop={() => router.push('/seller/my-listings' as any)}
-          onOpenExpress={() => router.push('/express' as any)}
-          onOpenAddress={() => router.push('/settings/account' as any)}
-          onOpenDeliverers={() => router.push('/affiliations' as any)}
-          onShareShop={handleShareShopWhatsApp}
         />
 
         {/* 3. Alertes proactives (GPS ou Payout manquant) */}
@@ -214,29 +210,33 @@ export default function ProfileScreen() {
           onSetupPayout={() => router.push('/settings/payout' as any)}
         />
 
-        {/* 6. Menus secondaires compacts et Déconnexion */}
+        {/* Offre Pro avant les menus : la déconnexion reste la dernière ligne */}
+        <ProfileProBanner
+          isPro={isPro}
+          onBecomePro={() => router.push('/pro/become-pro' as any)}
+        />
+
         <ProfileMenuSections
+          district={profile?.district}
+          payoutLabel={hasPayoutAccount ? String((profile as any)?.payout_network).toUpperCase() : null}
+          isPro={isPro}
+          showBoosts={enableBoost}
           onOpenRevenue={() => router.push('/pro/revenue' as any)}
           onOpenPayoutSettings={() => router.push('/settings/payout' as any)}
-          onOpenFavorites={() => router.push('/favorites' as any)}
+          onOpenDeliverers={() => router.push('/affiliations' as any)}
+          onShareShop={handleShareShopWhatsApp}
+          onOpenPacks={() => router.push('/pro/packs' as any)}
+          onOpenProCarousel={() => router.push('/pro/carousel' as any)}
+          onOpenExpress={() => router.push('/express' as any)}
+          onOpenAddress={() => router.push('/settings/account' as any)}
           onOpenAccountSettings={() => router.push('/settings' as any)}
           onJoinDelivery={() => openDeliveryApp('devenir-livreur')}
           onOpenHelp={() => router.push('/legal/help' as any)}
           onOpenFaq={() => router.push('/legal/faq' as any)}
+          onOpenDisputes={() => router.push('/legal/how-it-works' as any)}
           onOpenAbout={() => router.push('/legal/about' as any)}
           onOpenTerms={() => router.push('/legal/terms' as any)}
-          onOpenDisputes={() => router.push('/legal/how-it-works' as any)}
           onLogout={handleLogout}
-          isPro={isPro}
-          onOpenProCarousel={() => router.push('/pro/carousel' as any)}
-          showBoosts={enableBoost}
-          onOpenPacks={() => router.push('/pro/packs' as any)}
-        />
-
-        {/* Pass Pro en fin de page : une offre, pas une information sur le compte */}
-        <ProfileProBanner
-          isPro={isPro}
-          onBecomePro={() => router.push('/pro/become-pro' as any)}
         />
       </ScrollView>
 

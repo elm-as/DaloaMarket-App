@@ -72,18 +72,18 @@ export const ProfileProBanner: React.FC<ProfileProBannerProps> = ({
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: spacing[4],
-    marginBottom: spacing[3],
+    marginBottom: spacing[4],
   },
   card: {
     padding: spacing[4],
-    borderRadius: radii.xl,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: colors.primary[100],
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.1,
+    shadowOpacity: 0,
     shadowRadius: 8,
-    elevation: 3,
+    elevation: 0,
   },
   topRow: {
     flexDirection: 'row',

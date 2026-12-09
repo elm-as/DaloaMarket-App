@@ -1,232 +1,127 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import {
-  Wallet,
-  CreditCard,
-  Heart,
-  Settings,
-  Truck,
-  HelpCircle,
-  FileText,
-  Shield,
-  Store,
-  LogOut,
+  Bike,
   ChevronRight,
+  CreditCard,
+  FileText,
+  HelpCircle,
+  Info,
+  LogOut,
+  MapPin,
+  MessageCircleQuestion,
+  Settings,
+  Share2,
+  Shield,
   Sparkles,
+  Truck,
+  Wallet,
   Zap,
 } from 'lucide-react-native';
-import { colors, spacing, radii, AppText, AppPressable, useAccent, typography } from '@daloa/ui';
+import { colors, spacing, typography, AppText, AppPressable } from '@daloa/ui';
+
+type Row = {
+  label: string;
+  value?: string;
+  icon: React.ComponentType<any>;
+  onPress: () => void;
+  danger?: boolean;
+};
 
 interface ProfileMenuSectionsProps {
+  district?: string | null;
+  payoutLabel?: string | null;
+  isPro?: boolean;
+  showBoosts?: boolean;
   onOpenRevenue: () => void;
   onOpenPayoutSettings: () => void;
-  onOpenFavorites: () => void;
+  onOpenDeliverers: () => void;
+  onShareShop: () => void;
+  onOpenPacks?: () => void;
+  onOpenProCarousel?: () => void;
+  onOpenExpress: () => void;
+  onOpenAddress: () => void;
   onOpenAccountSettings: () => void;
   onJoinDelivery: () => void;
   onOpenHelp: () => void;
   onOpenFaq: () => void;
+  onOpenDisputes: () => void;
   onOpenAbout: () => void;
   onOpenTerms: () => void;
-  onOpenDisputes: () => void;
   onLogout: () => void;
-  isPro?: boolean;
-  onOpenProCarousel?: () => void;
-  showBoosts?: boolean;
-  onOpenPacks?: () => void;
 }
 
-interface MenuItemRowProps {
-  icon: React.ReactNode;
-  tint: string;
-  label: string;
-  sublabel?: string;
-  onPress: () => void;
-  isLast?: boolean;
-}
+/**
+ * Bas de l'onglet Moi : toutes les entrées dans le même style de liste que
+ * la maquette (icône simple, libellé, valeur à droite, chevron), rangées
+ * en quatre groupes courts.
+ */
+export const ProfileMenuSections: React.FC<ProfileMenuSectionsProps> = (p) => {
+  const sell: Row[] = [
+    { label: 'Revenus et retraits', icon: Wallet, onPress: p.onOpenRevenue },
+    { label: 'Compte de retrait', value: p.payoutLabel || 'À ajouter', icon: CreditCard, onPress: p.onOpenPayoutSettings },
+    { label: 'Mes livreurs', icon: Truck, onPress: p.onOpenDeliverers },
+    { label: 'Partager ma boutique', icon: Share2, onPress: p.onShareShop },
+  ];
+  if (p.showBoosts && p.onOpenPacks) sell.push({ label: 'Crédits de boost', icon: Zap, onPress: p.onOpenPacks });
+  if (p.isPro && p.onOpenProCarousel) sell.push({ label: "Affiche sur l'accueil", icon: Sparkles, onPress: p.onOpenProCarousel });
 
-const MenuItemRow: React.FC<MenuItemRowProps> = ({
-  icon,
-  tint,
-  label,
-  sublabel,
-  onPress,
-  isLast = false,
-}) => {
-  return (
-    <>
-      <AppPressable
-        onPress={onPress}
-        style={styles.menuRow}
-        accessibilityRole="button"
-        accessibilityLabel={label}
-      >
-        <View style={[styles.iconCircle, { backgroundColor: tint }]}>{icon}</View>
-        <View style={styles.menuTexts}>
-          <AppText variant="bodyStrong" color={colors.text.body} style={styles.menuLabel}>
-            {label}
-          </AppText>
-          {sublabel ? (
-            <AppText variant="caption" color={colors.text.subtle} style={styles.menuSublabel}>
-              {sublabel}
-            </AppText>
-          ) : null}
-        </View>
-        <ChevronRight size={16} color={colors.text.subtle} />
-      </AppPressable>
-      {!isLast && <View style={styles.separator} />}
-    </>
-  );
-};
+  const everyday: Row[] = [
+    { label: 'Envoyer un colis', value: 'Express', icon: Bike, onPress: p.onOpenExpress },
+    { label: 'Mon quartier', value: p.district || 'À choisir', icon: MapPin, onPress: p.onOpenAddress },
+    { label: 'Paramètres', icon: Settings, onPress: p.onOpenAccountSettings },
+    { label: 'Devenir livreur', value: 'DaloaDelivery', icon: Bike, onPress: p.onJoinDelivery },
+  ];
 
-export const ProfileMenuSections: React.FC<ProfileMenuSectionsProps> = ({
-  onOpenRevenue,
-  onOpenPayoutSettings,
-  onOpenFavorites,
-  onOpenAccountSettings,
-  onJoinDelivery,
-  onOpenHelp,
-  onOpenFaq,
-  onOpenAbout,
-  onOpenTerms,
-  onOpenDisputes,
-  onLogout,
-  isPro,
-  onOpenProCarousel,
-  showBoosts,
-  onOpenPacks,
-}) => {
-  const accent = useAccent();
+  const help: Row[] = [
+    { label: 'Aide et support', icon: HelpCircle, onPress: p.onOpenHelp },
+    { label: 'Questions fréquentes', icon: MessageCircleQuestion, onPress: p.onOpenFaq },
+    { label: 'Paiement protégé et litiges', icon: Shield, onPress: p.onOpenDisputes },
+    { label: 'À propos', icon: Info, onPress: p.onOpenAbout },
+    { label: "Conditions d'utilisation", icon: FileText, onPress: p.onOpenTerms },
+  ];
 
   return (
     <View style={styles.container}>
-      <AppText variant="overline" color={colors.text.muted} style={styles.sectionHeader}>
-        MON COMPTE & FINANCES
-      </AppText>
-      <View style={styles.cardGroup}>
-        {showBoosts && onOpenPacks ? (
-          <MenuItemRow
-            icon={<Zap size={17} color={accent[600]} />}
-            tint={accent[50]}
-            label="Packs & Crédits de Boost"
-            sublabel="Booster vos annonces en tête d'accueil (dès 100 F)"
-            onPress={onOpenPacks}
-          />
-        ) : null}
-        {isPro && onOpenProCarousel ? (
-          <MenuItemRow
-            icon={<Sparkles size={17} color={colors.primary.DEFAULT} />}
-            tint={colors.primary[50]}
-            label="Affiche Carrousel Accueil VIP"
-            sublabel="Diffuser une bannière 16:9 en tête d'accueil"
-            onPress={onOpenProCarousel}
-          />
-        ) : null}
-        <MenuItemRow
-          icon={<Wallet size={17} color={colors.status.infoDark} />}
-          tint={colors.status.infoLight}
-          label="Mes revenus & retraits"
-          sublabel="Solde et historique des versements"
-          onPress={onOpenRevenue}
-        />
-        <MenuItemRow
-          icon={<CreditCard size={17} color={colors.status.successDark} />}
-          tint={colors.status.successLight}
-          label="Coordonnées de retrait"
-          sublabel="Wave, Orange Money, MTN MoMo, Moov"
-          onPress={onOpenPayoutSettings}
-        />
-        <MenuItemRow
-          icon={<Heart size={17} color={accent[600]} />}
-          tint={accent[50]}
-          label="Mes favoris"
-          sublabel="Articles sauvegardés"
-          onPress={onOpenFavorites}
-        />
-        <MenuItemRow
-          icon={<Settings size={17} color={colors.grey[600]} />}
-          tint={colors.bg.subtle}
-          label="Paramètres du compte"
-          sublabel="Sécurité et préférences"
-          onPress={onOpenAccountSettings}
-          isLast
-        />
-      </View>
-
-      <AppText variant="overline" color={colors.text.muted} style={styles.sectionHeader}>
-        RÉSEAU PARTENAIRES
-      </AppText>
-      <View style={styles.cardGroup}>
-        <MenuItemRow
-          icon={<Truck size={17} color={colors.status.successDark} />}
-          tint={colors.status.successLight}
-          label="Rejoindre DaloaDelivery"
-          sublabel="Postuler en tant que coursier indépendant"
-          onPress={onJoinDelivery}
-          isLast
-        />
-      </View>
-
-      <AppText variant="overline" color={colors.text.muted} style={styles.sectionHeader}>
-        ASSISTANCE & LÉGAL
-      </AppText>
-      <View style={styles.cardGroup}>
-        <MenuItemRow
-          icon={<HelpCircle size={17} color={colors.grey[600]} />}
-          tint={colors.bg.subtle}
-          label="Aide & support"
-          onPress={onOpenHelp}
-        />
-        <MenuItemRow
-          icon={<HelpCircle size={17} color={colors.grey[600]} />}
-          tint={colors.bg.subtle}
-          label="Questions fréquentes (FAQ)"
-          onPress={onOpenFaq}
-        />
-        <MenuItemRow
-          icon={<Store size={17} color={colors.grey[600]} />}
-          tint={colors.bg.subtle}
-          label="À propos de DaloaMarket"
-          onPress={onOpenAbout}
-        />
-        <MenuItemRow
-          icon={<FileText size={17} color={colors.grey[600]} />}
-          tint={colors.bg.subtle}
-          label="Conditions générales (CGU)"
-          onPress={onOpenTerms}
-        />
-        <MenuItemRow
-          icon={<Shield size={17} color={colors.grey[600]} />}
-          tint={colors.bg.subtle}
-          label="Garantie séquestre & litiges"
-          onPress={onOpenDisputes}
-          isLast
-        />
-      </View>
-
-      <AppPressable
-        onPress={onLogout}
-        style={styles.logoutBtn}
-        accessibilityLabel="Déconnexion"
-      >
-        <LogOut size={16} color={colors.status.error} />
-        <AppText variant="label" color={colors.status.error} style={styles.logoutText}>
-          Déconnexion du compte
-        </AppText>
-      </AppPressable>
+      <Group title="VENDRE" rows={sell} />
+      <Group title="AU QUOTIDIEN" rows={everyday} />
+      <Group title="AIDE" rows={help} />
+      <Group rows={[{ label: 'Se déconnecter', icon: LogOut, onPress: p.onLogout, danger: true }]} />
     </View>
   );
 };
 
+export function Group({ title, rows }: { title?: string; rows: Row[] }) {
+  return (
+    <View style={styles.group}>
+      {title ? (
+        <AppText variant="label" color={colors.text.muted} style={styles.title}>{title}</AppText>
+      ) : null}
+      <View style={styles.card}>
+        {rows.map(({ label, value, icon: Icon, onPress, danger }, i) => (
+          <AppPressable key={label} onPress={onPress} style={[styles.row, i > 0 && styles.rowBorder]} accessibilityLabel={label}>
+            <Icon size={20} color={danger ? colors.status.error : colors.text.body} />
+            <AppText variant="body" color={danger ? colors.status.error : colors.text.DEFAULT} style={styles.label} numberOfLines={1}>
+              {label}
+            </AppText>
+            {value ? (
+              <AppText variant="caption" color={colors.text.muted} numberOfLines={1} style={styles.value}>{value}</AppText>
+            ) : null}
+            {!danger && <ChevronRight size={18} color={colors.text.subtle} />}
+          </AppPressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  container: { paddingHorizontal: spacing[4], marginBottom: spacing[6] },
-  sectionHeader: { fontFamily: typography.families.extrabold, fontSize: 10, letterSpacing: 0.6, marginBottom: spacing[2], marginTop: spacing[2] },
-  cardGroup: { backgroundColor: colors.bg.surface, borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border.subtle, overflow: 'hidden', marginBottom: spacing[3] },
-  menuRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing[3], paddingHorizontal: spacing[3], gap: spacing[3] },
-  iconCircle: { width: 32, height: 32, borderRadius: radii.md, alignItems: 'center', justifyContent: 'center' },
-  menuTexts: { flex: 1, minWidth: 0 },
-  menuLabel: { fontFamily: typography.families.bold, fontSize: 13 },
-  menuSublabel: { fontSize: 11, color: colors.text.subtle, marginTop: 1 },
-  separator: { height: 1, backgroundColor: colors.border.subtle, marginLeft: spacing[3] + 32 + spacing[3] },
-  logoutBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[2], backgroundColor: '#FEF2F2', borderWidth: 1, borderColor: '#FEE2E2', paddingVertical: spacing[3], borderRadius: radii.xl, marginTop: spacing[2] },
-  logoutText: { fontFamily: typography.families.extrabold, fontSize: 13 },
+  container: { paddingHorizontal: spacing[4], gap: spacing[4], marginBottom: spacing[6] },
+  group: { gap: spacing[2] },
+  title: { fontSize: 13, fontFamily: typography.families.bold },
+  card: { backgroundColor: colors.bg.surface, borderRadius: 18, paddingHorizontal: 14 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 54 },
+  rowBorder: { borderTopWidth: 1, borderTopColor: colors.border.subtle },
+  label: { flex: 1, minWidth: 0, fontSize: 15 },
+  value: { maxWidth: '40%' },
 });
