@@ -1,14 +1,17 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { ArrowLeft, Check } from 'lucide-react-native';
+import { ArrowLeft } from 'lucide-react-native';
 import { colors, radii, spacing, typography, AppText, AppPressable, useAccent } from '@daloa/ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useScreenTop } from '../../hooks/useScreenTop';
 
 export const MOBILE_WIZARD_STEPS = [
   { id: 1, label: 'Article' },
   { id: 2, label: 'Prix & Options' },
   { id: 3, label: 'Lieu & Publier' },
 ] as const;
+
+const STEP_QUESTIONS = ['Ajoutez des photos et un titre', 'Dans quel rayon, et combien ?', "Comment l'acheteur le reçoit ?"];
 
 interface ListingWizardHeaderProps {
   currentStep: number;
@@ -29,74 +32,35 @@ export const ListingWizardHeader: React.FC<ListingWizardHeaderProps> = ({
 }) => {
   const accent = useAccent();
   const insets = useSafeAreaInsets();
+  const screenTop = useScreenTop();
   const totalSteps = MOBILE_WIZARD_STEPS.length;
 
   return (
-    <View style={[styles.wrapper, { paddingTop: insets.top + spacing[2] }]}>
+    <View style={[styles.wrapper, { paddingTop: screenTop }]}>
       <View style={styles.topRow}>
-        <AppPressable
-          haptic="light"
-          onPress={onBack}
-          style={styles.backBtn}
-          accessibilityLabel="Retour"
-        >
+        <AppPressable haptic="light" onPress={onBack} style={styles.backBtn} accessibilityLabel="Retour">
           <ArrowLeft size={20} color={colors.text.DEFAULT} />
         </AppPressable>
-
-        <View style={styles.titleBlock}>
-          <AppText variant="bodyStrong" color={colors.text.DEFAULT}>
-            {isEditing ? "Modifier l'annonce" : 'Publier une annonce'}
-          </AppText>
-          <AppText variant="caption" color={colors.text.muted}>
-            {MOBILE_WIZARD_STEPS[currentStep - 1]?.label}
-          </AppText>
-        </View>
-
-        <View style={styles.stepBadge}>
-          <AppText variant="caption" color={colors.text.DEFAULT} style={styles.stepBadgeText}>
-            {currentStep}/{totalSteps}
-          </AppText>
-        </View>
+        <AppText variant="label" color={colors.text.muted} style={styles.titleBlock}>
+          {isEditing ? 'Modifier' : 'Vendre'} · {currentStep} sur {totalSteps}
+        </AppText>
       </View>
 
-      <View style={styles.tabsRow}>
-        {MOBILE_WIZARD_STEPS.map((step) => {
-          const active = step.id === currentStep;
-          const completed = step.id < currentStep;
-          return (
-            <AppPressable
-              key={step.id}
-              haptic="selection"
-              onPress={() => onSelectStep(step.id)}
-              style={[
-                styles.stepTab,
-                active && { borderColor: accent.DEFAULT, backgroundColor: accent[50] ?? '#FFF7ED' },
-                completed && { borderColor: '#A7F3D0', backgroundColor: '#ECFDF5' },
-              ]}
-            >
-              {completed ? (
-                <Check size={13} color="#059669" strokeWidth={2.5} />
-              ) : (
-                <AppText
-                  variant="caption"
-                  color={active ? accent.DEFAULT : colors.text.subtle}
-                  style={styles.stepNum}
-                >
-                  {step.id}.
-                </AppText>
-              )}
-              <AppText
-                variant="caption"
-                numberOfLines={1}
-                color={active ? (accent[900] ?? colors.text.DEFAULT) : completed ? '#065F46' : colors.text.muted}
-                style={active ? styles.stepLabelActive : styles.stepLabel}
-              >
-                {step.label}
-              </AppText>
-            </AppPressable>
-          );
-        })}
+      <View style={styles.progress}>
+        {MOBILE_WIZARD_STEPS.map((step) => (
+          <AppPressable
+            key={step.id}
+            haptic="selection"
+            onPress={() => onSelectStep(step.id)}
+            style={styles.segHit}
+            accessibilityLabel={`Étape ${step.id} : ${step.label}`}
+          >
+            <View style={[styles.seg, step.id <= currentStep && { backgroundColor: accent.DEFAULT }]} />
+          </AppPressable>
+        ))}
       </View>
+
+      <AppText variant="h1" style={styles.question}>{STEP_QUESTIONS[currentStep - 1]}</AppText>
 
       {isDraftRestored && !isEditing && (
         <View style={styles.draftBanner}>
@@ -115,6 +79,10 @@ export const ListingWizardHeader: React.FC<ListingWizardHeaderProps> = ({
 };
 
 const styles = StyleSheet.create({
+  progress: { flexDirection: 'row', gap: 6 },
+  segHit: { flex: 1, paddingVertical: 6 },
+  seg: { height: 5, borderRadius: 3, backgroundColor: colors.bg.subtle },
+  question: { fontSize: 24, lineHeight: 30, fontFamily: typography.families.extrabold },
   wrapper: {
     backgroundColor: colors.bg.surface,
     borderBottomWidth: 1,

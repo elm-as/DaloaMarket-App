@@ -8,6 +8,7 @@ import { ArrowRight, Check } from 'lucide-react-native';
 import { Haptics } from '@daloa/utils';
 import { safeBack } from '../../src/utils/navigation';
 import { renderListingCreateGuard } from '../../src/components/create-wizard/ListingCreateGuards';
+import { PublishedView } from '../../src/components/create-wizard/PublishedView';
 import { ListingCreateDialogs } from '../../src/components/create-wizard/ListingCreateDialogs';
 import { ListingWizardHeader } from '../../src/components/create-wizard/ListingWizardHeader';
 import { StepMediaTitle, type PickedPhoto } from '../../src/components/create-wizard/StepMediaTitle';
@@ -225,6 +226,34 @@ export default function ListingCreateScreen() {
       setIsSubmitting(false);
     }
   };
+
+  if (showSuccessDialog && !isEditing && createdListingId && user) {
+    return (
+      <PublishedView
+        listingId={createdListingId}
+        title={title}
+        price={parseFloat(price) || 0}
+        photoUri={photos[0]?.uri}
+        onViewListing={() => {
+          setShowSuccessDialog(false);
+          router.replace(`/listing/${createdListingId}` as any);
+        }}
+        onBoost={() => {
+          setShowSuccessDialog(false);
+          router.replace('/seller/my-listings' as any);
+        }}
+        onOpenShop={() => {
+          setShowSuccessDialog(false);
+          router.replace(`/seller/${user.id}` as any);
+        }}
+        onPublishAnother={async () => {
+          await handleResetDraft();
+          setCreatedListingId(null);
+          setShowSuccessDialog(false);
+        }}
+      />
+    );
+  }
 
   if (isLoadingListing) {
     return (
