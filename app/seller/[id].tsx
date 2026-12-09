@@ -3,7 +3,7 @@ import { View, ScrollView, StyleSheet, Share, Linking, ActivityIndicator } from 
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { supabase, useListings, PUBLIC_USER_COLUMNS, attachContactPhones, useShopFollow } from '@daloa/api';
+import { supabase, useListings, PUBLIC_USER_COLUMNS, attachContactPhones, useShopFollow, useSellerPublicStats } from '@daloa/api';
 import { SellerInfo } from '@daloa/types';
 import {
   colors, spacing, typography, Avatar, Button,
@@ -35,6 +35,7 @@ export default function SellerShopScreen() {
   // Requête des annonces liée au vrai UUID du vendeur
   const { data: listingsData } = useListings(seller?.id ? { sellerId: seller.id } : undefined);
   const follow = useShopFollow(user?.id, seller?.id);
+  const { data: publicStats } = useSellerPublicStats(seller?.id);
   const isOwnShop = !!user?.id && user.id === seller?.id;
   const listings = listingsData?.data || [];
   const [category, setCategory] = useState<string | null>(null);
@@ -192,10 +193,15 @@ export default function SellerShopScreen() {
   }
 
   const name = seller.shop_name || seller.full_name || 'Boutique';
+  const responseMin = publicStats?.responseMinutes;
   const stats = [
-    { value: avgRating != null && reviewCount > 0 ? avgRating.toFixed(1).replace('.', ',') : 'Nouveau', label: reviewCount > 0 ? 'sur 5' : 'vendeur' },
-    { value: String(reviewCount), label: 'avis' },
-    { value: String(listings.length), label: listings.length > 1 ? 'articles' : 'article' },
+    { value: avgRating != null && reviewCount > 0 ? avgRating.toFixed(1).replace('.', ',') : 'Nouveau', label: reviewCount > 0 ? `sur 5 · ${reviewCount} avis` : 'vendeur' },
+    publicStats?.sales
+      ? { value: String(publicStats.sales), label: publicStats.sales > 1 ? 'ventes' : 'vente' }
+      : { value: String(listings.length), label: listings.length > 1 ? 'articles' : 'article' },
+    responseMin != null
+      ? { value: responseMin < 60 ? `${Math.max(5, Math.round(responseMin / 5) * 5)} min` : responseMin < 360 ? `${Math.round(responseMin / 60)} h` : '1 jour', label: 'pour répondre' }
+      : { value: String(reviewCount), label: 'avis' },
   ];
 
   return (

@@ -2,7 +2,8 @@ import React from 'react';
 import { View, StyleSheet, Linking } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Avatar, AppText, AppPressable, Button, colors, radii, spacing, ProBadge, useAccent, WhatsAppIcon } from '@daloa/ui';
-import { MessageCircle, Store, Star } from 'lucide-react-native';
+import { MessageCircle, ChevronRight } from 'lucide-react-native';
+import { useSellerPublicStats, formatResponseTime } from '@daloa/api';
 import { formatDate, formatListingWhatsAppOrderMessage, buildWhatsAppLink, Haptics } from '@daloa/utils';
 import { useAuth } from '../../context/AuthContext';
 import { userBehaviorService } from '../../services/userBehaviorService';
@@ -28,6 +29,12 @@ export const ListingSellerBox: React.FC<ListingSellerBoxProps> = ({ seller, isPr
   const memberSince = seller?.created_at ? formatDate(seller.created_at) : null;
   const rating = seller?.rating != null ? Number(seller.rating) : null;
   const reviewCount = seller?.review_count ?? 0;
+  const { data: stats } = useSellerPublicStats(seller?.id);
+  const facts = [
+    reviewCount > 0 && rating != null ? `${rating.toFixed(1).replace('.', ',')} sur 5` : 'Nouveau vendeur',
+    stats?.sales ? `${stats.sales} vente${stats.sales > 1 ? 's' : ''}` : null,
+    formatResponseTime(stats?.responseMinutes),
+  ].filter(Boolean).join(' · ');
 
   const trackContact = (channel: 'whatsapp' | 'message') =>
     userBehaviorService.trackInteraction(
@@ -98,7 +105,7 @@ export const ListingSellerBox: React.FC<ListingSellerBoxProps> = ({ seller, isPr
           <Avatar
             uri={seller?.shop_logo_url || seller?.avatar_url}
             name={shopName}
-            size={52}
+            size={44}
             isPro={isPro}
           />
         </View>
@@ -111,43 +118,19 @@ export const ListingSellerBox: React.FC<ListingSellerBoxProps> = ({ seller, isPr
             {isPro && <ProBadge size="xs" />}
           </View>
 
-          <View style={styles.ratingRow}>
-            {reviewCount > 0 && rating != null ? (
-              <>
-                {[1, 2, 3, 4, 5].map((s) => (
-                  <Star
-                    key={s}
-                    size={11}
-                    color="#F59E0B"
-                    fill={s <= Math.round(rating) ? '#F59E0B' : 'transparent'}
-                  />
-                ))}
-                <AppText variant="caption" color={colors.text.body}>
-                  {rating.toFixed(1)}
-                </AppText>
-                <AppText variant="caption" color={colors.text.muted}>
-                  ({reviewCount} avis)
-                </AppText>
-              </>
-            ) : (
-              <>
-                <Star size={11} color={colors.text.muted} />
-                <AppText variant="caption" color={colors.text.muted}>
-                  Nouveau vendeur (0 avis)
-                </AppText>
-              </>
-            )}
-          </View>
-
-          {memberSince && (
+          <AppText variant="caption" color={colors.text.muted} numberOfLines={1}>
+            {facts}
+          </AppText>
+          {memberSince && !stats?.sales && (
             <AppText variant="caption" color={colors.text.muted}>
               Membre depuis {memberSince}
             </AppText>
           )}
         </View>
+        <ChevronRight size={18} color={colors.text.subtle} />
       </AppPressable>
 
-      {/* 3 CTAs : Message | WhatsApp | Vitrine */}
+      {/* Message et WhatsApp ; la ligne du dessus ouvre la boutique */}
       <View style={styles.ctaRow}>
         <Button
           title="Message"
@@ -164,14 +147,6 @@ export const ListingSellerBox: React.FC<ListingSellerBoxProps> = ({ seller, isPr
           leftIcon={<WhatsAppIcon size={16} color={colors.text.inverse} />}
           onPress={handleWhatsApp}
           style={styles.ctaFlex}
-        />
-        <Button
-          title="Vitrine"
-          variant="outline"
-          size="sm"
-          leftIcon={<Store size={14} color={accent[700]} />}
-          onPress={goToShop}
-          style={[styles.ctaFlex, { borderColor: accent[200] }]}
         />
       </View>
     </View>

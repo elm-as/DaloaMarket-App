@@ -102,6 +102,13 @@ export const inboxService = {
     }
   },
 
+  /** Ventes terminées et temps de réponse médian (null si trop peu de messages). */
+  async sellerStats(sellerId: string): Promise<{ sales: number; responseMinutes: number | null }> {
+    const { data, error } = await db.rpc('seller_public_stats', { p_seller: sellerId });
+    if (error) throw error;
+    return { sales: Number(data?.sales ?? 0), responseMinutes: data?.response_minutes ?? null };
+  },
+
   async listAlerts(userId: string): Promise<SearchAlert[]> {
     const { data, error } = await db
       .from('search_alerts')

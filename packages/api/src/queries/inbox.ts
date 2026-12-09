@@ -104,3 +104,20 @@ export function useSearchAlertMutations(userId?: string | null) {
   });
   return { create, remove };
 }
+
+export function useSellerPublicStats(sellerId?: string | null) {
+  return useQuery({
+    queryKey: ['seller_public_stats', sellerId],
+    queryFn: () => inboxService.sellerStats(sellerId!),
+    enabled: !!sellerId,
+    staleTime: 10 * 60_000,
+  });
+}
+
+/** « répond en 10 min », « répond en 2 h », « répond dans la journée ». */
+export function formatResponseTime(minutes?: number | null): string | null {
+  if (minutes == null) return null;
+  if (minutes < 60) return `répond en ${Math.max(1, Math.round(minutes / 5) * 5 || 1)} min`;
+  if (minutes < 6 * 60) return `répond en ${Math.round(minutes / 60)} h`;
+  return 'répond dans la journée';
+}

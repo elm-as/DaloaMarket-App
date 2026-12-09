@@ -10,6 +10,8 @@ interface ListingPsychologicalSignalsProps {
   stock: number;
   currentPrice: number;
   originalPrice?: number | null;
+  buyerDistrict?: string | null;
+  estimatedDeliveryFee?: number | null;
 }
 
 /**
@@ -20,6 +22,8 @@ export const ListingPsychologicalSignals: React.FC<ListingPsychologicalSignalsPr
   stock,
   currentPrice,
   originalPrice,
+  buyerDistrict,
+  estimatedDeliveryFee,
 }) => {
   const effectiveStock = Math.max(0, stock);
   const isLowStock = effectiveStock > 0 && effectiveStock <= 3;
@@ -52,12 +56,16 @@ export const ListingPsychologicalSignals: React.FC<ListingPsychologicalSignalsPr
       {/* Maquette Produit : trois réponses aux questions qu'on se pose avant d'acheter */}
       <View style={styles.box}>
         <Line icon={<Truck size={18} color={colors.primary[700]} />}>
-          <AppText variant="body" style={styles.lineStrong}>Livré à Daloa</AppText>
-          <AppText variant="body" color={colors.text.body}> · dès {formatFCFA(PRICING_CONFIG.delivery.baseFee)}</AppText>
+          <AppText variant="body" style={styles.lineStrong}>Livré à {buyerDistrict || 'Daloa'}</AppText>
+          <AppText variant="body" color={colors.text.body}>
+            {estimatedDeliveryFee != null
+              ? ` · environ ${formatFCFA(estimatedDeliveryFee)}`
+              : ` · dès ${formatFCFA(PRICING_CONFIG.delivery.baseFee)}`}
+          </AppText>
         </Line>
         <Line icon={<ShieldCheck size={18} color={colors.status.successDark} />}>
           <AppText variant="body" color={colors.text.body}>
-            Mobile Money ou espèces, et le vendeur n'est payé qu'après la remise
+            Payez à la livraison, ou par Mobile Money
           </AppText>
         </Line>
         <Line icon={<PackageCheck size={18} color={colors.secondary.DEFAULT} />}>

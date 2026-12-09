@@ -11,7 +11,9 @@ import { userBehaviorService } from '../../src/services/userBehaviorService';
 import { ListingVariant } from '@daloa/types';
 import { colors, radii, spacing, Skeleton, ListingCard, AppText, AppPressable, useAccent, useResponsive, typography, showAlert } from '@daloa/ui';
 import { Tag, MapPin, Truck, Check, Home, ChevronLeft } from 'lucide-react-native';
-import { formatFCFA, formatRelativeTime, Haptics, getListingPriceRange, getUnavailabilityReason, buildListingShareUrl } from '@daloa/utils';
+import { formatFCFA, formatRelativeTime, Haptics, getListingPriceRange, getUnavailabilityReason, buildListingShareUrl, resolveSellerPoint, resolveBuyerPoint, straightDistanceKm } from '@daloa/utils';
+import { calculateDeliveryFee, DELIVERY_DISTANCE_RULE } from '@daloa/config';
+import { usePreferredDistrict } from '../../src/components/system/WelcomeSheet';
 import { ListingPhotosGallery } from '../../src/components/listing-detail/ListingPhotosGallery';
 import { ListingSellerBox } from '../../src/components/listing-detail/ListingSellerBox';
 import { ListingStickyFooter } from '../../src/components/listing-detail/ListingStickyFooter';
@@ -47,7 +49,8 @@ export default function ListingDetailScreen() {
   const accent = useAccent();
   const { addToCart, updateQuantity, removeFromCart, setListingVariants, items, itemCount } = useCart();
   const { isFavorited, toggleFavorite } = useFavorites();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, profile } = useAuth();
+  const preferredDistrict = usePreferredDistrict();
   const { width: screenWidth } = useResponsive();
 
   const [selectedVariant, setSelectedVariant] = useState<ListingVariant | null>(null);
@@ -184,6 +187,13 @@ export default function ListingDetailScreen() {
 
   const photos = listing.photos && listing.photos.length > 0 ? listing.photos : [FALLBACK_PHOTO];
   const seller = listing.seller;
+  // Estimation affichée sur la fiche ; le prix exact est calculé au moment de commander.
+  const buyerDistrict = profile?.district || preferredDistrict || null;
+  const estimatedDeliveryFee = buyerDistrict
+    ? calculateDeliveryFee(
+        straightDistanceKm(resolveSellerPoint(listing), resolveBuyerPoint(null, buyerDistrict)) * DELIVERY_DISTANCE_RULE.roadFactor
+      )
+    : null;
   const isPro = Boolean(seller?.pro_until && new Date(seller.pro_until) > new Date());
   const activePrice = selectedVariant?.price ?? listing.price;
   const activePriceDisplay = selectedVariant
@@ -470,6 +480,8 @@ export default function ListingDetailScreen() {
             stock={selectedVariant?.stock ?? listing.stock ?? 1}
             currentPrice={activePrice}
             originalPrice={listing.original_price}
+            buyerDistrict={buyerDistrict}
+            estimatedDeliveryFee={estimatedDeliveryFee}
           />
  
           {/* Signalement article vendu / indisponible */}
