@@ -125,7 +125,7 @@ export default function ExpressDeliveryScreen() {
   if (createdRun) {
     return (
       <ScrollView
-        style={[styles.container, { paddingTop: insets.top }]}
+        style={[styles.container, { paddingTop: Math.max(insets.top, 12) }]}
         contentContainerStyle={{ paddingBottom: insets.bottom + spacing[4] }}
       >
         <ExpressSuccessView
@@ -148,7 +148,7 @@ export default function ExpressDeliveryScreen() {
   }
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={[styles.container, { paddingTop: Math.max(insets.top, 12) }]}>
       <View style={styles.header}>
         <AppPressable
           haptic="light"

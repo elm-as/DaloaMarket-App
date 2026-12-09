@@ -185,7 +185,7 @@ export default function ShopSettingsScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.topBar, { paddingTop: insets.top }]}>
+      <View style={[styles.topBar, { paddingTop: Math.max(insets.top, 12) }]}>
         <AppPressable onPress={() => safeBack(router, '/(tabs)/profile')} rippleBorderless style={styles.backBtn} accessibilityLabel="Retour">
           <ArrowLeft size={18} color={colors.text.DEFAULT} />
         </AppPressable>

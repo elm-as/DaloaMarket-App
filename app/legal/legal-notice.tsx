@@ -13,7 +13,7 @@ export default function LegalNoticeScreen() {
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={[styles.container, { paddingTop: Math.max(insets.top, 12) }]}>
       <View style={[styles.hero, lightHero]}>
         <View style={styles.heroTop}>
           <AppPressable

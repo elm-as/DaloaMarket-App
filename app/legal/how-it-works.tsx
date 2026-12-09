@@ -60,7 +60,7 @@ export default function HowItWorksScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={[styles.container, { paddingTop: Math.max(insets.top, 12) }]}>
       <View style={[styles.hero, lightHero]}>
         <View style={styles.heroTop}>
           <AppPressable onPress={() => router.back()} rippleBorderless style={styles.backBtn} accessibilityLabel="Retour">

@@ -63,7 +63,7 @@ export default function FavoritesScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={[styles.container, { paddingTop: Math.max(insets.top, 12) }]}>
       {/* Hero banner */}
       <View style={[styles.heroBanner, lightHero]}>
         <View style={styles.heroRow}>

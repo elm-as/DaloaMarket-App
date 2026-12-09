@@ -30,7 +30,7 @@ export default function SettingsScreen() {
   const subtitle = profile?.phone || user?.email || '';
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={[styles.container, { paddingTop: Math.max(insets.top, 12) }]}>
       {/* Hero banner */}
       <View style={[styles.heroBanner, lightHero]}>
         <View style={styles.heroRow}>

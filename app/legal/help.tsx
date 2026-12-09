@@ -4,12 +4,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { colors, radii, spacing, AppText, AppPressable, useAccent, typography, Button } from '@daloa/ui';
 import {
-  Mail, MessageSquare, Sparkles, ArrowLeft, BookOpen, MessageCircle,
+  Mail, MessageSquare, Sparkles, ArrowLeft, BookOpen, MessageCircle, Package, ChevronRight,
 } from 'lucide-react-native';
 import { ENV_CONFIG, getSupportWhatsAppUrl, getSupportWhatsAppDisplay } from '@daloa/config';
 import { Haptics } from '@daloa/utils';
 import { useAuth } from '../../src/context/AuthContext';
-import { supabase } from '@daloa/api';
+import { supabase, useLatestActiveBuyerOrder } from '@daloa/api';
 import { HelpFeedbackForm } from '../../src/components/legal/HelpFeedbackForm';
 import { UserFeedbacksList } from '../../src/components/legal/UserFeedbacksList';
 
@@ -19,6 +19,7 @@ export default function HelpScreen() {
   const accent = useAccent();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
+  const { data: activeOrder } = useLatestActiveBuyerOrder(user?.id);
 
   const [userFeedbacks, setUserFeedbacks] = useState<any[]>([]);
 
@@ -45,26 +46,31 @@ export default function HelpScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={[styles.container, { paddingTop: Math.max(insets.top, 12) }]}>
       <View style={styles.topBar}>
         <AppPressable onPress={() => router.back()} rippleBorderless style={styles.backBtn} accessibilityLabel="Retour">
           <ArrowLeft size={20} color={colors.text.DEFAULT} />
         </AppPressable>
-        <AppText variant="subtitle" style={styles.bold}>Aide &amp; Feedbacks</AppText>
-        <View style={{ width: 38 }} />
+        <AppText variant="h2" style={styles.pageTitle}>Aide</AppText>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Bannière Hero */}
-        <View style={[styles.heroCard, lightHero]}>
-          <View style={styles.logoBadge}>
-            <Image source={require('../../assets/logo.png')} style={styles.logoImg} resizeMode="contain" />
-          </View>
-          <AppText variant="title" color={colors.text.DEFAULT} style={styles.heroTitle}>Aide &amp; Support</AppText>
-          <AppText variant="caption" color={colors.text.muted} center style={styles.heroSubtitle}>
-            Une question ou un avis ? Notre équipe est à votre écoute.
-          </AppText>
-        </View>
+        {activeOrder && (
+          <AppPressable
+            onPress={() => router.push(`/order/${(activeOrder as any).id}` as any)}
+            style={styles.orderCard}
+            accessibilityLabel="Ouvrir la commande en cours"
+          >
+            <Package size={22} color={colors.primary[700]} />
+            <View style={styles.flexFill}>
+              <AppText variant="bodyStrong">Un souci avec la commande en cours ?</AppText>
+              <AppText variant="caption" color={colors.text.body} numberOfLines={1}>
+                {(activeOrder as any).listing?.title || 'Votre commande'} · ouvrir le suivi
+              </AppText>
+            </View>
+            <ChevronRight size={18} color={colors.text.subtle} />
+          </AppPressable>
+        )}
 
         {/* Assistance directe WhatsApp */}
         <View style={styles.whatsappCard}>
@@ -73,14 +79,14 @@ export default function HelpScreen() {
               <MessageCircle size={20} color="#15803D" />
             </View>
             <View style={styles.whatsappHeaderText}>
-              <AppText variant="bodyStrong">Assistance Directe WhatsApp</AppText>
+              <AppText variant="bodyStrong">Parler à quelqu'un</AppText>
               <AppText variant="caption" color={colors.text.muted}>
-                Une question ou une urgence ? Échangez directement avec notre équipe.
+                Une vraie personne de l'équipe, ici à Daloa.
               </AppText>
             </View>
           </View>
           <Button
-            title={`Contacter sur WhatsApp (${getSupportWhatsAppDisplay()})`}
+            title="Écrire sur WhatsApp"
             variant="whatsapp"
             size="md"
             leftIcon={<MessageCircle size={18} color={colors.text.inverse} />}
@@ -153,6 +159,9 @@ export default function HelpScreen() {
 }
 
 const styles = StyleSheet.create({
+  pageTitle: { flex: 1, marginLeft: spacing[2], fontSize: 20, fontFamily: typography.families.extrabold },
+  orderCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18, backgroundColor: colors.primary[50] },
+  flexFill: { flex: 1, minWidth: 0 },
   container: { flex: 1, backgroundColor: colors.bg.DEFAULT },
   topBar: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',

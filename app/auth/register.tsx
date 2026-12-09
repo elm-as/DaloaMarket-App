@@ -108,7 +108,7 @@ export default function RegisterScreen() {
     <KeyboardScreen>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top }]}
+        contentContainerStyle={[styles.scrollContent, { paddingTop: Math.max(insets.top, 12) }]}
       >
         {/* Header dégradé */}
         <View style={[styles.curvedHeader, lightHero]}>

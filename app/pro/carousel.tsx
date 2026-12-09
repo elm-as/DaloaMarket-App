@@ -166,7 +166,7 @@ export default function ProCarouselScreen() {
 
   if (!isPro) {
     return (
-      <View style={[styles.root, { paddingTop: insets.top }]}>
+      <View style={[styles.root, { paddingTop: Math.max(insets.top, 12) }]}>
         <View style={styles.header}>
           <AppPressable onPress={() => router.back()} style={styles.backBtn}>
             <ArrowLeft size={20} color={colors.text.body} />
@@ -192,7 +192,7 @@ export default function ProCarouselScreen() {
   }
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
+    <View style={[styles.root, { paddingTop: Math.max(insets.top, 12) }]}>
       <View style={styles.header}>
         <AppPressable onPress={() => router.back()} style={styles.backBtn}>
           <ArrowLeft size={20} color={colors.text.body} />

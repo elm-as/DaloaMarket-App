@@ -87,7 +87,7 @@ export default function LoginScreen() {
     <KeyboardScreen>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top }]}
+        contentContainerStyle={[styles.scrollContent, { paddingTop: Math.max(insets.top, 12) }]}
       >
         {/* 1. Header dégradé incurvé */}
         <View style={[styles.curvedHeader, lightHero]}>

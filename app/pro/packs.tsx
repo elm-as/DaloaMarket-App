@@ -85,7 +85,7 @@ export default function PacksScreen() {
   const creditBalance = (profile as any)?.boost_credits ?? (profile as any)?.listing_credits ?? 0;
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={[styles.container, { paddingTop: Math.max(insets.top, 12) }]}>
       {/* ── HEADER ── */}
       <View style={[styles.hero, lightHero]}>
         <View style={styles.heroRow}>

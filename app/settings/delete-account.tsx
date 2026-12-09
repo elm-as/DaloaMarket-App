@@ -68,7 +68,7 @@ export default function DeleteAccountScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={[styles.container, { paddingTop: Math.max(insets.top, 12) }]}>
       {/* Hero danger */}
       <View style={[styles.hero, lightHero]}>
         <View style={styles.heroTop}>
