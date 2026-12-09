@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CheckCircle2, Clock, AlertTriangle, ShoppingBag, ArrowRight, RefreshCw, Check, MessageCircle } from 'lucide-react-native';
 import { paymentService } from '@daloa/api';
 import { Haptics } from '@daloa/utils';
-import { colors, spacing, radii, AppText, Button, useAccent } from '@daloa/ui';
+import { colors, spacing, radii, AppText, Button, useAccent, typography } from '@daloa/ui';
 import { useCart } from '../../src/context/CartContext';
 import { openSupport } from '../../src/lib/support';
 import { isFestiveSeason, festiveGreeting } from '../../src/lib/season';
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing[3],
     gap: 6,
   },
-  checklistTitle: { fontWeight: '600', color: colors.text.DEFAULT, marginBottom: 2 },
+  checklistTitle: { fontFamily: typography.families.semibold, color: colors.text.DEFAULT, marginBottom: 2 },
   checkRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   checkText: { flex: 1 },
   textLink: { alignSelf: 'center', paddingVertical: spacing[1] },

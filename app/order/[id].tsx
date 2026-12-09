@@ -41,6 +41,7 @@ import { OrderSellerActionCards } from '../../src/components/orders/OrderSellerA
 import { OrderTrackingSections, OrderItemsListCard } from '../../src/components/orders/OrderTrackingSections';
 import { orderTrackingStyles as styles } from '../../src/components/orders/orderTrackingStyles';
 import { JustOrderedBanner } from '../../src/components/orders/JustOrderedBanner';
+import { BuyerTrackingView } from '../../src/components/tracking/BuyerTrackingView';
 
 /** Motifs les plus fréquents : un tap suffit, le détail reste facultatif. */
 const DISPUTE_REASONS = ['Article différent', 'Article abîmé', 'Article manquant', 'Livreur injoignable', 'Autre problème'];
@@ -342,6 +343,74 @@ export default function OrderTrackingScreen() {
         { key: 'delivered', label: isCod ? 'Livré & encaissé' : 'Livré & validé', sub: isCod ? 'Paiement remis au livreur' : 'Fonds débloqués vers le vendeur', icon: PartyPopper, done: isDelivered },
       ];
 
+  const canCancel =
+    !isSeller &&
+    !['in_transit', 'picked_up', 'cancelled', 'delivered', 'completed', 'disputed'].includes(order.status) &&
+    !['picked_up', 'in_transit', 'delivered', 'auto_released'].includes(assignment?.status ?? '');
+
+  const disputeSheet = (
+    <BottomSheet visible={isDisputeOpen} onClose={() => setIsDisputeOpen(false)} title="Signaler un problème">
+      <View style={styles.disputeBody}>
+        <AppText variant="body" color={colors.text.muted} style={styles.disputeIntro}>
+          Que se passe-t-il ?
+        </AppText>
+        <View style={styles.disputeChips}>
+          {DISPUTE_REASONS.map((r) => {
+            const active = disputeReason.startsWith(r);
+            return (
+              <AppPressable
+                key={r}
+                onPress={() => {
+                  Haptics.selection();
+                  setDisputeReason(active ? '' : `${r}. `);
+                }}
+                style={[styles.disputeChip, active && { borderColor: accent.DEFAULT, backgroundColor: accent[50] }]}
+                accessibilityState={{ selected: active }}
+              >
+                <AppText variant="label" color={active ? accent[700] : colors.text.body}>{r}</AppText>
+              </AppPressable>
+            );
+          })}
+        </View>
+        <TextInput
+          style={styles.disputeInput}
+          multiline
+          numberOfLines={4}
+          placeholder="Ajoutez un détail (facultatif)"
+          placeholderTextColor={colors.text.subtle}
+          value={disputeReason}
+          onChangeText={setDisputeReason}
+          textAlignVertical="top"
+        />
+        {order.payment_method === 'online' && (
+          <AppText variant="caption" color={colors.text.muted} style={{ marginTop: spacing[2] }}>
+            L'argent reste bloqué tant que l'équipe DaloaMarket n'a pas tranché.
+          </AppText>
+        )}
+        <Button title="Envoyer le signalement" variant="danger" onPress={handleReportDispute} loading={isSubmitting} disabled={!disputeReason.trim()} fullWidth style={styles.disputeSubmit} />
+      </View>
+    </BottomSheet>
+  );
+
+  // Acheteur, commande en cours : nouveau suivi (carte + feuille).
+  if (!isSeller && !isExpress && !isDelivered && !isClosed) {
+    return (
+      <>
+        <BuyerTrackingView
+          order={order}
+          grouped={groupedRun ?? null}
+          onBack={() => router.back()}
+          onCancel={canCancel ? handleCancelOrder : undefined}
+          onReportProblem={() => setIsDisputeOpen(true)}
+          banner={justOrdered === '1' ? <JustOrderedBanner /> : undefined}
+        >
+          <OrderItemsListCard orderItems={(order as any).order_items} />
+        </BuyerTrackingView>
+        {disputeSheet}
+      </>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <View style={[styles.header, { paddingTop: insets.top + spacing[2] }]}>
@@ -415,9 +484,7 @@ export default function OrderTrackingScreen() {
           groupedRun={groupedRun}
         />
 
-        {!isSeller &&
-          !['in_transit', 'picked_up', 'cancelled', 'delivered', 'completed', 'disputed'].includes(order.status) &&
-          !['picked_up', 'in_transit', 'delivered', 'auto_released'].includes(assignment?.status ?? '') && (
+        {canCancel && (
             <AppPressable onPress={handleCancelOrder} disabled={isSubmitting} style={styles.cancelOrderBtn} accessibilityLabel="Annuler la commande">
               <AppText variant="body" color={colors.status.errorDark} style={styles.cancelOrderText}>Annuler ma commande</AppText>
             </AppPressable>
@@ -433,47 +500,7 @@ export default function OrderTrackingScreen() {
         <View style={{ height: Math.max(insets.bottom, spacing[6]) }} />
       </ScrollView>
 
-      <BottomSheet visible={isDisputeOpen} onClose={() => setIsDisputeOpen(false)} title="Signaler un problème">
-        <View style={styles.disputeBody}>
-          <AppText variant="body" color={colors.text.muted} style={styles.disputeIntro}>
-            Que se passe-t-il ?
-          </AppText>
-          <View style={styles.disputeChips}>
-            {DISPUTE_REASONS.map((r) => {
-              const active = disputeReason.startsWith(r);
-              return (
-                <AppPressable
-                  key={r}
-                  onPress={() => {
-                    Haptics.selection();
-                    setDisputeReason(active ? '' : `${r}. `);
-                  }}
-                  style={[styles.disputeChip, active && { borderColor: accent.DEFAULT, backgroundColor: accent[50] }]}
-                  accessibilityState={{ selected: active }}
-                >
-                  <AppText variant="label" color={active ? accent[700] : colors.text.body}>{r}</AppText>
-                </AppPressable>
-              );
-            })}
-          </View>
-          <TextInput
-            style={styles.disputeInput}
-            multiline
-            numberOfLines={4}
-            placeholder="Ajoutez un détail (facultatif)"
-            placeholderTextColor={colors.text.subtle}
-            value={disputeReason}
-            onChangeText={setDisputeReason}
-            textAlignVertical="top"
-          />
-          {order.payment_method === 'online' && (
-            <AppText variant="caption" color={colors.text.muted} style={{ marginTop: spacing[2] }}>
-              L'argent reste bloqué tant que l'équipe DaloaMarket n'a pas tranché.
-            </AppText>
-          )}
-          <Button title="Envoyer le signalement" variant="danger" onPress={handleReportDispute} loading={isSubmitting} disabled={!disputeReason.trim()} fullWidth style={styles.disputeSubmit} />
-        </View>
-      </BottomSheet>
+      {disputeSheet}
 
       <CodRefusalSellerModal visible={isCodRefusalOpen} onClose={() => setIsCodRefusalOpen(false)} onSubmit={handleSellerCodRefusal} loading={isReportingRefusal} />
     </View>

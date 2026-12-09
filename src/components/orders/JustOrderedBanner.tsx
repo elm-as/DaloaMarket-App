@@ -2,7 +2,7 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { PartyPopper } from 'lucide-react-native';
-import { colors, spacing, radii, AppText } from '@daloa/ui';
+import { colors, spacing, radii, AppText, typography } from '@daloa/ui';
 import { isFestiveSeason, festiveGreeting } from '../../lib/season';
 
 /**
@@ -50,5 +50,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   texts: { flex: 1, gap: 2 },
-  title: { fontWeight: '600', color: colors.text.DEFAULT },
+  title: { fontFamily: typography.families.semibold, color: colors.text.DEFAULT },
 });

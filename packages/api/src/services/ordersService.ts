@@ -41,7 +41,7 @@ const SELLER_RPC_ERRORS: Record<string, string> = {
 };
 
 const ORDER_DETAIL_SELECT =
-  '*, listings:listing_id(id, title, photos, price, district, category), seller:seller_id(id, full_name, avatar_url, shop_name, shop_slug, district, rating, pro_until), buyer:buyer_id(id, full_name, avatar_url, cod_orders_count, cod_delivered_count, cod_refused_count, cod_reliability_score, cod_warning_count, cod_blocked_until), delivery_assignments(*)';
+  '*, listings:listing_id(id, title, photos, price, district, category), seller:seller_id(id, full_name, avatar_url, shop_name, shop_slug, district, rating, pro_until, shop_latitude, shop_longitude), buyer:buyer_id(id, full_name, avatar_url, cod_orders_count, cod_delivered_count, cod_refused_count, cod_reliability_score, cod_warning_count, cod_blocked_until), delivery_assignments(*)';
 
 export const ordersService = {
   /** Crée une commande en espèces (COD ou retrait boutique) via `create_cod_order`. */

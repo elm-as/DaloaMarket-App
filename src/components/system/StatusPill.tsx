@@ -3,7 +3,7 @@ import { View, StyleSheet, Pressable } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WifiOff, Check, Sparkles, X } from 'lucide-react-native';
-import { colors, AppText } from '@daloa/ui';
+import { colors, AppText, typography } from '@daloa/ui';
 import { Haptics } from '@daloa/utils';
 import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 import { useStoreUpdate } from '../../hooks/useStoreUpdate';
@@ -130,13 +130,13 @@ const styles = StyleSheet.create({
     paddingRight: 6,
     paddingVertical: 6,
   },
-  text: { fontWeight: '500' },
+  text: { fontFamily: typography.families.medium },
   updateBtn: {
     backgroundColor: colors.primary[600],
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
-  updateBtnText: { fontWeight: '600' },
+  updateBtnText: { fontFamily: typography.families.semibold },
   close: { padding: 4 },
 });
