@@ -1,171 +1,128 @@
 import React from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl } from 'react-native';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/context/AuthContext';
 import { useConversations } from '@daloa/api';
-import {
-  colors,
-  radii,
-  spacing,
-  Avatar,
-  EmptyState,
-  Skeleton,
-  AppText,
-  AppPressable,
-  useAccent,
-} from '@daloa/ui';
-import { MessageSquare, ArrowLeft, Package } from 'lucide-react-native';
+import { colors, radii, spacing, typography, Avatar, EmptyState, Skeleton, AppText, AppPressable, useAccent } from '@daloa/ui';
+import { MessageSquare, ArrowLeft } from 'lucide-react-native';
 import { formatRelativeTime } from '@daloa/utils';
 import { AuthGuardView } from '../../src/components/common/AuthGuardView';
 
+/**
+ * Messages (maquette Messages) : une liste simple sur fond blanc. Chaque
+ * ligne montre la personne, l'article concerné en vignette, le dernier
+ * message et un point orange tant qu'il n'est pas lu.
+ */
 export default function ChatListScreen({ isTab = false }: { isTab?: boolean }) {
   const router = useRouter();
   const accent = useAccent();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
+  const { data: conversations, isLoading, refetch, isRefetching } = useConversations(user?.id);
 
   if (!user) {
     return (
       <AuthGuardView
-        title="Messagerie sécurisée"
-        description="Connectez-vous pour consulter vos conversations et échanger avec les vendeurs et acheteurs de Daloa."
+        title="Vos messages"
+        description="Connectez-vous pour discuter avec les vendeurs, les acheteurs et votre livreur."
         fallbackRoute="/(tabs)"
       />
     );
   }
 
-  const { data: conversations, isLoading, refetch, isRefetching } = useConversations(user?.id);
-
   const list = conversations || [];
-  const totalUnread = list.reduce((sum, c) => sum + (c.unreadCount || 0), 0);
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
-      {/* Hero gradient */}
-      <LinearGradient
-        colors={[accent[400], accent[600], accent[700]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.heroBanner}
-      >
-        <View style={styles.heroRow}>
-          {!isTab && (
-            <AppPressable
-              onPress={() => router.back()}
-              rippleBorderless
-              style={styles.backBtn}
-              accessibilityLabel="Retour"
-            >
-              <ArrowLeft size={18} color={colors.text.inverse} />
-            </AppPressable>
-          )}
-          <View style={[styles.heroTitles, isTab && { marginLeft: 0 }]}>
-            <AppText variant="overline" color={accent[100]}>
-              Vos conversations
-            </AppText>
-            <AppText variant="title" color={colors.text.inverse}>
-              Messagerie
-            </AppText>
-          </View>
-          {totalUnread > 0 ? (
-            <View style={styles.unreadHeroBadge}>
-              <AppText variant="caption" color={colors.text.inverse}>
-                {totalUnread} non lu{totalUnread > 1 ? 's' : ''}
-              </AppText>
-            </View>
-          ) : (
-            <View style={styles.iconCircle}>
-              <MessageSquare size={18} color={accent[200]} />
-            </View>
-          )}
-        </View>
-      </LinearGradient>
+    <View style={[styles.container, { paddingTop: insets.top + spacing[2] }]}>
+      <View style={styles.header}>
+        {!isTab && (
+          <AppPressable onPress={() => router.back()} style={styles.backBtn} accessibilityLabel="Retour">
+            <ArrowLeft size={20} color={colors.text.DEFAULT} />
+          </AppPressable>
+        )}
+        <AppText variant="h1" style={styles.title}>Messages</AppText>
+      </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefetching}
-            onRefresh={refetch}
-            tintColor={accent.DEFAULT}
-          />
-        }
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + spacing[10] }]}
+        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={accent.DEFAULT} />}
       >
-
         {isLoading ? (
-          <View style={{ gap: spacing[3] }}>
-            <Skeleton height={72} borderRadius={radii.xl} />
-            <Skeleton height={72} borderRadius={radii.xl} />
-            <Skeleton height={72} borderRadius={radii.xl} />
+          <View style={styles.skeletons}>
+            {[1, 2, 3].map((i) => (
+              <Skeleton key={i} height={64} borderRadius={radii.xl} />
+            ))}
           </View>
         ) : list.length === 0 ? (
           <EmptyState
             icon={<MessageSquare size={32} color={accent.DEFAULT} />}
             title="Aucune discussion"
-            description="Contactez un vendeur depuis une annonce pour poser des questions ou négocier un prix."
-            actionTitle="Explorer les articles"
+            description="Écrivez à un vendeur depuis une annonce pour poser une question ou demander une taille."
+            actionTitle="Voir les annonces"
             onActionPress={() => router.push('/(tabs)' as any)}
             actionVariant="market"
           />
         ) : (
-          list.map((conv) => (
-            <AppPressable
-              key={`${conv.partnerId}|${conv.listingId || 'support'}`}
-              onPress={() => {
-                router.push({
-                  pathname: `/chat/${conv.partnerId}` as any,
-                  params: {
-                    partnerName: conv.partnerName,
-                    partnerAvatar: conv.partnerAvatar || '',
-                    listingId: conv.listingId || '',
-                    listingTitle: conv.listingTitle || '',
-                    listingPhoto: conv.listingPhoto || '',
-                    listingPrice: conv.listingPrice?.toString() || '',
-                  },
-                } as any);
-              }}
-              style={styles.convCard}
-              accessibilityLabel={`Discussion avec ${conv.partnerName}`}
-            >
-              <Avatar uri={conv.partnerAvatar} name={conv.partnerName} size={50} />
-
-              <View style={styles.convInfo}>
-                <View style={styles.convHeader}>
-                  <AppText variant="bodyStrong" numberOfLines={1} style={styles.partnerName}>
-                    {conv.partnerName}
-                  </AppText>
-                  <AppText variant="caption" color={colors.text.subtle}>
-                    {formatRelativeTime(conv.lastMessageTime)}
-                  </AppText>
+          list.map((conv) => {
+            const unread = conv.unreadCount > 0;
+            return (
+              <AppPressable
+                key={`${conv.partnerId}|${conv.listingId || 'support'}`}
+                onPress={() => {
+                  router.push({
+                    pathname: `/chat/${conv.partnerId}` as any,
+                    params: {
+                      partnerName: conv.partnerName,
+                      partnerAvatar: conv.partnerAvatar || '',
+                      listingId: conv.listingId || '',
+                      listingTitle: conv.listingTitle || '',
+                      listingPhoto: conv.listingPhoto || '',
+                      listingPrice: conv.listingPrice?.toString() || '',
+                    },
+                  } as any);
+                }}
+                style={styles.row}
+                accessibilityLabel={`Discussion avec ${conv.partnerName}${unread ? ', non lu' : ''}`}
+              >
+                <View style={styles.avatarBox}>
+                  <Avatar uri={conv.partnerAvatar} name={conv.partnerName} size={52} />
+                  {conv.listingPhoto ? (
+                    <Image source={{ uri: conv.listingPhoto }} style={styles.itemThumb} contentFit="cover" />
+                  ) : null}
                 </View>
 
-                {conv.listingTitle && (
-                  <View style={styles.listingTagRow}>
-                    <Package size={11} color={accent[700]} />
-                    <AppText variant="caption" color={accent[700]} numberOfLines={1}>
-                      {conv.listingTitle}
+                <View style={styles.info}>
+                  <View style={styles.topLine}>
+                    <AppText variant="body" numberOfLines={1} style={[styles.name, unread && styles.bold]}>
+                      {conv.partnerName}
+                    </AppText>
+                    <AppText variant="caption" color={colors.text.muted}>
+                      {formatRelativeTime(conv.lastMessageTime)}
                     </AppText>
                   </View>
-                )}
-
-                <AppText variant="caption" color={colors.text.muted} numberOfLines={1}>
-                  {conv.lastMessage}
-                </AppText>
-              </View>
-
-              {conv.unreadCount > 0 && (
-                <View style={[styles.unreadBadge, { backgroundColor: accent.DEFAULT }]}>
-                  <AppText variant="overline" color={colors.text.inverse}>
-                    {conv.unreadCount}
-                  </AppText>
+                  {conv.listingTitle ? (
+                    <AppText variant="caption" color={colors.text.muted} numberOfLines={1}>
+                      {conv.listingTitle}
+                    </AppText>
+                  ) : null}
+                  <View style={styles.topLine}>
+                    <AppText
+                      variant="body"
+                      numberOfLines={1}
+                      color={unread ? colors.text.DEFAULT : colors.text.muted}
+                      style={[styles.last, unread && styles.bold]}
+                    >
+                      {conv.lastMessage}
+                    </AppText>
+                    {unread && <View style={[styles.dot, { backgroundColor: accent.DEFAULT }]} />}
+                  </View>
                 </View>
-              )}
-            </AppPressable>
-          ))
+              </AppPressable>
+            );
+          })
         )}
       </ScrollView>
     </View>
@@ -173,87 +130,36 @@ export default function ChatListScreen({ isTab = false }: { isTab?: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.bg.DEFAULT,
-  },
-  heroBanner: {
-    paddingHorizontal: spacing[3],
-    paddingTop: spacing[2],
-    paddingBottom: spacing[5],
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-  },
-  heroRow: {
+  container: { flex: 1, backgroundColor: colors.bg.surface },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: spacing[4], paddingBottom: spacing[2] },
+  backBtn: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.bg.subtle, alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 26, fontFamily: typography.families.extrabold },
+  scrollContent: { paddingHorizontal: spacing[4], maxWidth: 720, width: '100%', alignSelf: 'center' },
+  skeletons: { gap: spacing[3], paddingTop: spacing[2] },
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: 12,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.bg.subtle,
   },
-  backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.lg,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
+  avatarBox: { width: 52, height: 52 },
+  itemThumb: {
+    position: 'absolute',
+    right: -4,
+    bottom: -4,
+    width: 26,
+    height: 26,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: colors.bg.surface,
+    backgroundColor: colors.bg.subtle,
   },
-  heroTitles: {
-    flex: 1,
-    marginLeft: spacing[2],
-  },
-  unreadHeroBadge: {
-    backgroundColor: colors.status.error,
-    paddingHorizontal: spacing[2],
-    paddingVertical: 3,
-    borderRadius: radii.full,
-  },
-  iconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.full,
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  scrollContent: {
-    padding: spacing[4],
-    gap: spacing[2],
-  },
-  convCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.bg.surface,
-    borderRadius: radii.xl,
-    padding: spacing[3],
-    borderWidth: 1,
-    borderColor: colors.border.DEFAULT,
-    gap: spacing[3],
-    overflow: 'hidden',
-  },
-  convInfo: {
-    flex: 1,
-    gap: 2,
-  },
-  convHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  partnerName: {
-    flex: 1,
-  },
-  unreadBadge: {
-    borderRadius: radii.full,
-    minWidth: 20,
-    height: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 6,
-  },
-  listingTagRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
+  info: { flex: 1, minWidth: 0, gap: 2 },
+  topLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing[2] },
+  name: { flex: 1, fontSize: 15, fontFamily: typography.families.medium },
+  last: { flex: 1, fontSize: 14 },
+  bold: { fontFamily: typography.families.bold },
+  dot: { width: 10, height: 10, borderRadius: 5 },
 });
