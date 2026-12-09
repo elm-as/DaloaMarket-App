@@ -135,7 +135,7 @@ export const ProCarouselForm: React.FC<ProCarouselFormProps> = ({
                 <AppText variant="caption" color="#FFFFFF" style={styles.ctaPillText}>
                   Voir
                 </AppText>
-                <ArrowRight size={11} color="#FFFFFF" strokeWidth={2.8} />
+                <ArrowRight size={11} color="#FFFFFF" strokeWidth={2.5} />
               </View>
             </View>
           </View>
@@ -210,7 +210,7 @@ export const ProCarouselForm: React.FC<ProCarouselFormProps> = ({
                         {p.days} jours
                       </AppText>
                       <View style={[styles.radioCircle, active ? styles.radioActive : styles.radioInactive]}>
-                        {active && <Check size={10} color="#FFFFFF" strokeWidth={3} />}
+                        {active && <Check size={10} color="#FFFFFF" strokeWidth={2.5} />}
                       </View>
                     </View>
                     <AppText variant="bodyStrong" color={active ? '#C2410C' : colors.text.DEFAULT} style={styles.tabular}>

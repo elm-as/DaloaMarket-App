@@ -299,7 +299,7 @@ export default function ListingCreateScreen() {
               onPress={handlePublish}
               loading={isSubmitting}
               style={styles.flex1}
-              leftIcon={<Check size={18} color={colors.text.inverse} strokeWidth={2.8} />}
+              leftIcon={<Check size={18} color={colors.text.inverse} strokeWidth={2.5} />}
             />
           )}
         </View>

@@ -161,7 +161,7 @@ export default function PacksScreen() {
                 >
                   <View style={styles.packTopRow}>
                     <View style={[styles.radioCircle, isSelected ? styles.radioSelected : styles.radioUnselected]}>
-                      {isSelected && <Check size={12} color="#FFFFFF" strokeWidth={3} />}
+                      {isSelected && <Check size={12} color="#FFFFFF" strokeWidth={2.5} />}
                     </View>
 
                     <View style={styles.packTitleCol}>

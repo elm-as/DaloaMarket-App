@@ -75,7 +75,7 @@ export const ListingWizardHeader: React.FC<ListingWizardHeaderProps> = ({
               ]}
             >
               {completed ? (
-                <Check size={13} color="#059669" strokeWidth={2.8} />
+                <Check size={13} color="#059669" strokeWidth={2.5} />
               ) : (
                 <AppText
                   variant="caption"

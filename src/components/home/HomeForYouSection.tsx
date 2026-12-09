@@ -131,7 +131,7 @@ export const HomeForYouSection: React.FC<HomeForYouSectionProps> = ({
                   >
                     {itemCartQty > 0 ? (
                       <View style={styles.qtyRow}>
-                        <Check size={11} color={colors.text.inverse} strokeWidth={3} />
+                        <Check size={11} color={colors.text.inverse} strokeWidth={2.5} />
                         <AppText variant="caption" color={colors.text.inverse} style={styles.qtyText}>
                           {itemCartQty}
                         </AppText>

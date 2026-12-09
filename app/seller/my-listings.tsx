@@ -215,7 +215,7 @@ export default function MyListingsScreen() {
         </AppPressable>
         <AppText variant="subtitle" style={styles.headerTitle}>Mes annonces</AppText>
         <AppPressable haptic="selection" onPress={() => router.push('/listing/create' as any)} style={[styles.createBtn, { backgroundColor: accent.DEFAULT }]} accessibilityLabel="Créer une nouvelle annonce">
-          <Plus size={15} color={colors.text.inverse} strokeWidth={2.8} />
+          <Plus size={15} color={colors.text.inverse} strokeWidth={2.5} />
           <AppText variant="caption" color={colors.text.inverse} style={styles.createBtnText}>Publier</AppText>
         </AppPressable>
       </View>

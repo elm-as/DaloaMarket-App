@@ -59,7 +59,7 @@ function TabItemView({
         <Icon
           size={20}
           color={focused ? accent[700] : colors.grey[500]}
-          strokeWidth={focused ? 2.4 : 1.8}
+          strokeWidth={focused ? 2.5 : 2}
         />
         {badgeCount > 0 && <TabBadge count={badgeCount} color={badgeColor} />}
       </View>
@@ -162,7 +162,7 @@ export default function TabLayout() {
                 end={{ x: 1, y: 1 }}
                 style={[styles.centerBtnCircle, { shadowColor: accent.DEFAULT }]}
               >
-                <Plus size={24} color={colors.text.inverse} strokeWidth={2.8} />
+                <Plus size={24} color={colors.text.inverse} strokeWidth={2.5} />
               </LinearGradient>
               <Text style={[styles.centerBtnLabel, { color: accent[700] }]}>Vendre</Text>
             </TouchableOpacity>

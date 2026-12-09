@@ -64,7 +64,7 @@ export default function CartScreen() {
 
           <View style={styles.heroCenter}>
             <View style={styles.heroIconCircle}>
-              <ShoppingCart size={20} color={colors.text.inverse} strokeWidth={1.8} />
+              <ShoppingCart size={20} color={colors.text.inverse} strokeWidth={2} />
             </View>
             <View>
               <AppText variant="overline" color={accent[100]}>VOTRE SÉLECTION</AppText>

@@ -94,7 +94,7 @@ export const StepCategoryPricing: React.FC<StepCategoryPricingProps> = ({
                 >
                   {cat.name}
                 </AppText>
-                {isSelected && <Check size={13} color={cat.color} strokeWidth={2.8} />}
+                {isSelected && <Check size={13} color={cat.color} strokeWidth={2.5} />}
               </AppPressable>
             );
           })}

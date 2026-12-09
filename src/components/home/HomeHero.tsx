@@ -41,7 +41,7 @@ export const HomeHero: React.FC = () => {
         {/* Actions */}
         <View style={styles.buttonsRow}>
           <AppPressable onPress={() => router.push('/listing/create' as any)} style={styles.primaryBtn}>
-            <Plus size={15} color={accent[600]} strokeWidth={3} />
+            <Plus size={15} color={accent[600]} strokeWidth={2.5} />
             <AppText variant="label" color={accent[600]} numberOfLines={1}>
               Publier
             </AppText>

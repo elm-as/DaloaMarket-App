@@ -98,7 +98,7 @@ export const ListingStickyFooter: React.FC<ListingStickyFooterProps> = ({
               accessibilityRole="button"
               accessibilityLabel="Voir les autres articles disponibles"
             >
-              <ShoppingCart size={15} color={colors.text.inverse} strokeWidth={2.2} />
+              <ShoppingCart size={15} color={colors.text.inverse} strokeWidth={2} />
               <AppText variant="label" color={colors.text.inverse}>Voir les autres articles</AppText>
             </AppPressable>
           )}
@@ -138,7 +138,7 @@ export const ListingStickyFooter: React.FC<ListingStickyFooterProps> = ({
                   accessibilityRole="button"
                   accessibilityLabel="Voir mon panier"
                 >
-                  <ShoppingCart size={15} color={colors.text.inverse} strokeWidth={2.2} />
+                  <ShoppingCart size={15} color={colors.text.inverse} strokeWidth={2} />
                   <AppText variant="label" color={colors.text.inverse}>Voir le panier</AppText>
                 </AppPressable>
               )}
@@ -186,7 +186,7 @@ export const ListingStickyFooter: React.FC<ListingStickyFooterProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel="Voir mon panier"
               >
-                <ShoppingCart size={15} color={colors.text.inverse} strokeWidth={2.2} />
+                <ShoppingCart size={15} color={colors.text.inverse} strokeWidth={2} />
                 <AppText variant="label" color={colors.text.inverse}>Voir le panier</AppText>
               </AppPressable>
             ) : (

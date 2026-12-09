@@ -93,7 +93,7 @@ export const HomeBannerSlide: React.FC<HomeBannerSlideProps> = ({
           <AppText variant="caption" color="#FFFFFF" style={styles.ctaText}>
             Voir
           </AppText>
-          <ArrowRight size={12} color="#FFFFFF" strokeWidth={2.8} />
+          <ArrowRight size={12} color="#FFFFFF" strokeWidth={2.5} />
         </View>
       </View>
     </View>

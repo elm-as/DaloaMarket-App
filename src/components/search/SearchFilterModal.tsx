@@ -188,7 +188,7 @@ export const SearchFilterModal: React.FC<SearchFilterModalProps> = ({
                     ]}
                   >
                     <View style={[styles.catIcon, { backgroundColor: cat.color + '20' }]}>
-                      <IconComp size={16} color={cat.color} strokeWidth={1.8} />
+                      <IconComp size={16} color={cat.color} strokeWidth={2} />
                     </View>
                     <AppText
                       variant="overline"

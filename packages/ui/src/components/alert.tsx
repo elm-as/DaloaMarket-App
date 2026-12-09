@@ -165,7 +165,7 @@ export const AlertHost: React.FC = () => {
           ]}
         >
           <View style={[styles.pastille, { backgroundColor: ton.fond }]}>
-            <Icone size={28} color={ton.couleur} strokeWidth={2.2} />
+            <Icone size={28} color={ton.couleur} strokeWidth={2} />
           </View>
 
           <AppText variant="title" style={styles.titre}>

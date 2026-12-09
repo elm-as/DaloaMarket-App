@@ -174,7 +174,7 @@ export function HelpFeedbackForm({ userId, onSubmitted }: HelpFeedbackFormProps)
     return (
       <View style={styles.successCard}>
         <View style={styles.successIconBox}>
-          <CircleCheck size={36} color="#059669" strokeWidth={2.2} />
+          <CircleCheck size={36} color="#059669" strokeWidth={2} />
         </View>
         <AppText variant="subtitle" style={styles.bold} center>Merci pour votre retour !</AppText>
         <AppText variant="caption" color={colors.text.muted} center style={styles.successSub}>

@@ -105,7 +105,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                   { backgroundColor: config.badgeBg, borderColor: config.badgeBorder },
                 ]}
               >
-                <IconComponent size={24} color={config.iconColor} strokeWidth={2.2} />
+                <IconComponent size={24} color={config.iconColor} strokeWidth={2} />
               </View>
 
               {/* Textes explicatifs */}

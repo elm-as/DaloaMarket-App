@@ -127,7 +127,7 @@ export const StepVariantsSection: React.FC<StepVariantsSectionProps> = ({
       <View style={styles.toggleRow}>
         <View style={styles.toggleTextGroup}>
           <View style={styles.titleWithIcon}>
-            <Layers size={18} color={accent.DEFAULT} strokeWidth={2.2} />
+            <Layers size={18} color={accent.DEFAULT} strokeWidth={2} />
             <AppText variant="bodyStrong" color={colors.text.DEFAULT}>
               Tailles, pointures ou couleurs
             </AppText>

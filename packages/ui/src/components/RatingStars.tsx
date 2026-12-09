@@ -51,7 +51,7 @@ export const RatingStars: React.FC<RatingStarsProps> = ({
                 size={size}
                 color={hasReviews || interactive ? '#F59E0B' : colors.grey[300]}
                 fill={isFilled ? '#F59E0B' : 'transparent'}
-                strokeWidth={1.8}
+                strokeWidth={2}
               />
             </TouchableOpacity>
           );

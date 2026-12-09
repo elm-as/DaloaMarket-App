@@ -116,7 +116,7 @@ export const PromoCodeBox: React.FC<PromoCodeBoxProps> = ({
       <View style={styles.appliedCard}>
         <View style={styles.appliedLeft}>
           <View style={styles.checkCircle}>
-            <Check size={14} color="#FFFFFF" strokeWidth={3} />
+            <Check size={14} color="#FFFFFF" strokeWidth={2.5} />
           </View>
           <View style={styles.flex1}>
             <AppText variant="bodyStrong" color="#065F46">

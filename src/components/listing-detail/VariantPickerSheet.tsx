@@ -231,7 +231,7 @@ export const VariantPickerSheet: React.FC<VariantPickerSheetProps> = ({
                     </AppText>
                     {isSelected && (
                       <View style={[styles.selectedCheck, { backgroundColor: accent.DEFAULT }]}>
-                        <Check size={10} color={colors.text.inverse} strokeWidth={3} />
+                        <Check size={10} color={colors.text.inverse} strokeWidth={2.5} />
                       </View>
                     )}
                   </View>
@@ -321,7 +321,7 @@ export const VariantPickerSheet: React.FC<VariantPickerSheetProps> = ({
           >
             {summary.totalQty > 0 ? (
               <>
-                <ShoppingCart size={18} color={colors.text.inverse} strokeWidth={2.2} />
+                <ShoppingCart size={18} color={colors.text.inverse} strokeWidth={2} />
                 <AppText variant="label" color={colors.text.inverse} style={styles.ctaText}>
                   {isBuyNow
                     ? `Commander (${summary.totalQty}) : ${formatFCFA(summary.totalPrice)}`

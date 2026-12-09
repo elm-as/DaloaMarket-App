@@ -256,7 +256,7 @@ const ListingCardComponent: React.FC<ListingCardProps> = ({
               accessibilityRole="button"
               accessibilityLabel="Gérer mon annonce"
             >
-              <SlidersHorizontal size={13} color={colors.text.body} strokeWidth={2.2} />
+              <SlidersHorizontal size={13} color={colors.text.body} strokeWidth={2} />
               <AppText variant="label" color={colors.text.body}>
                 Gérer
               </AppText>
@@ -328,7 +328,7 @@ const ListingCardComponent: React.FC<ListingCardProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel={listing.hasVariants ? 'Voir les options' : 'Ajouter au panier'}
               >
-                <ShoppingCart size={13} color={listing.hasVariants ? colors.grey[700] : colors.text.inverse} strokeWidth={2.2} />
+                <ShoppingCart size={13} color={listing.hasVariants ? colors.grey[700] : colors.text.inverse} strokeWidth={2} />
                 <AppText variant="label" color={listing.hasVariants ? colors.grey[700] : colors.text.inverse}>
                   {listing.hasVariants ? 'Options' : 'Ajouter'}
                 </AppText>

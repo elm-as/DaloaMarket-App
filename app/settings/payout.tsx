@@ -228,7 +228,7 @@ export default function PayoutSettingsScreen() {
 
                   {isSelected && (
                     <View style={[styles.checkCircle, { backgroundColor: accent.DEFAULT }]}>
-                      <Check size={12} color="#FFF" strokeWidth={3} />
+                      <Check size={12} color="#FFF" strokeWidth={2.5} />
                     </View>
                   )}
                 </AppPressable>

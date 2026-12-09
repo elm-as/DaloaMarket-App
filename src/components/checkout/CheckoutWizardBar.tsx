@@ -35,7 +35,7 @@ export const CheckoutWizardBar: React.FC<CheckoutWizardBarProps> = ({
                   ]}
                 >
                   {isCompleted ? (
-                    <Check size={12} color={colors.text.inverse} strokeWidth={3} />
+                    <Check size={12} color={colors.text.inverse} strokeWidth={2.5} />
                   ) : (
                     <AppText
                       variant="caption"

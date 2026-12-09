@@ -259,7 +259,7 @@ export default function ShopSettingsScreen() {
               <View style={styles.colorRow}>
                 {THEME_COLORS.map((tc) => (
                   <AppPressable key={tc.value} haptic="selection" onPress={() => setThemeColor(tc.value)} style={[styles.colorCircle, { backgroundColor: tc.value }, themeColor === tc.value && styles.colorActive]}>
-                    {themeColor === tc.value && <Check size={14} color="#FFF" strokeWidth={3} />}
+                    {themeColor === tc.value && <Check size={14} color="#FFF" strokeWidth={2.5} />}
                   </AppPressable>
                 ))}
               </View>

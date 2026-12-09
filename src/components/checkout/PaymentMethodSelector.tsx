@@ -200,7 +200,7 @@ export function PaymentMethodSelector({
                     </AppText>
                     {isSelected && (
                       <View style={[styles.checkCircle, { backgroundColor: op.color }]}>
-                        <Check size={9} color="#FFF" strokeWidth={3} />
+                        <Check size={9} color="#FFF" strokeWidth={2.5} />
                       </View>
                     )}
                   </AppPressable>

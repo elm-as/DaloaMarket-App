@@ -84,7 +84,7 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
             <LayoutGrid
               size={17}
               color={selectedCategory === null ? colors.text.inverse : colors.grey[600]}
-              strokeWidth={2.4}
+              strokeWidth={2.5}
             />
           </View>
           <AppText
@@ -120,7 +120,7 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
               <IconComponent
                 size={17}
                 color={isSelected ? colors.text.inverse : cat.color || colors.primary.DEFAULT}
-                strokeWidth={2.3}
+                strokeWidth={2}
               />
             </View>
             <AppText
