@@ -96,7 +96,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
                 style={styles.closeBtn}
                 accessibilityLabel="Fermer"
               >
-                <X size={20} color={colors.grey[500]} />
+                <X size={20} color={colors.text.DEFAULT} />
               </TouchableOpacity>
             </View>
           )}
@@ -118,16 +118,17 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    backgroundColor: 'rgba(17, 24, 39, 0.45)',
     justifyContent: 'flex-end',
   },
   sheet: {
     backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: radii['3xl'],
-    borderTopRightRadius: radii['3xl'],
-    borderTopWidth: 1,
-    borderColor: '#E5E7EB',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     maxHeight: '92%',
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
     paddingBottom: spacing[5],
   },
   handleContainer: {
@@ -145,17 +146,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing[5],
-    paddingBottom: spacing[3],
-    borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    paddingBottom: spacing[2],
+    gap: spacing[3],
   },
   title: {
+    flex: 1,
     color: '#111827',
-    fontSize: typography.sizes.base,
-    fontFamily: typography.families.bold,
+    fontSize: 20,
+    lineHeight: 26,
+    fontFamily: typography.families.extrabold,
   },
   closeBtn: {
-    padding: 4,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#F3F4F6',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   scrollContent: {
     paddingHorizontal: spacing[5],

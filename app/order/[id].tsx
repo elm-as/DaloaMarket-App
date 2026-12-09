@@ -43,6 +43,7 @@ import { orderTrackingStyles as styles } from '../../src/components/orders/order
 import { JustOrderedBanner } from '../../src/components/orders/JustOrderedBanner';
 import { BuyerTrackingView } from '../../src/components/tracking/BuyerTrackingView';
 import { SellerOrderView } from '../../src/components/tracking/SellerOrderView';
+import { CancelOrderSheet } from '../../src/components/orders/CancelOrderSheet';
 
 import { useScreenTop } from '../../src/hooks/useScreenTop';
 /** Motifs les plus fréquents : un tap suffit, le détail reste facultatif. */
@@ -88,20 +89,16 @@ export default function OrderTrackingScreen() {
     }
   };
 
+  const [isCancelOpen, setIsCancelOpen] = useState(false);
   const handleCancelOrder = () => {
+    if (order) setIsCancelOpen(true);
+  };
+  const performCancel = async (reason: string) => {
     if (!order) return;
-    showAlert(
-      'Annuler cette commande ?',
-      "Le coursier n'a pas encore récupéré le colis. Souhaitez-vous vraiment annuler votre commande ?",
-      [
-        { text: 'Non, conserver', style: 'cancel' },
-        {
-          text: 'Oui, annuler',
-          style: 'destructive',
-          onPress: async () => {
             try {
               setIsSubmitting(true);
-              await ordersService.cancelOrder(order.id, "Annulation demandée par l'acheteur");
+              await ordersService.cancelOrder(order.id, reason);
+              setIsCancelOpen(false);
               Haptics.success();
               await refetch();
               const isOnlinePaid =
@@ -133,10 +130,6 @@ export default function OrderTrackingScreen() {
             } finally {
               setIsSubmitting(false);
             }
-          },
-        },
-      ]
-    );
   };
 
   useEffect(() => {
@@ -351,11 +344,33 @@ export default function OrderTrackingScreen() {
     !['in_transit', 'picked_up', 'cancelled', 'delivered', 'completed', 'disputed'].includes(order.status) &&
     !['picked_up', 'in_transit', 'delivered', 'auto_released'].includes(assignment?.status ?? '');
 
+  const cancelSheet = (
+    <CancelOrderSheet
+      visible={isCancelOpen}
+      order={order}
+      loading={isSubmitting}
+      onClose={() => setIsCancelOpen(false)}
+      onConfirm={performCancel}
+      onMessageSeller={
+        seller?.id
+          ? () => {
+              setIsCancelOpen(false);
+              router.push({
+                pathname: `/chat/${seller.id}` as any,
+                params: { partnerName: seller.shop_name || seller.full_name || 'Vendeur', partnerAvatar: seller.avatar_url || '' },
+              } as any);
+            }
+          : undefined
+      }
+    />
+  );
   const disputeSheet = (
-    <BottomSheet visible={isDisputeOpen} onClose={() => setIsDisputeOpen(false)} title="Signaler un problème">
+    <BottomSheet visible={isDisputeOpen} onClose={() => setIsDisputeOpen(false)} title="Un problème avec la commande ?">
       <View style={styles.disputeBody}>
-        <AppText variant="body" color={colors.text.muted} style={styles.disputeIntro}>
-          Que se passe-t-il ?
+        <AppText variant="body" color={colors.text.body} style={styles.disputeIntro}>
+          {order.payment_method === 'online'
+            ? "L'argent reste bloqué chez DaloaMarket tant que ce n'est pas réglé. Le vendeur ne le reçoit pas."
+            : 'Dites-nous ce qui ne va pas, un modérateur vous répond.'}
         </AppText>
         <View style={styles.disputeChips}>
           {DISPUTE_REASONS.map((r) => {
@@ -385,12 +400,10 @@ export default function OrderTrackingScreen() {
           onChangeText={setDisputeReason}
           textAlignVertical="top"
         />
-        {order.payment_method === 'online' && (
-          <AppText variant="caption" color={colors.text.muted} style={{ marginTop: spacing[2] }}>
-            L'argent reste bloqué tant que l'équipe DaloaMarket n'a pas tranché.
-          </AppText>
-        )}
         <Button title="Envoyer le signalement" variant="danger" onPress={handleReportDispute} loading={isSubmitting} disabled={!disputeReason.trim()} fullWidth style={styles.disputeSubmit} />
+        <AppText variant="caption" color={colors.text.muted} center style={{ marginTop: spacing[2] }}>
+          Un modérateur vous répond. Vous suivez l'avancée dans la commande.
+        </AppText>
       </View>
     </BottomSheet>
   );
@@ -435,6 +448,7 @@ export default function OrderTrackingScreen() {
           <OrderItemsListCard orderItems={(order as any).order_items} />
         </BuyerTrackingView>
         {disputeSheet}
+        {cancelSheet}
       </>
     );
   }
@@ -529,6 +543,7 @@ export default function OrderTrackingScreen() {
       </ScrollView>
 
       {disputeSheet}
+      {cancelSheet}
 
       <CodRefusalSellerModal visible={isCodRefusalOpen} onClose={() => setIsCodRefusalOpen(false)} onSubmit={handleSellerCodRefusal} loading={isReportingRefusal} />
     </View>

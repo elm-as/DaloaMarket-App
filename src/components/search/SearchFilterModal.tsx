@@ -121,7 +121,7 @@ export const SearchFilterModal: React.FC<SearchFilterModalProps> = ({
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <SlidersHorizontal size={16} color={accent.DEFAULT} />
-            <AppText variant="title">Filtrer les annonces</AppText>
+            <AppText variant="title">Filtres</AppText>
             {activeCount > 0 && (
               <View style={[styles.activeBadge, { backgroundColor: accent.DEFAULT }]}>
                 <AppText variant="overline" color={colors.text.inverse}>{activeCount}</AppText>
@@ -266,7 +266,7 @@ export const SearchFilterModal: React.FC<SearchFilterModalProps> = ({
 
         {/* Footer */}
         <View style={styles.footer}>
-          <Button title="Effacer tout" variant="outline" onPress={handleReset} style={styles.resetBtn} />
+          <Button title="Effacer" variant="outline" onPress={handleReset} style={styles.resetBtn} />
           <Button
             title="Voir les résultats"
             variant="market"
