@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { ArrowLeft, Bike, CheckCircle2, PackageCheck, QrCode, ShieldAlert, Store, UserX } from 'lucide-react-native';
+import { ArrowLeft, Banknote, Bike, CheckCircle2, PackageCheck, QrCode, ShieldAlert, Store, UserX } from 'lucide-react-native';
 import { AppPressable, AppText, Avatar, Button, DeliveryCodeCard, colors, showAlert, spacing, typography } from '@daloa/ui';
 import { formatFCFA, isPickupMode } from '@daloa/utils';
 import { useScreenTop } from '../../hooks/useScreenTop';
@@ -152,7 +152,7 @@ export function SellerOrderView(p: Props) {
 
         <View style={styles.list}>
           <Info icon={phase === 'pickup' ? Store : Bike} text={phase === 'pickup' ? 'Retrait à votre boutique, avec un code à vérifier' : 'Un livreur passe, avec un code à vérifier'} />
-          <Info icon={CheckCircle2} text={moneyLine} />
+          <Info icon={Banknote} text={moneyLine} />
           {net != null && (
             <View style={styles.netRow}>
               <AppText variant="body" color={colors.text.body} style={styles.flex}>Vous recevez</AppText>
