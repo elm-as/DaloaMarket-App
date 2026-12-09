@@ -1,18 +1,11 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { ArrowLeft } from 'lucide-react-native';
-import {
-  colors,
-  radii,
-  spacing,
-  Avatar,
-  CurrencyText,
-  AppText,
-  AppPressable,
-} from '@daloa/ui';
+import { ArrowLeft, Package } from 'lucide-react-native';
+import { colors, spacing, typography, Avatar, AppText, AppPressable } from '@daloa/ui';
+import { formatFCFA } from '@daloa/utils';
+import { safeBack } from '../../utils/navigation';
 
 interface ChatRoomHeaderProps {
   partnerName: string;
@@ -25,8 +18,8 @@ interface ChatRoomHeaderProps {
 }
 
 /**
- * En-tête de la salle de discussion avec avatar, nom du correspondant,
- * badge de prix et encart produit épinglé.
+ * En-tête de conversation (maquette Conversation) : retour, la personne,
+ * puis l'article épinglé avec son prix et « Commander ».
  */
 export const ChatRoomHeader: React.FC<ChatRoomHeaderProps> = ({
   partnerName,
@@ -38,143 +31,81 @@ export const ChatRoomHeader: React.FC<ChatRoomHeaderProps> = ({
   accent,
 }) => {
   const router = useRouter();
+  const price = listingPrice ? parseFloat(listingPrice) : NaN;
+  const openListing = () => listingId && router.push(`/listing/${listingId}` as any);
 
   return (
     <>
-      <LinearGradient
-        colors={[accent[400], accent[600], accent[700]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.chatHeader}
-      >
-        <AppPressable
-          onPress={() => router.back()}
-          rippleBorderless
-          style={styles.backBtn}
-          accessibilityLabel="Retour"
-        >
-          <ArrowLeft size={18} color={colors.text.inverse} />
+      <View style={styles.header}>
+        <AppPressable onPress={() => safeBack(router, '/(tabs)/chat')} style={styles.backBtn} accessibilityLabel="Retour aux messages">
+          <ArrowLeft size={22} color={colors.text.DEFAULT} />
         </AppPressable>
-
-        <View style={styles.headerCenter}>
-          <Avatar uri={partnerAvatar || undefined} name={partnerName || 'Correspondant'} size={36} />
-          <View style={styles.headerInfo}>
-            <AppText variant="bodyStrong" color={colors.text.inverse} numberOfLines={1}>
-              {partnerName || 'Discussion'}
-            </AppText>
-            {listingTitle ? (
-              <AppText variant="caption" color={accent[100]} numberOfLines={1}>
-                Re : {listingTitle}
-              </AppText>
-            ) : null}
-          </View>
+        <Avatar uri={partnerAvatar || undefined} name={partnerName || 'Correspondant'} size={40} />
+        <View style={styles.flex}>
+          <AppText variant="bodyStrong" numberOfLines={1} style={styles.name}>
+            {partnerName || 'Discussion'}
+          </AppText>
         </View>
+      </View>
 
-        {listingId && listingPrice ? (
-          <AppPressable
-            onPress={() => router.push(`/listing/${listingId}` as any)}
-            style={styles.priceChip}
-            haptic="selection"
-            accessibilityLabel="Voir l'annonce"
-          >
-            <CurrencyText
-              amount={parseFloat(listingPrice)}
-              size="sm"
-              weight="bold"
-              color="rgba(255,255,255,0.95)"
-            />
-          </AppPressable>
-        ) : null}
-      </LinearGradient>
-
-      {/* Encart produit épinglé sous l'en-tête */}
       {listingTitle ? (
-        <AppPressable
-          haptic="none"
-          onPress={() => listingId && router.push(`/listing/${listingId}` as any)}
-          style={[styles.pinnedProduct, { backgroundColor: accent[50], borderBottomColor: accent[100] }]}
-          accessibilityLabel="Voir l'annonce liée"
-        >
-          {listingPhoto ? (
-            <Image
-              source={{ uri: listingPhoto }}
-              style={styles.productThumb}
-              contentFit="cover"
-              transition={150}
-            />
+        <View style={styles.pinned}>
+          <AppPressable haptic="none" onPress={openListing} style={styles.pinnedMain} accessibilityLabel="Voir l'annonce">
+            {listingPhoto ? (
+              <Image source={{ uri: listingPhoto }} style={styles.thumb} contentFit="cover" transition={150} />
+            ) : (
+              <View style={[styles.thumb, styles.thumbEmpty]}>
+                <Package size={18} color={colors.text.subtle} />
+              </View>
+            )}
+            <View style={styles.flex}>
+              <AppText variant="caption" color={colors.text.DEFAULT} numberOfLines={1} style={styles.itemTitle}>
+                {listingTitle}
+              </AppText>
+              {Number.isFinite(price) ? (
+                <AppText variant="bodyStrong" style={styles.price}>{formatFCFA(price)}</AppText>
+              ) : null}
+            </View>
+          </AppPressable>
+          {listingId ? (
+            <AppPressable onPress={openListing} style={[styles.orderBtn, { backgroundColor: accent.DEFAULT }]} accessibilityLabel="Commander cet article">
+              <AppText variant="label" color={colors.text.inverse}>Commander</AppText>
+            </AppPressable>
           ) : null}
-          <View style={styles.pinnedInfo}>
-            <AppText variant="caption" color={colors.text.DEFAULT} numberOfLines={1}>
-              {listingTitle}
-            </AppText>
-            {listingPrice ? (
-              <CurrencyText
-                amount={parseFloat(listingPrice)}
-                size="sm"
-                weight="bold"
-                color={accent.DEFAULT}
-              />
-            ) : null}
-          </View>
-        </AppPressable>
+        </View>
       ) : null}
     </>
   );
 };
 
 const styles = StyleSheet.create({
-  chatHeader: {
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
     paddingHorizontal: spacing[3],
-    paddingTop: spacing[2],
-    paddingBottom: spacing[3],
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
-    gap: spacing[2],
-  },
-  backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.lg,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  headerCenter: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[2],
-  },
-  headerInfo: {
-    flex: 1,
-    gap: 1,
-  },
-  priceChip: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: spacing[2],
-    paddingVertical: 5,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.25)',
-  },
-  pinnedProduct: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[2],
+    paddingBottom: 10,
+    backgroundColor: colors.bg.surface,
     borderBottomWidth: 1,
-    gap: spacing[3],
+    borderBottomColor: colors.bg.subtle,
   },
-  productThumb: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.md,
+  backBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  flex: { flex: 1, minWidth: 0 },
+  name: { fontSize: 15, fontFamily: typography.families.bold },
+  pinned: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginHorizontal: spacing[3],
+    marginTop: 10,
+    padding: 10,
+    borderRadius: 14,
+    backgroundColor: colors.bg.surface,
   },
-  pinnedInfo: {
-    flex: 1,
-    gap: 2,
-  },
+  pinnedMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  thumb: { width: 44, height: 44, borderRadius: 10, backgroundColor: colors.bg.subtle },
+  thumbEmpty: { alignItems: 'center', justifyContent: 'center' },
+  itemTitle: { fontSize: 13 },
+  price: { fontSize: 14, fontFamily: typography.families.extrabold },
+  orderBtn: { height: 36, paddingHorizontal: 12, borderRadius: 12, justifyContent: 'center' },
 });

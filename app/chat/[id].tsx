@@ -11,6 +11,7 @@ import { AuthGuardView } from '../../src/components/common/AuthGuardView';
 import { useChatPartnerDetails } from '../../src/hooks/useChatPartnerDetails';
 import { ChatRoomHeader } from '../../src/components/chat/ChatRoomHeader';
 
+import { useScreenTop } from '../../src/hooks/useScreenTop';
 export default function ChatRoomScreen() {
   const searchParams = useLocalSearchParams<{
     id: string;
@@ -26,6 +27,7 @@ export default function ChatRoomScreen() {
   const router = useRouter();
   const accent = useAccent();
   const insets = useSafeAreaInsets();
+  const screenTop = useScreenTop();
   const { user, isAdmin } = useAuth();
 
   const scrollViewRef = useRef<ScrollView>(null);
@@ -118,7 +120,8 @@ export default function ChatRoomScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={styles.container}>
+      <View style={[styles.topFill, { height: screenTop }]} />
       <ChatRoomHeader
         partnerName={partnerName}
         partnerAvatar={partnerAvatar}
@@ -208,6 +211,7 @@ export default function ChatRoomScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.DEFAULT },
+  topFill: { backgroundColor: colors.bg.surface },
   flex1: { flex: 1 },
   messagesScroll: { padding: spacing[4], gap: spacing[2] },
   messageRow: { flexDirection: 'row', marginVertical: 2 },
