@@ -19,11 +19,11 @@ export interface ReportCodRefusalResult {
 }
 
 export const COD_REFUSAL_REASONS: { id: CodRefusalReason; label: string; icon: string }[] = [
-  { id: 'buyer_unreachable', label: 'Client injoignable (injoignable après appels)', icon: 'phone-off' },
-  { id: 'buyer_refused_no_money', label: 'Manque de liquidités à la livraison', icon: 'banknote' },
-  { id: 'buyer_refused_changed_mind', label: 'Refus sur place (a changé d’avis)', icon: 'x-circle' },
-  { id: 'buyer_fake_location', label: 'Adresse introuvable ou fausse zone', icon: 'map-pin-off' },
-  { id: 'other', label: 'Autre motif de non-réception', icon: 'alert-triangle' },
+  { id: 'buyer_unreachable', label: 'Le client ne répond pas', icon: 'phone-off' },
+  { id: 'buyer_refused_no_money', label: 'Le client n’a pas l’argent', icon: 'banknote' },
+  { id: 'buyer_refused_changed_mind', label: 'Le client a changé d’avis', icon: 'x-circle' },
+  { id: 'buyer_fake_location', label: 'Adresse introuvable', icon: 'map-pin-off' },
+  { id: 'other', label: 'Autre raison', icon: 'alert-triangle' },
 ];
 
 /**

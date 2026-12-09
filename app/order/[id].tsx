@@ -88,7 +88,7 @@ export default function OrderTrackingScreen() {
       Haptics.warning();
       setIsCodRefusalOpen(false);
       await refetch();
-      showAlert('Refus enregistré (Anti-Lapin)', 'La commande a été clôturée et votre stock a été libéré.');
+      showAlert('Refus enregistré', 'La commande est annulée et l’article est remis en vente.');
     } catch (err: any) {
       showAlert('Erreur', err.message || 'Impossible d’enregistrer le refus.');
     } finally {

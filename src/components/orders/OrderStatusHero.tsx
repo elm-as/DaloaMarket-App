@@ -44,6 +44,13 @@ function Bubble({ tone, children }: { tone: Tone; children: React.ReactNode }) {
   return <View style={[styles.bubble, { backgroundColor: TONES[tone].bubble }]}>{children}</View>;
 }
 
+const COD_REASON_TEXT: Record<string, string> = {
+  buyer_unreachable: 'Client injoignable',
+  buyer_refused_no_money: 'Pas l’argent sur lui',
+  buyer_refused_changed_mind: 'A changé d’avis',
+  buyer_fake_location: 'Adresse introuvable',
+};
+
 /** Texte d'une commande annulée ou en litige ; même logique que le web (`orderClosedCopy.ts`). */
 function getClosedCopy(order: any, isSeller: boolean) {
   const assignment = order.delivery_assignment;
@@ -151,12 +158,17 @@ function getClosedCopy(order: any, isSeller: boolean) {
   }
 
   if (isCodRefusal) {
+    const said = COD_REASON_TEXT[cancelReason.replace(/^cod_refus(al:|ed_)/, '')];
+    const back = assignment?.return_to_seller
+      ? 'Le livreur vous ramène l’article, rien n’est perdu.'
+      : 'L’article est remis en vente.';
     return isSeller
       ? {
           kind: 'cancelled' as const,
-          title: 'Refus à la livraison enregistré',
-          message: 'L’article a été remis en stock et le refus a été comptabilisé sur le profil de l’acheteur.',
+          title: 'L’acheteur a refusé le colis',
+          message: `${said ? `Raison donnée : « ${said} ». ` : ''}${back} Le refus compte dans la note de fiabilité de l’acheteur.`,
           money: 'Aucun paiement',
+          contest: true,
         }
       : {
           kind: 'cancelled' as const,
@@ -260,7 +272,7 @@ export function OrderStatusHero({ order, steps, isSeller, userId, driverPhone, g
         )}
         <AppPressable onPress={() => Linking.openURL(SUPPORT_WHATSAPP)} style={styles.outlineBtn}>
           <MessageCircle size={15} color={colors.whatsappDark} />
-          <AppText variant="label" color={colors.text.DEFAULT}>Aide WhatsApp</AppText>
+          <AppText variant="label" color={colors.text.DEFAULT}>{'contest' in closed && closed.contest ? 'Contester avec le support' : 'Aide WhatsApp'}</AppText>
         </AppPressable>
       </Card>
     );

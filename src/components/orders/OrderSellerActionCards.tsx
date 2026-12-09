@@ -132,7 +132,7 @@ export function OrderSellerActionCards({
             />
             {onOpenCodRefusal && (
               <Button
-                title="Client injoignable ou refus (Anti-Lapin)"
+                title="Le client ne répond pas ou refuse"
                 variant="ghost"
                 size="sm"
                 disabled={isSellerActing}

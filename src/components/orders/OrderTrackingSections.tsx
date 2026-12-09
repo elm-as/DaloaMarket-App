@@ -250,7 +250,7 @@ export function OrderTrackingSections({
             <View style={styles.card}>
               <View style={styles.cardTitleRow}>
                 <UserCheck size={15} color={accent.DEFAULT} />
-                <AppText variant="bodyStrong">Acheteur & Indice Anti-Lapin</AppText>
+                <AppText variant="bodyStrong">Acheteur et fiabilité</AppText>
               </View>
               <View style={styles.personRow}>
                 <Avatar uri={order.buyer.avatar_url} name={order.buyer.full_name} size={50} />

@@ -31,27 +31,27 @@ export function CodRefusalSellerModal({
       case 'buyer_unreachable':
         return <PhoneOff size={16} color={colors.status.errorDark} />;
       case 'buyer_refused_no_money':
-        return <Banknote size={16} color="#B45309" />;
+        return <Banknote size={16} color={colors.status.warningDark} />;
       case 'buyer_refused_changed_mind':
         return <XCircle size={16} color={colors.status.errorDark} />;
       case 'buyer_fake_location':
-        return <MapPinOff size={16} color="#B45309" />;
+        return <MapPinOff size={16} color={colors.status.warningDark} />;
       default:
         return <AlertTriangle size={16} color={colors.text.muted} />;
     }
   };
 
   return (
-    <BottomSheet visible={visible} onClose={onClose} title="Signaler un refus acheteur (Anti-Lapin)">
+    <BottomSheet visible={visible} onClose={onClose} title="Le client ne prend pas la commande">
       <View style={styles.container}>
         <View style={styles.warningBanner}>
-          <AlertTriangle size={16} color="#B45309" />
-          <AppText variant="caption" color="#92400E" style={styles.instructions}>
-            Cette action annule la commande, libère votre stock et met à jour l'Indice Anti-Lapin de l'acheteur pour protéger les commerçants de Daloa.
+          <AlertTriangle size={16} color={colors.status.warningDark} />
+          <AppText variant="caption" color={colors.status.warningDark} style={styles.instructions}>
+            La commande est annulée et l’article revient en vente. Le refus compte dans la note de fiabilité du client.
           </AppText>
         </View>
 
-        <AppText variant="bodyStrong">Motif de non-remise :</AppText>
+        <AppText variant="bodyStrong">Que se passe-t-il ?</AppText>
 
         <View style={styles.reasonsList}>
           {COD_REFUSAL_REASONS.map((r) => {
@@ -85,7 +85,7 @@ export function CodRefusalSellerModal({
           style={styles.input}
           multiline
           numberOfLines={2}
-          placeholder="Explications complémentaires (optionnel)..."
+          placeholder="Un détail à ajouter ? (facultatif)"
           placeholderTextColor={colors.text.subtle}
           value={notes}
           onChangeText={setNotes}
@@ -93,7 +93,7 @@ export function CodRefusalSellerModal({
 
         <View style={{ marginTop: spacing[3] }}>
           <Button
-            title="Confirmer le refus et libérer le stock"
+            title="Annuler la commande"
             variant="danger"
             size="lg"
             onPress={handleFormSubmit}
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.status.warningLight,
     padding: spacing[3],
     borderRadius: radii.lg,
     marginBottom: spacing[1],
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border.DEFAULT,
   },
   reasonCardSelected: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: colors.status.errorLight,
     borderColor: colors.status.errorDark,
   },
   reasonHeader: {
