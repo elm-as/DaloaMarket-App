@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, ScrollView, StyleSheet, Share, Linking, ActivityIndicator } from 'react-native';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,18 +6,16 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { supabase, useListings, PUBLIC_USER_COLUMNS, attachContactPhones } from '@daloa/api';
 import { SellerInfo } from '@daloa/types';
 import {
-  colors, radii, spacing, Avatar, RatingStars, ProBadge, Button,
+  colors, spacing, typography, Avatar, Button,
   EmptyState, AppText, AppPressable, useAccent, WhatsAppIcon,
 } from '@daloa/ui';
-import {
-  ArrowLeft, Share2, MapPin, Store, Package, Star, ShieldCheck, AlertCircle,
-} from 'lucide-react-native';
+import { ArrowLeft, Share2, Store, AlertCircle } from 'lucide-react-native';
+import { MARKET_CATEGORIES } from '@daloa/config';
 import { ListingCard } from '../../src/components/ListingCard';
 import { useAuth } from '../../src/context/AuthContext';
 import { userBehaviorService } from '../../src/services/userBehaviorService';
 import { formatWhatsAppPhone, formatShopWhatsAppShareMessage, buildWhatsAppLink, Haptics } from '@daloa/utils';
 
-const BANNER_FALLBACK = 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&q=80';
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default function SellerShopScreen() {
@@ -35,6 +33,12 @@ export default function SellerShopScreen() {
   // Requête des annonces liée au vrai UUID du vendeur
   const { data: listingsData } = useListings(seller?.id ? { sellerId: seller.id } : undefined);
   const listings = listingsData?.data || [];
+  const [category, setCategory] = useState<string | null>(null);
+  const shopCategories = useMemo(
+    () => MARKET_CATEGORIES.filter((c) => listings.some((l) => l.category === c.id)),
+    [listings]
+  );
+  const shown = category ? listings.filter((l) => l.category === category) : listings;
 
   useEffect(() => {
     let active = true;
@@ -173,111 +177,96 @@ export default function SellerShopScreen() {
     );
   }
 
+  const name = seller.shop_name || seller.full_name || 'Boutique';
+  const stats = [
+    { value: avgRating != null && reviewCount > 0 ? avgRating.toFixed(1).replace('.', ',') : 'Nouveau', label: reviewCount > 0 ? 'sur 5' : 'vendeur' },
+    { value: String(reviewCount), label: 'avis' },
+    { value: String(listings.length), label: listings.length > 1 ? 'articles' : 'article' },
+  ];
+
   return (
     <View style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-        {/* Bannière + navigation */}
-        <View style={[styles.bannerWrap, { paddingTop: insets.top }]}>
-          <Image
-            source={{ uri: seller.shop_banner_url || BANNER_FALLBACK }}
-            style={StyleSheet.absoluteFill}
-            contentFit="cover"
-            transition={250}
-          />
-          <View style={styles.bannerOverlay} />
-          <View style={styles.bannerControls}>
-            <AppPressable onPress={() => router.back()} rippleBorderless style={styles.controlBtn} accessibilityLabel="Retour">
-              <ArrowLeft size={20} color={colors.text.inverse} />
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <View style={[styles.banner, { backgroundColor: colors.primary[100] }]}>
+          {seller.shop_banner_url ? (
+            <Image source={{ uri: seller.shop_banner_url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
+          ) : null}
+          <View style={[styles.bannerControls, { paddingTop: insets.top + spacing[2] }]}>
+            <AppPressable onPress={() => router.back()} style={styles.controlBtn} accessibilityLabel="Retour">
+              <ArrowLeft size={20} color={colors.text.DEFAULT} />
             </AppPressable>
-            <AppPressable onPress={handleShareShop} rippleBorderless style={styles.controlBtn} accessibilityLabel="Partager">
-              <Share2 size={18} color={colors.text.inverse} />
+            <AppPressable onPress={handleShareShop} style={styles.controlBtn} accessibilityLabel="Partager la boutique">
+              <Share2 size={18} color={colors.text.DEFAULT} />
             </AppPressable>
           </View>
         </View>
 
-        {/* Fiche d'identité boutique */}
-        <View style={styles.identityCard}>
-          <View style={styles.avatarFloat}>
-            <Avatar uri={seller.shop_logo_url || seller.avatar_url} name={seller.shop_name || seller.full_name} size={72} isPro={isPro} />
+        <View style={styles.body}>
+          <View style={styles.avatarRing}>
+            <Avatar uri={seller.shop_logo_url || seller.avatar_url} name={name} size={72} isPro={isPro} />
           </View>
 
-          <View style={styles.nameRow}>
-            <AppText variant="title" numberOfLines={1} style={styles.flex1}>
-              {seller.shop_name || seller.full_name || 'Boutique'}
+          <View style={styles.identity}>
+            <View style={styles.nameRow}>
+              <AppText variant="h1" numberOfLines={1} style={styles.name}>{name}</AppText>
+              {isPro && (
+                <View style={styles.proPill}>
+                  <AppText variant="caption" color={colors.secondary.DEFAULT} style={styles.bold}>Pro vérifié</AppText>
+                </View>
+              )}
+            </View>
+            <AppText variant="caption" color={colors.text.body} numberOfLines={3}>
+              {[seller.shop_description, seller.district || 'Daloa'].filter(Boolean).join(' · ')}
             </AppText>
-            {isPro && <ProBadge size="sm" />}
           </View>
 
-          {seller.shop_description ? (
-            <AppText variant="caption" color={colors.text.muted} style={styles.description}>
-              {seller.shop_description}
-            </AppText>
-          ) : null}
-
-          <View style={styles.statsRow}>
-            <View style={styles.statItem}>
-              <View style={[styles.statIcon, { backgroundColor: accent[50] }]}>
-                <Package size={14} color={accent[600]} />
+          <View style={styles.stats}>
+            {stats.map((st) => (
+              <View key={st.label} style={styles.stat}>
+                <AppText variant="bodyStrong" style={styles.statValue}>{st.value}</AppText>
+                <AppText variant="caption" color={colors.text.muted}>{st.label}</AppText>
               </View>
-              <AppText variant="bodyStrong">{listings.length}</AppText>
-              <AppText variant="caption" color={colors.text.muted}>articles</AppText>
-            </View>
-            <View style={styles.statDivider} />
-            <View style={styles.statItem}>
-              <View style={[styles.statIcon, { backgroundColor: '#FEF3C7' }]}>
-                <Star size={14} color="#D97706" />
-              </View>
-              <AppText variant="bodyStrong">{avgRating != null ? avgRating.toFixed(1) : '-'}</AppText>
-              <AppText variant="caption" color={colors.text.muted}>note</AppText>
-            </View>
-            <View style={styles.statDivider} />
-            <View style={styles.statItem}>
-              <View style={[styles.statIcon, { backgroundColor: colors.status.infoLight }]}>
-                <ShieldCheck size={14} color={colors.status.infoDark} />
-              </View>
-              <AppText variant="bodyStrong">{reviewCount}</AppText>
-              <AppText variant="caption" color={colors.text.muted}>{reviewCount > 1 ? 'avis' : 'avis'}</AppText>
-            </View>
-          </View>
-
-          <View style={styles.locationRow}>
-            <MapPin size={12} color={themeColor} />
-            <AppText variant="caption" color={colors.text.muted}>{seller.district || 'Daloa'}</AppText>
-            {reviewCount > 0 && avgRating != null ? (
-              <View style={styles.starsMargin}>
-                <RatingStars rating={avgRating} totalReviews={reviewCount} size={12} />
-              </View>
-            ) : (
-              <View style={styles.starsMargin}>
-                <AppText variant="caption" color={colors.text.subtle}>· Nouveau vendeur</AppText>
-              </View>
-            )}
+            ))}
           </View>
 
           <View style={styles.ctaRow}>
-            <Button
-              title="WhatsApp"
-              variant="whatsapp"
-              size="md"
-              leftIcon={<WhatsAppIcon size={16} color={colors.text.inverse} />}
-              onPress={handleWhatsApp}
-              style={styles.flex1}
-            />
+            {seller.phone ? (
+              <Button
+                title="Écrire sur WhatsApp"
+                variant="whatsapp"
+                size="lg"
+                leftIcon={<WhatsAppIcon size={18} color={colors.text.inverse} />}
+                onPress={handleWhatsApp}
+                style={styles.flex1}
+              />
+            ) : null}
             <Button
               title="Partager"
               variant="outline"
-              size="md"
-              leftIcon={<Share2 size={15} color={colors.text.DEFAULT} />}
+              size="lg"
+              leftIcon={<Share2 size={16} color={colors.text.DEFAULT} />}
               onPress={handleShareShop}
+              style={seller.phone ? undefined : styles.flex1}
             />
           </View>
-        </View>
 
-        {/* Catalogue d'articles */}
-        <View style={styles.catalogHeader}>
-          <AppText variant="subtitle">Catalogue ({listings.length})</AppText>
           {listings.length > 0 && (
-            <AppText variant="caption" color={colors.text.subtle}>Articles disponibles maintenant</AppText>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
+              {[{ id: null as string | null, label: `Tout (${listings.length})` }, ...shopCategories.map((c) => ({ id: c.id as string | null, label: c.name.split(' & ')[0] }))].map((t) => {
+                const active = category === t.id;
+                return (
+                  <AppPressable
+                    key={t.id ?? 'all'}
+                    haptic="selection"
+                    onPress={() => setCategory(t.id)}
+                    style={[styles.tab, active && styles.tabOn]}
+                    accessibilityState={{ selected: active }}
+                  >
+                    <AppText variant="label" color={active ? colors.primary[700] : colors.text.body}>{t.label}</AppText>
+                  </AppPressable>
+                );
+              })}
+            </ScrollView>
           )}
         </View>
 
@@ -289,7 +278,7 @@ export default function SellerShopScreen() {
           />
         ) : (
           <View style={styles.grid}>
-            {listings.map((item) => (
+            {shown.map((item) => (
               <View key={item.id} style={styles.gridItem}>
                 <ListingCard listing={item} onPress={() => router.push(`/listing/${item.id}` as any)} />
               </View>
@@ -304,35 +293,28 @@ export default function SellerShopScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg.DEFAULT },
+  container: { flex: 1, backgroundColor: colors.bg.surface },
   centerContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.DEFAULT, padding: spacing[6] },
-  scroll: { paddingBottom: 0 },
   topSpace: { marginTop: spacing[3] },
   subText: { marginTop: spacing[1], maxWidth: 280 },
-  bannerWrap: { height: 200, position: 'relative', overflow: 'hidden', backgroundColor: colors.bg.subtle },
-  bannerOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.25)' },
-  bannerControls: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: spacing[4], paddingTop: spacing[2] },
-  controlBtn: { width: 38, height: 38, borderRadius: radii.full, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
-  identityCard: {
-    marginHorizontal: spacing[4], marginTop: -40, backgroundColor: colors.bg.surface, borderRadius: radii['2xl'],
-    borderWidth: 1, borderColor: colors.border.DEFAULT, padding: spacing[4], paddingTop: spacing[5], gap: spacing[2],
-    shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.1, shadowRadius: 12, elevation: 5,
-  },
-  avatarFloat: {
-    position: 'absolute', top: -36, left: spacing[4], borderWidth: 3, borderColor: colors.bg.surface,
-    borderRadius: radii.full, backgroundColor: colors.bg.surface,
-  },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[2], marginTop: 40 },
+  banner: { height: 150, overflow: 'hidden' },
+  bannerControls: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: spacing[4] },
+  controlBtn: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.bg.surface, alignItems: 'center', justifyContent: 'center' },
+  body: { paddingHorizontal: spacing[4], marginTop: -36, gap: 14 },
+  avatarRing: { alignSelf: 'flex-start', borderWidth: 4, borderColor: colors.bg.surface, borderRadius: 40, backgroundColor: colors.bg.surface },
+  identity: { gap: 4 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[2] },
+  name: { flexShrink: 1, fontSize: 22, fontFamily: typography.families.extrabold },
+  proPill: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, backgroundColor: colors.secondary[50] },
+  bold: { fontFamily: typography.families.bold },
+  stats: { flexDirection: 'row', gap: spacing[2] },
+  stat: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 12, backgroundColor: colors.bg.DEFAULT },
+  statValue: { fontSize: 16, fontFamily: typography.families.extrabold },
+  ctaRow: { flexDirection: 'row', gap: spacing[2] },
   flex1: { flex: 1 },
-  description: { lineHeight: 18 },
-  statsRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg.subtle, borderRadius: radii.xl, padding: spacing[3], marginTop: spacing[1] },
-  statItem: { flex: 1, alignItems: 'center', gap: 3 },
-  statIcon: { width: 28, height: 28, borderRadius: radii.lg, alignItems: 'center', justifyContent: 'center' },
-  statDivider: { width: 1, height: 36, backgroundColor: colors.border.subtle },
-  locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  starsMargin: { marginLeft: spacing[2] },
-  ctaRow: { flexDirection: 'row', gap: spacing[2], marginTop: spacing[1] },
-  catalogHeader: { paddingHorizontal: spacing[4], paddingTop: spacing[4], paddingBottom: spacing[2], gap: 2 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: spacing[3], gap: spacing[2] },
+  tabs: { gap: spacing[2], paddingBottom: spacing[1] },
+  tab: { height: 36, paddingHorizontal: 14, borderRadius: 18, justifyContent: 'center', backgroundColor: colors.bg.surface, borderWidth: 1, borderColor: colors.border.DEFAULT },
+  tabOn: { backgroundColor: colors.primary[50], borderColor: colors.primary.DEFAULT },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: spacing[3], paddingTop: spacing[3], gap: spacing[2] },
   gridItem: { width: '48%' },
 });
