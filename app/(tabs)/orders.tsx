@@ -1,199 +1,95 @@
 import React, { useState } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useUserOrders } from '@daloa/api';
+import { ArrowLeft, Package } from 'lucide-react-native';
+import { useActiveOrdersCount, useUserOrders } from '@daloa/api';
 import { useAuth } from '../../src/context/AuthContext';
 import { colors, radii, spacing, Skeleton, EmptyState, AppText, AppPressable, useAccent, typography } from '@daloa/ui';
-import {
-  Package,
-  ShoppingBag,
-  Store,
-} from 'lucide-react-native';
 import { AuthGuardView } from '../../src/components/common/AuthGuardView';
-import { UserOrderCard } from '../../src/components/orders/UserOrderCard';
+import { LiveOrderCard, PastOrderCard, isOrderLive } from '../../src/components/orders/OrderListCards';
+import { safeBack } from '../../src/utils/navigation';
 
-// Les `id` sont comparés à `orders.status` : `awaiting_pickup` appartient à
-// `delivery_assignments` et ne s'y trouve jamais, ce filtre ne renvoyait donc
-// jamais aucune commande.
-const STATUS_FILTERS = [
-  { id: 'all', label: 'Toutes' },
-  { id: 'pending', label: 'À payer' },
-  { id: 'paid', label: 'En préparation' },
-  { id: 'in_transit', label: 'En livraison' },
-  { id: 'delivered', label: 'Livrées' },
-];
-
+/**
+ * Mes commandes (maquette Commandes) : achats ou ventes, puis « En cours »
+ * en premier avec une phrase d'état et une barre, et « Terminées » dessous.
+ */
 export default function OrdersScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const accent = useAccent();
   const { user, isAuthenticated } = useAuth();
+  const [role, setRole] = useState<'buyer' | 'seller'>('buyer');
 
-  const [activeTab, setActiveTab] = useState<'buyer' | 'seller'>('buyer');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const { data: orders, isLoading, refetch, isRefetching } = useUserOrders(user?.id, role, 'all');
+  const { data: counts } = useActiveOrdersCount(user?.id);
+  const list = orders || [];
+  const live = list.filter(isOrderLive);
+  const past = list.filter((o) => !isOrderLive(o));
 
-  const { data: orders, isLoading, refetch, isRefetching } = useUserOrders(
-    user?.id,
-    activeTab,
-    statusFilter
-  );
-  const orderList = orders || [];
-
-  /* ── Guest ── */
   if (!isAuthenticated || !user) {
     return (
       <AuthGuardView
         title="Suivez vos commandes en direct"
-        description="Consultez l'historique de vos achats, vos codes OTP de réception et gérez vos ventes à Daloa."
+        description="Vos achats, vos codes de réception et vos ventes, au même endroit."
         fallbackRoute="/(tabs)/orders"
       />
     );
   }
 
-  /* ── Authenticated ── */
   return (
-    <View style={styles.container}>
-      {/* Hero gradient */}
-      <LinearGradient
-        colors={[accent[400], accent[600], accent[700]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.hero, { paddingTop: insets.top + spacing[2] }]}
-      >
-        {/* Titre */}
-        <View style={styles.heroTitle}>
-          <View style={styles.heroIconCircle}>
-            <Package size={22} color={accent[700]} strokeWidth={2} />
-          </View>
-          <View>
-            <AppText variant="overline" color={accent[100]}>MES COMMANDES</AppText>
-            <AppText variant="h2" color={colors.text.inverse}>
-              {activeTab === 'buyer' ? 'Mes achats' : 'Mes ventes'}
-            </AppText>
-          </View>
-        </View>
-
-        {/* Toggle acheteur / vendeur */}
-        <View style={styles.roleToggle}>
-          <AppPressable
-            haptic="selection"
-            onPress={() => setActiveTab('buyer')}
-            style={[
-              styles.roleBtn,
-              activeTab === 'buyer' ? styles.roleBtnActive : styles.roleBtnInactive,
-            ]}
-          >
-            <ShoppingBag
-              size={13}
-              color={activeTab === 'buyer' ? accent[700] : '#FFFFFF'}
-              strokeWidth={2}
-            />
-            <AppText
-              variant="label"
-              color={activeTab === 'buyer' ? accent[700] : '#FFFFFF'}
-              style={activeTab === 'buyer' ? styles.boldLabel : styles.semiBoldLabel}
-            >
-              Mes achats
-            </AppText>
-          </AppPressable>
-
-          <AppPressable
-            haptic="selection"
-            onPress={() => setActiveTab('seller')}
-            style={[
-              styles.roleBtn,
-              activeTab === 'seller' ? styles.roleBtnActive : styles.roleBtnInactive,
-            ]}
-          >
-            <Store
-              size={13}
-              color={activeTab === 'seller' ? accent[700] : '#FFFFFF'}
-              strokeWidth={2}
-            />
-            <AppText
-              variant="label"
-              color={activeTab === 'seller' ? accent[700] : '#FFFFFF'}
-              style={activeTab === 'seller' ? styles.boldLabel : styles.semiBoldLabel}
-            >
-              Mes ventes
-            </AppText>
-          </AppPressable>
-        </View>
-      </LinearGradient>
-
-      {/* Filtres statut */}
-      <View style={styles.statusBar}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.statusPills}
-        >
-          {STATUS_FILTERS.map((s) => {
-            const isSelected = statusFilter === s.id;
-            return (
-              <AppPressable
-                key={s.id}
-                haptic="selection"
-                onPress={() => setStatusFilter(s.id)}
-                style={[
-                  styles.statusPill,
-                  isSelected && { backgroundColor: accent.DEFAULT, borderColor: accent.DEFAULT },
-                ]}
-              >
-                <AppText
-                  variant="caption"
-                  color={isSelected ? colors.text.inverse : colors.grey[600]}
-                >
-                  {s.label}
-                </AppText>
-              </AppPressable>
-            );
-          })}
-        </ScrollView>
+    <View style={[styles.container, { paddingTop: insets.top + spacing[2] }]}>
+      <View style={styles.header}>
+        <AppPressable onPress={() => safeBack(router, '/(tabs)')} style={styles.backBtn} accessibilityLabel="Retour">
+          <ArrowLeft size={20} color={colors.text.DEFAULT} />
+        </AppPressable>
+        <AppText variant="h2" style={styles.title}>Mes commandes</AppText>
       </View>
 
-      {/* Liste */}
+      <View style={styles.segment}>
+        {(['buyer', 'seller'] as const).map((r) => {
+          const active = role === r;
+          const n = r === 'seller' ? counts?.selling ?? 0 : 0;
+          return (
+            <AppPressable
+              key={r}
+              haptic="selection"
+              onPress={() => setRole(r)}
+              style={[styles.segBtn, active && styles.segBtnActive]}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+            >
+              <AppText variant="body" color={active ? colors.text.DEFAULT : colors.text.body} style={active ? styles.segTextActive : undefined}>
+                {r === 'buyer' ? 'Mes achats' : `Mes ventes${n > 0 ? ` (${n})` : ''}`}
+              </AppText>
+            </AppPressable>
+          );
+        })}
+      </View>
+
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefetching}
-            onRefresh={refetch}
-            tintColor={accent.DEFAULT}
-            colors={[accent.DEFAULT]}
-          />
-        }
+        contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + spacing[10] }]}
+        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={accent.DEFAULT} colors={[accent.DEFAULT]} />}
       >
         {isLoading ? (
-          <View style={styles.skeletonList}>
-            {[1, 2, 3].map((i) => (
-              <Skeleton key={i} height={130} borderRadius={radii.xl} />
-            ))}
-          </View>
-        ) : orderList.length === 0 ? (
+          [1, 2, 3].map((i) => <Skeleton key={i} height={92} borderRadius={radii.xl} />)
+        ) : list.length === 0 ? (
           <EmptyState
             icon={<Package size={30} color={accent.DEFAULT} />}
-            title="Aucune commande trouvée"
-            description={
-              activeTab === 'buyer'
-                ? "Vous n'avez pas encore passé de commande."
-                : "Vous n'avez pas encore reçu de commande pour vos articles."
-            }
-            actionTitle={activeTab === 'buyer' ? 'Explorer les annonces' : undefined}
-            onActionPress={
-              activeTab === 'buyer' ? () => router.push('/(tabs)' as any) : undefined
-            }
+            title={role === 'buyer' ? 'Aucun achat pour le moment' : 'Aucune vente pour le moment'}
+            description={role === 'buyer' ? 'Vos commandes apparaîtront ici, avec leur suivi en direct.' : 'Publiez un article : vos ventes apparaîtront ici.'}
+            actionTitle={role === 'buyer' ? 'Voir les annonces' : 'Vendre un article'}
+            onActionPress={() => router.push((role === 'buyer' ? '/(tabs)' : '/(tabs)/create') as any)}
             actionVariant="market"
           />
         ) : (
-          <View style={styles.orderList}>
-            {orderList.map((order: any) => (
-              <UserOrderCard key={order.id} order={order} role={activeTab} />
-            ))}
-          </View>
+          <>
+            {live.length > 0 && <AppText variant="label" color={colors.text.muted} style={styles.section}>EN COURS</AppText>}
+            {live.map((o) => <LiveOrderCard key={o.id} order={o} role={role} />)}
+            {past.length > 0 && <AppText variant="label" color={colors.text.muted} style={styles.section}>TERMINÉES</AppText>}
+            {past.map((o) => <PastOrderCard key={o.id} order={o} role={role} />)}
+          </>
         )}
       </ScrollView>
     </View>
@@ -201,94 +97,22 @@ export default function OrdersScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.bg.DEFAULT,
-  },
-  // ── Hero ──
-  hero: {
-    paddingHorizontal: spacing[4],
-    paddingBottom: spacing[4],
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-    gap: spacing[3],
-  },
-  heroTitle: {
+  container: { flex: 1, backgroundColor: colors.bg.DEFAULT },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: spacing[4], paddingBottom: spacing[3] },
+  backBtn: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.bg.surface, alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 20, fontFamily: typography.families.extrabold },
+  segment: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[3],
-  },
-  heroIconCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: radii.full,
-    backgroundColor: 'rgba(255,255,255,0.9)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  // ── Toggle ──
-  roleToggle: {
-    flexDirection: 'row',
-    backgroundColor: 'rgba(0,0,0,0.18)',
-    borderRadius: radii.xl,
-    padding: 3,
-  },
-  roleBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: 36,
-    borderRadius: radii.lg,
     gap: 6,
-    overflow: 'hidden',
+    padding: 4,
+    marginHorizontal: spacing[4],
+    marginBottom: spacing[3],
+    borderRadius: 14,
+    backgroundColor: colors.border.DEFAULT,
   },
-  roleBtnInactive: {
-    backgroundColor: 'transparent',
-  },
-  roleBtnActive: {
-    backgroundColor: colors.bg.surface,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 2,
-  },
-  boldLabel: {
-    fontFamily: typography.families.bold,
-  },
-  semiBoldLabel: {
-    fontFamily: typography.families.semibold,
-  },
-  // ── Status bar ──
-  statusBar: {
-    backgroundColor: colors.bg.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border.subtle,
-  },
-  statusPills: {
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[2],
-    gap: spacing[2],
-  },
-  statusPill: {
-    paddingHorizontal: spacing[3],
-    paddingVertical: 6,
-    borderRadius: radii.full,
-    backgroundColor: colors.bg.subtle,
-    borderWidth: 1,
-    borderColor: colors.border.DEFAULT,
-    overflow: 'hidden',
-  },
-  // ── Liste ──
-  scrollContent: {
-    padding: spacing[4],
-    paddingBottom: spacing[10],
-  },
-  skeletonList: {
-    gap: spacing[3],
-  },
-  orderList: {
-    gap: spacing[3],
-  },
+  segBtn: { flex: 1, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  segBtnActive: { backgroundColor: colors.bg.surface },
+  segTextActive: { fontFamily: typography.families.bold },
+  list: { paddingHorizontal: spacing[4], gap: spacing[3], maxWidth: 720, width: '100%', alignSelf: 'center' },
+  section: { fontSize: 13, fontFamily: typography.families.bold, marginTop: spacing[1] },
 });
