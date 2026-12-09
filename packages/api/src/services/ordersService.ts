@@ -1,5 +1,6 @@
 import { supabase } from '../supabase';
 import { attachContactPhones } from '../lib/contacts';
+import { decodeBase64ToArrayBuffer } from '../lib/base64';
 import { OrderWithDetails, CheckoutPayload } from '@daloa/types';
 import { paymentService } from './paymentService';
 import { groupedDeliveryService } from './groupedDeliveryService';
@@ -341,6 +342,21 @@ export const ordersService = {
   },
 
   /** Déclarer un litige sur une commande (avec ou sans course). */
+  /** Photo jointe au signalement, dans le dossier privé de l'utilisateur. Renvoie le chemin. */
+  async uploadDisputePhoto(userId: string, orderId: string, input: { fileUri: string; base64?: string | null }): Promise<string> {
+    const path = `${userId}/${orderId}_${Date.now()}.jpg`;
+    let body: ArrayBuffer | Blob;
+    if (input.base64) {
+      body = decodeBase64ToArrayBuffer(input.base64);
+    } else {
+      const res = await fetch(input.fileUri);
+      body = await res.blob();
+    }
+    const { data, error } = await supabase.storage.from('dispute-photos').upload(path, body, { contentType: 'image/jpeg', upsert: false });
+    if (error) throw error;
+    return data.path;
+  },
+
   async reportDispute(orderId: string, reason: string): Promise<void> {
     const { data, error } = await supabase.rpc('report_order_dispute', {
       p_order_id: orderId,

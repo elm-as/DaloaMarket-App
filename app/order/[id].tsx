@@ -32,7 +32,10 @@ import {
   Truck,
   PartyPopper,
   Store,
+  Camera,
+  X as XIcon,
 } from 'lucide-react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { formatDate, formatFCFA, Haptics, isPickupMode, OTP_LENGTH } from '@daloa/utils';
 import { CodRefusalReason } from '@daloa/types';
 import { OrderStatusHero } from '../../src/components/orders/OrderStatusHero';
@@ -63,6 +66,7 @@ export default function OrderTrackingScreen() {
   const { data: order, isLoading, isError, refetch } = useOrderDetail(id);
   const [isDisputeOpen, setIsDisputeOpen] = useState(false);
   const [disputeReason, setDisputeReason] = useState('');
+  const [disputePhoto, setDisputePhoto] = useState<{ uri: string; base64?: string | null } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSellerActing, setIsSellerActing] = useState(false);
   const [enteredPickupOtp, setEnteredPickupOtp] = useState('');
@@ -147,7 +151,17 @@ export default function OrderTrackingScreen() {
     if (!disputeReason.trim()) return;
     try {
       setIsSubmitting(true);
-      await ordersService.reportDispute(order!.id, disputeReason.trim());
+      let reason = disputeReason.trim();
+      if (disputePhoto && user?.id) {
+        try {
+          const path = await ordersService.uploadDisputePhoto(user.id, order!.id, { fileUri: disputePhoto.uri, base64: disputePhoto.base64 });
+          reason = `${reason}\nPhoto : dispute-photos/${path}`;
+        } catch {
+          // Le signalement part quand même : la photo est un plus, pas une condition.
+        }
+      }
+      await ordersService.reportDispute(order!.id, reason);
+      setDisputePhoto(null);
       Haptics.warning();
       setIsDisputeOpen(false);
       refetch();
@@ -403,6 +417,27 @@ export default function OrderTrackingScreen() {
           onChangeText={setDisputeReason}
           textAlignVertical="top"
         />
+        {disputePhoto ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: spacing[3] }}>
+            <Image source={{ uri: disputePhoto.uri }} style={{ width: 64, height: 64, borderRadius: 12 }} contentFit="cover" />
+            <AppText variant="caption" color={colors.text.body} style={{ flex: 1 }}>Photo ajoutée</AppText>
+            <AppPressable onPress={() => setDisputePhoto(null)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="Retirer la photo">
+              <XIcon size={18} color={colors.text.muted} />
+            </AppPressable>
+          </View>
+        ) : (
+          <AppPressable
+            onPress={async () => {
+              const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.6, base64: true });
+              if (!res.canceled && res.assets?.[0]) setDisputePhoto({ uri: res.assets[0].uri, base64: res.assets[0].base64 });
+            }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: spacing[3], minHeight: 48, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border.DEFAULT }}
+            accessibilityLabel="Ajouter une photo"
+          >
+            <Camera size={18} color={colors.text.body} />
+            <AppText variant="label" color={colors.text.body}>Ajouter une photo (conseillé)</AppText>
+          </AppPressable>
+        )}
         <Button title="Envoyer le signalement" variant="danger" onPress={handleReportDispute} loading={isSubmitting} disabled={!disputeReason.trim()} fullWidth style={styles.disputeSubmit} />
         <AppText variant="caption" color={colors.text.muted} center style={{ marginTop: spacing[2] }}>
           Un modérateur vous répond. Vous suivez l'avancée dans la commande.
