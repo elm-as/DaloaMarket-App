@@ -144,7 +144,7 @@ export default function BecomeProScreen() {
               {formatFCFA(PRICING_CONFIG.proSubscription.annualPrice)}
             </AppText>
             <AppText variant="caption" color={colors.text.subtle}>
-              Par an (25 000 FCFA)
+              Soit {formatFCFA(Math.round(PRICING_CONFIG.proSubscription.annualPrice / 12))} par mois
             </AppText>
           </AppPressable>
         </View>
@@ -167,7 +167,7 @@ export default function BecomeProScreen() {
 
         {/* CTA */}
         <Button
-          title={billingPlan === 'monthly' ? 'Activer pour 2 500 FCFA / mois' : 'Activer pour 25 000 FCFA / an'}
+          title={billingPlan === 'monthly' ? `Passer Pro · ${formatFCFA(PRICING_CONFIG.proSubscription.monthlyPrice)} par mois` : `Passer Pro à l'année · ${formatFCFA(PRICING_CONFIG.proSubscription.annualPrice)}`}
           variant="market"
           size="lg"
           loading={isUpgrading}

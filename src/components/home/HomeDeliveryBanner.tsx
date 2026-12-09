@@ -3,6 +3,8 @@ import { View, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Zap, ArrowRight, ShieldCheck } from 'lucide-react-native';
 import { colors, radii, spacing, AppText, AppPressable, useAccent, typography } from '@daloa/ui';
+import { PRICING_CONFIG } from '@daloa/config';
+import { formatFCFA } from '@daloa/utils';
 
 export const HomeDeliveryBanner: React.FC = () => {
   const accent = useAccent();
@@ -55,7 +57,7 @@ export const HomeDeliveryBanner: React.FC = () => {
         <View style={styles.actionBox}>
           <View style={[styles.priceTag, { backgroundColor: accent[100] }]}>
             <AppText variant="caption" color={accent[900]} style={styles.priceTagText}>
-              Dès 500 F
+              Dès {formatFCFA(PRICING_CONFIG.delivery.baseFee)}
             </AppText>
           </View>
           <View style={[styles.arrowCircle, { backgroundColor: accent[500] }]}>

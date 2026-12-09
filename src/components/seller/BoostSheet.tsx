@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Zap } from 'lucide-react-native';
-import { BOOST_CREDIT_OPTIONS } from '@daloa/config';
+import { BOOST_CREDIT_OPTIONS, PRICING_CONFIG } from '@daloa/config';
+import { formatFCFA } from '@daloa/utils';
 import { colors, radii, spacing, AppText, AppPressable, BottomSheet, Button } from '@daloa/ui';
 
 /**
@@ -61,7 +62,9 @@ export const BoostSheet: React.FC<BoostSheetProps> = ({
       <View style={styles.options}>
         {BOOST_CREDIT_OPTIONS.map((option) => {
           const isSelected = option.days === selectedDays;
-          const approxFcfa = option.credits === 1 ? '≈ 100 F' : option.credits === 2 ? '≈ 200 F' : '≈ 500 F';
+          // Prix d'un crédit dans le plus petit pack : l'équivalent le plus honnête.
+          const p = PRICING_CONFIG.packs[0];
+          const approxFcfa = `≈ ${formatFCFA(Math.round((p.price / p.credits) * option.credits))}`;
           return (
             <AppPressable
               key={option.days}
