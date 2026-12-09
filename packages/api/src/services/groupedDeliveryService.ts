@@ -86,7 +86,8 @@ export const groupedDeliveryService = {
         latitude: s.latitude ? Number(s.latitude) : null,
         longitude: s.longitude ? Number(s.longitude) : null,
         phone: s.phone || s.seller_phone,
-        status: s.status === 'picked_up' ? 'picked_up' : 'pending',
+        status: s.status === 'picked_up' || s.status === 'cancelled' ? s.status : 'pending',
+        cancelReason: s.cancel_reason ?? null,
         pickedUpAt: s.picked_up_at,
         notes: s.notes,
       }));

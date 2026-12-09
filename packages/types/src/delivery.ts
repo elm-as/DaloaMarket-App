@@ -119,7 +119,9 @@ export interface GroupedPickupStop {
   latitude?: number | null;
   longitude?: number | null;
   phone?: string | null;
-  status: 'pending' | 'picked_up';
+  /** « cancelled » : boutique retirée de la tournée (annulée, fermée, article absent). */
+  status: 'pending' | 'picked_up' | 'cancelled';
+  cancelReason?: string | null;
   pickedUpAt?: string | null;
   notes?: string | null;
 }

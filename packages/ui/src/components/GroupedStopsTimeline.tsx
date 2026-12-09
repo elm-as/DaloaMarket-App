@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { Store, CheckCircle2, MapPin } from 'lucide-react-native';
+import { Store, CheckCircle2, MapPin, XCircle } from 'lucide-react-native';
 import { colors, radii, spacing } from '../tokens';
 import { typography } from '../tokens/typography';
 import { useAccent } from '../theme/ThemeProvider';
@@ -14,20 +14,38 @@ export interface GroupedStopsTimelineProps {
   totalStops?: number;
   completedStops?: number;
   onConfirmStop?: (stop: GroupedPickupStop) => void;
+  /** « Problème » sur un arrêt : boutique fermée, article absent… */
+  onSkipStop?: (stop: GroupedPickupStop) => void;
   confirmingStopIndex?: number | null;
+}
+
+const CANCEL_LABELS: Record<string, string> = {
+  'pickup_failed:shop_closed': 'Boutique fermée',
+  'pickup_failed:item_missing': 'Article absent',
+  'pickup_failed:seller_unreachable': 'Vendeur injoignable',
+  'pickup_failed:item_damaged': 'Article abîmé',
+  seller_unavailable: 'Annulée par le vendeur',
+  buyer_cancelled: 'Annulée par le client',
+};
+
+function cancelLabel(reason?: string | null): string {
+  if (!reason) return 'Retirée de la tournée';
+  return CANCEL_LABELS[reason] || (reason.startsWith('refused_at_door') ? 'Refusée par le client' : 'Retirée de la tournée');
 }
 
 export const GroupedStopsTimeline: React.FC<GroupedStopsTimelineProps> = ({
   stops,
   dropoffAddress,
   dropoffDistrict,
-  totalStops = stops.length,
+  totalStops = stops.filter((s) => s.status !== 'cancelled').length,
   completedStops = stops.filter((s) => s.status === 'picked_up').length,
   onConfirmStop,
+  onSkipStop,
   confirmingStopIndex,
 }) => {
   const accent = useAccent();
-  const allStopsCompleted = completedStops >= totalStops;
+  const allStopsCompleted = totalStops > 0 && completedStops >= totalStops;
+  const currentSellerId = stops.find((s) => s.status === 'pending')?.sellerId;
 
   return (
     <View style={styles.card}>
@@ -63,7 +81,8 @@ export const GroupedStopsTimeline: React.FC<GroupedStopsTimelineProps> = ({
       <View style={styles.timelineList}>
         {stops.map((stop, index) => {
           const isDone = stop.status === 'picked_up';
-          const isCurrent = !isDone && index === completedStops;
+          const isCancelled = stop.status === 'cancelled';
+          const isCurrent = !isDone && !isCancelled && stop.sellerId === currentSellerId;
           const stopNum = stop.stopIndex || index + 1;
           const isConfirming = confirmingStopIndex === stopNum;
 
@@ -75,6 +94,8 @@ export const GroupedStopsTimeline: React.FC<GroupedStopsTimelineProps> = ({
                     styles.stopCircle,
                     isDone
                       ? styles.circleDone
+                      : isCancelled
+                      ? styles.circlePending
                       : isCurrent
                       ? [styles.circleCurrent, { borderColor: accent.DEFAULT }]
                       : styles.circlePending,
@@ -82,6 +103,8 @@ export const GroupedStopsTimeline: React.FC<GroupedStopsTimelineProps> = ({
                 >
                   {isDone ? (
                     <CheckCircle2 size={13} color={colors.status.successDark} />
+                  ) : isCancelled ? (
+                    <XCircle size={13} color={colors.text.subtle} />
                   ) : (
                     <AppText
                       variant="caption"
@@ -97,7 +120,12 @@ export const GroupedStopsTimeline: React.FC<GroupedStopsTimelineProps> = ({
 
               <View style={styles.stopDetails}>
                 <View style={styles.stopTitleRow}>
-                  <AppText variant="bodyStrong" numberOfLines={1}>
+                  <AppText
+                    variant="bodyStrong"
+                    numberOfLines={1}
+                    color={isCancelled ? colors.text.subtle : undefined}
+                    style={isCancelled ? styles.struck : undefined}
+                  >
                     {stop.shopName}
                   </AppText>
                   <View style={[styles.statusPill, isDone ? styles.pillDone : styles.pillPending]}>
@@ -105,30 +133,47 @@ export const GroupedStopsTimeline: React.FC<GroupedStopsTimelineProps> = ({
                       variant="overline"
                       color={isDone ? colors.status.successDark : colors.text.muted}
                     >
-                      {isDone ? 'COLLECTÉ' : isCurrent ? 'EN COURS' : 'EN ATTENTE'}
+                      {isDone ? 'COLLECTÉ' : isCancelled ? 'RETIRÉE' : isCurrent ? 'EN COURS' : 'EN ATTENTE'}
                     </AppText>
                   </View>
                 </View>
 
                 <AppText variant="caption" color={colors.text.muted} numberOfLines={1}>
-                  {stop.address || stop.district || 'Daloa'}
+                  {isCancelled ? cancelLabel(stop.cancelReason) : stop.address || stop.district || 'Daloa'}
                 </AppText>
 
-                {!isDone && onConfirmStop && (
-                  <TouchableOpacity
-                    onPress={() => onConfirmStop({ ...stop, stopIndex: stopNum })}
-                    disabled={isConfirming}
-                    activeOpacity={0.8}
-                    style={[styles.confirmStopBtn, { backgroundColor: accent.DEFAULT }]}
-                  >
-                    {isConfirming ? (
-                      <ActivityIndicator size="small" color="#FFFFFF" />
-                    ) : (
-                      <AppText variant="caption" color="#FFFFFF" style={{ fontFamily: typography.families.bold }}>
-                        Valider le retrait chez {stop.shopName}
-                      </AppText>
+                {!isDone && !isCancelled && (onConfirmStop || onSkipStop) && (
+                  <View style={styles.stopActions}>
+                    {onConfirmStop && (
+                      <TouchableOpacity
+                        onPress={() => onConfirmStop({ ...stop, stopIndex: stopNum })}
+                        disabled={isConfirming}
+                        activeOpacity={0.8}
+                        accessibilityRole="button"
+                        style={[styles.confirmStopBtn, { backgroundColor: accent.DEFAULT }]}
+                      >
+                        {isConfirming ? (
+                          <ActivityIndicator size="small" color="#FFFFFF" />
+                        ) : (
+                          <AppText variant="caption" color="#FFFFFF" style={{ fontFamily: typography.families.bold }}>
+                            Saisir le code de la boutique
+                          </AppText>
+                        )}
+                      </TouchableOpacity>
                     )}
-                  </TouchableOpacity>
+                    {onSkipStop && (
+                      <TouchableOpacity
+                        onPress={() => onSkipStop({ ...stop, stopIndex: stopNum })}
+                        activeOpacity={0.8}
+                        accessibilityRole="button"
+                        style={styles.problemBtn}
+                      >
+                        <AppText variant="caption" color={colors.text.body} style={{ fontFamily: typography.families.bold }}>
+                          Problème
+                        </AppText>
+                      </TouchableOpacity>
+                    )}
+                  </View>
                 )}
               </View>
             </View>
@@ -281,13 +326,30 @@ const styles = StyleSheet.create({
   pillPending: {
     backgroundColor: colors.bg.subtle,
   },
+  stopActions: {
+    flexDirection: 'row',
+    gap: spacing[2],
+    marginTop: 8,
+  },
   confirmStopBtn: {
-    marginTop: 6,
-    paddingVertical: 6,
+    flex: 1,
+    minHeight: 44,
     paddingHorizontal: 10,
     borderRadius: radii.md,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  problemBtn: {
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.border.DEFAULT,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  struck: {
+    textDecorationLine: 'line-through',
   },
   tabularNum: {
     fontVariant: ['tabular-nums'],

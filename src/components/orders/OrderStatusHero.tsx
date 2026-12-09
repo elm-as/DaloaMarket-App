@@ -55,7 +55,50 @@ function getClosedCopy(order: any, isSeller: boolean) {
   const isCashAtShop = order.payment_method === 'cash_at_shop';
   const cancelReason = String(order.cancel_reason || '');
   const unavailable = cancelReason === 'unavailable' || cancelReason === 'seller_unavailable';
-  const isCodRefusal = cancelReason.startsWith('cod_refused_');
+  const isCodRefusal = cancelReason.startsWith('cod_refused_') || cancelReason.startsWith('cod_refusal:');
+  const rest = order.delivery_group_id ? ' Le reste de votre commande suit son cours.' : '';
+  const refusedAtDoor = String(assignment?.dispute_reason || '').startsWith('refused_at_door')
+    || cancelReason.startsWith('refused_at_door:');
+  const doorReason = (cancelReason.split(':')[1] || String(assignment?.dispute_reason || '').split(': ')[1] || '').trim();
+  const isOnline = !isCod && !isCashAtShop;
+
+  // Tournée multi-boutiques : une boutique n'a pas pu être collectée.
+  if (order.status === 'cancelled' && cancelReason.startsWith('pickup_failed:')) {
+    const why: Record<string, string> = {
+      shop_closed: 'Le livreur a trouvé la boutique fermée.',
+      item_missing: 'L’article n’était pas prêt au passage du livreur.',
+      seller_unreachable: 'Le livreur n’a pas pu joindre le vendeur.',
+      item_damaged: 'L’article était abîmé au moment de la collecte.',
+    };
+    const text = why[cancelReason.slice('pickup_failed:'.length)] || 'Le livreur n’a pas pu récupérer l’article.';
+    return isSeller
+      ? { kind: 'cancelled' as const, title: 'Collecte manquée', message: `${text} La commande est annulée.`, money: 'Aucun versement pour cette commande' }
+      : {
+          kind: 'cancelled' as const,
+          title: 'Cette boutique n’a pas pu livrer',
+          message: text + rest,
+          money: isOnline ? `Remboursement de ${formatFCFA(order.total_amount)} en cours vers votre Mobile Money` : 'Vous ne payez pas cet article',
+        };
+  }
+
+  // Article refusé à la porte, une partie de la commande seulement.
+  if (refusedAtDoor) {
+    const why = doorReason ? `Motif : ${doorReason}.` : '';
+    if (isSeller) {
+      return {
+        kind: isDisputed ? ('dispute' as const) : ('cancelled' as const),
+        title: 'Article refusé par le client',
+        message: `${why} Le livreur vous le rapporte.`.trim(),
+        money: isDisputed ? 'Paiement bloqué le temps que l’équipe vérifie' : 'Aucun paiement',
+      };
+    }
+    return {
+      kind: isDisputed ? ('dispute' as const) : ('cancelled' as const),
+      title: 'Article refusé à la livraison',
+      message: `${why}${rest}`.trim() || 'Le livreur le rapporte à la boutique.',
+      money: isDisputed ? 'Votre argent reste bloqué chez DaloaMarket le temps de vérifier' : 'Vous ne payez pas cet article',
+    };
+  }
 
   if (order.status === 'cancelled' && cancelReason.startsWith('admin_refund')) {
     const partial = cancelReason === 'admin_refund_partial';
@@ -150,6 +193,47 @@ function getClosedCopy(order: any, isSeller: boolean) {
   };
 }
 
+/** Article refusé ou non remis : le livreur le rapporte, le vendeur confirme l'avoir récupéré. */
+function ReturnToSellerBox({ orderId, confirmedAt }: { orderId: string; confirmedAt?: string | null }) {
+  const [done, setDone] = useState(Boolean(confirmedAt));
+  const [busy, setBusy] = useState(false);
+  if (done) {
+    return (
+      <View style={styles.returnBox}>
+        <CheckCircle2 size={16} color={colors.status.successDark} />
+        <AppText variant="caption" color={colors.status.successDark} style={styles.flex}>Article récupéré</AppText>
+      </View>
+    );
+  }
+  return (
+    <View style={styles.returnBox}>
+      <Truck size={16} color={colors.text.body} />
+      <AppText variant="caption" color={colors.text.body} style={styles.flex}>
+        Le livreur vous rapporte l’article. Vérifiez-le à son arrivée.
+      </AppText>
+      <Button
+        title="Je l’ai récupéré"
+        size="sm"
+        variant="secondary"
+        loading={busy}
+        onPress={async () => {
+          try {
+            setBusy(true);
+            const { data, error } = await (supabase.rpc as any)('confirm_item_returned', { p_order_id: orderId });
+            if (error || !data?.success) throw error || new Error('refused');
+            Haptics.success();
+            setDone(true);
+          } catch {
+            showAlert('Erreur', 'Impossible d’enregistrer le retour. Réessayez.');
+          } finally {
+            setBusy(false);
+          }
+        }}
+      />
+    </View>
+  );
+}
+
 export function OrderStatusHero({ order, steps, isSeller, userId, driverPhone, groupedRun }: OrderStatusHeroProps) {
   const isPickup = isPickupMode(order.delivery_mode);
   const isDelivered = order.status === 'delivered' || order.status === 'completed';
@@ -171,6 +255,9 @@ export function OrderStatusHero({ order, steps, isSeller, userId, driverPhone, g
         <View style={styles.moneyBox}>
           <AppText variant="bodyStrong" color={colors.text.body}>{closed.money}</AppText>
         </View>
+        {isSeller && order.delivery_assignment?.return_to_seller && (
+          <ReturnToSellerBox orderId={order.id} confirmedAt={order.delivery_assignment?.return_confirmed_at} />
+        )}
         <AppPressable onPress={() => Linking.openURL(SUPPORT_WHATSAPP)} style={styles.outlineBtn}>
           <MessageCircle size={15} color={colors.whatsappDark} />
           <AppText variant="label" color={colors.text.DEFAULT}>Aide WhatsApp</AppText>
@@ -400,4 +487,13 @@ const styles = StyleSheet.create({
   starBtn: { padding: 2 },
   thanksRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   input: { minHeight: 64, borderWidth: 1, borderColor: colors.border.DEFAULT, borderRadius: radii.md, backgroundColor: colors.bg.surface, paddingHorizontal: spacing[3], paddingVertical: spacing[2], color: colors.text.DEFAULT },
+  returnBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[2],
+    marginTop: spacing[3],
+    padding: spacing[3],
+    borderRadius: radii.lg,
+    backgroundColor: colors.bg.subtle,
+  },
 });

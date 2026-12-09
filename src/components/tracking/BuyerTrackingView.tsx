@@ -294,9 +294,17 @@ export function BuyerTrackingView({ order, grouped, onBack, onCancel, onReportPr
         {showCode && (
           <View style={styles.codeRow}>
             <View style={styles.flex}>
-              <AppText variant="caption" color={colors.text.body}>{isPickup ? 'Code de retrait' : 'Code de remise'}</AppText>
+              <AppText variant="caption" color={colors.text.body}>
+                {isPickup
+                  ? `Code de retrait · ${order.seller?.shop_name || order.seller?.full_name || 'boutique'}`
+                  : 'Code de remise'}
+              </AppText>
               <AppText variant="caption" color={colors.text.muted}>
-                {isPickup ? 'À montrer à la boutique' : 'À donner une fois le colis en main'}
+                {isPickup
+                  ? 'Valable seulement dans cette boutique'
+                  : order.delivery_group_id
+                    ? 'Un seul code pour toutes les boutiques. À donner une fois tout en main.'
+                    : 'À donner une fois le colis en main'}
               </AppText>
             </View>
             <AppText style={styles.code}>{spaced(code!)}</AppText>
