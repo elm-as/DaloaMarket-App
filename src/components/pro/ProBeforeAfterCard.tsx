@@ -1,18 +1,21 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { colors, radii, spacing, AppText } from '@daloa/ui';
+import { PRICING_CONFIG } from '@daloa/config';
+
+const pct = (r: number) => `${(r * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`;
 import { XCircle, CheckCircle2, Users } from 'lucide-react-native';
 
 const BEFORE_ITEMS = [
   'Annonces noyées derrière les boutiques mises en avant',
   'Pas de lien de vitrine personnalisé pour vos statuts WhatsApp',
-  'Commission standard de 3,5 % sur chaque vente',
+  `Commission standard de ${pct(PRICING_CONFIG.marketplace.standardSellerFeeRate)} sur chaque vente`,
 ];
 
 const AFTER_ITEMS = [
   'En tête des recherches des acheteurs à Daloa',
   'Vitrine Pro complète partageable sur WhatsApp',
-  'Commission réduite à 2,5 % — vous gardez plus sur vos ventes',
+  `Commission réduite à ${pct(PRICING_CONFIG.marketplace.proSellerFeeRate)} : vous gardez plus sur vos ventes`,
 ];
 
 /**

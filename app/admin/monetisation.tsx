@@ -1,3 +1,4 @@
+import { PRICING_CONFIG } from '@daloa/config';
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, StyleSheet, Switch, TextInput, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -114,7 +115,7 @@ export default function AdminMonetisationScreen() {
             <AppText variant="caption" color={colors.text.muted}>
               {isPhase0
                 ? '0 % de commission vendeur, paiement à la livraison ouvert à tous, annonces illimitées.'
-                : 'Commission vendeur 3,5 % (2,5 % pour un Pro), paiement en ligne par défaut.'}
+                : `Commission vendeur ${(PRICING_CONFIG.marketplace.standardSellerFeeRate * 100).toLocaleString('fr-FR')} % (${(PRICING_CONFIG.marketplace.proSellerFeeRate * 100).toLocaleString('fr-FR')} % pour un Pro), paiement en ligne par défaut.`}
             </AppText>
           </View>
 

@@ -335,14 +335,14 @@ export function OrderTrackingSections({
           <>
             <SummaryRow label="Colis express" value={(order as any).package_description || 'Colis hors catalogue'} />
             <SummaryRow label="Ramassage" value={assignment?.pickup_location || 'Daloa'} />
-            <SummaryRow label="Dépôt" value={order.delivery_address || '—'} />
+            <SummaryRow label="Dépôt" value={order.delivery_address || 'Non précisée'} />
             <SummaryRow label="Règlement" value={(order as any).payer_role === 'recipient' ? 'Par le destinataire (à l’arrivée)' : 'Par l’expéditeur (au ramassage)'} />
           </>
         ) : (
           <>
             <SummaryRow label="Article" value={listing?.title || 'Article DaloaMarket'} />
             <SummaryRow label="Quantité" value={`×${order.quantity || 1}`} />
-            <SummaryRow label="Livraison à" value={order.delivery_address || '—'} />
+            <SummaryRow label="Livraison à" value={order.delivery_address || 'Non précisée'} />
           </>
         )}
         <View style={styles.divider} />

@@ -139,6 +139,16 @@ export const VariantPickerSheet: React.FC<VariantPickerSheetProps> = ({
     onClose();
   };
 
+  // « 40 épuisée. Il reste 2 en 42. » : ce qui manque et ce qui part bientôt.
+  const soldOut = variants.filter((v) => (v.stock ?? 1) <= 0);
+  const lowest = variants
+    .filter((v) => (v.stock ?? 1) > 0 && (v.stock ?? 99) <= 3)
+    .sort((a, b) => (a.stock ?? 0) - (b.stock ?? 0))[0];
+  const stockHint = [
+    soldOut.length === 1 ? `${soldOut[0].label} épuisé.` : soldOut.length > 1 ? `${soldOut.length} options épuisées.` : null,
+    lowest ? `Il en reste ${lowest.stock} en ${lowest.label}.` : null,
+  ].filter(Boolean).join(' ');
+
   return (
     <Modal
       visible={visible}
@@ -163,14 +173,7 @@ export const VariantPickerSheet: React.FC<VariantPickerSheetProps> = ({
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerTitleWrap}>
-            <AppText variant="title">
-              {isBuyNow ? 'Choisir pour commander' : 'Options & Quantités'}
-            </AppText>
-            <AppText variant="caption" color={colors.text.subtle}>
-              {isBuyNow
-                ? 'Sélectionnez l’option et la quantité souhaitées'
-                : 'Ajustez les quantités pour chaque option souhaitée'}
-            </AppText>
+            <AppText variant="title" style={styles.sheetTitle}>Choisir une option</AppText>
           </View>
           <AppPressable onPress={onClose} rippleBorderless style={styles.closeBtn} accessibilityLabel="Fermer">
             <X size={18} color={colors.text.muted} />
@@ -188,11 +191,17 @@ export const VariantPickerSheet: React.FC<VariantPickerSheetProps> = ({
             <AppText variant="bodyStrong" numberOfLines={2} color={colors.text.body}>
               {listingTitle}
             </AppText>
-            <AppText variant="caption" color={accent[700]} style={styles.startingPrice}>
-              Dès {formatFCFA(basePrice)}
+            <AppText variant="bodyStrong" style={styles.startingPrice}>
+              {variants.some((v) => v.price != null && v.price !== basePrice) ? `Dès ${formatFCFA(basePrice)}` : formatFCFA(basePrice)}
             </AppText>
           </View>
         </View>
+
+        {stockHint ? (
+          <View style={styles.stockHint}>
+            <AppText variant="caption" color={colors.status.warningDark}>{stockHint}</AppText>
+          </View>
+        ) : null}
 
         <View style={styles.divider} />
 
@@ -324,10 +333,12 @@ export const VariantPickerSheet: React.FC<VariantPickerSheetProps> = ({
                 <ShoppingCart size={18} color={colors.text.inverse} strokeWidth={2} />
                 <AppText variant="label" color={colors.text.inverse} style={styles.ctaText}>
                   {isBuyNow
-                    ? `Commander (${summary.totalQty}) : ${formatFCFA(summary.totalPrice)}`
+                    ? `Commander · ${formatFCFA(summary.totalPrice)}`
                     : hasInitialInCart
-                    ? `Enregistrer (${summary.totalQty}) : ${formatFCFA(summary.totalPrice)}`
-                    : `Ajouter ${summary.totalQty} article${summary.totalQty > 1 ? 's' : ''} : ${formatFCFA(summary.totalPrice)}`}
+                    ? `Enregistrer · ${formatFCFA(summary.totalPrice)}`
+                    : summary.totalQty === 1
+                    ? `Ajouter au panier · ${formatFCFA(summary.totalPrice)}`
+                    : `Ajouter ${summary.totalQty} articles · ${formatFCFA(summary.totalPrice)}`}
                 </AppText>
               </>
             ) : !isBuyNow && hasInitialInCart ? (
@@ -336,7 +347,7 @@ export const VariantPickerSheet: React.FC<VariantPickerSheetProps> = ({
               </AppText>
             ) : (
               <AppText variant="label" color={colors.text.subtle} style={styles.ctaText}>
-                Sélectionnez au moins une option
+                Choisissez une option
               </AppText>
             )}
           </AppPressable>

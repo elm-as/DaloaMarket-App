@@ -14,6 +14,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X, Check, SlidersHorizontal, MapPin, Search, Tag, Shirt, Smartphone, Home, Car, UtensilsCrossed, Dumbbell, BookOpen, Sparkles } from 'lucide-react-native';
 import { colors, radii, spacing, typography, AppText, AppPressable, Button, useAccent } from '@daloa/ui';
 import { DALOA_DISTRICTS, MARKET_CATEGORIES, LISTING_CONDITIONS } from '@daloa/config';
+import { useQuery } from '@tanstack/react-query';
+import { listingsService } from '@daloa/api';
 
 export interface SearchFilterValues {
   category: string | null;
@@ -29,6 +31,8 @@ interface SearchFilterModalProps {
   filters: SearchFilterValues;
   onApply: (newFilters: SearchFilterValues) => void;
   onReset: () => void;
+  /** Recherche en cours, pour compter les résultats avant d'appliquer. */
+  searchQuery?: string;
 }
 
 const ICON_MAP: Record<string, React.FC<any>> = {
@@ -48,11 +52,29 @@ export const SearchFilterModal: React.FC<SearchFilterModalProps> = ({
   filters,
   onApply,
   onReset,
+  searchQuery,
 }) => {
   const accent = useAccent();
   const insets = useSafeAreaInsets();
   const slideY = useRef(new Animated.Value(800)).current;
   const [local, setLocal] = useState<SearchFilterValues>(filters);
+
+  // Nombre de résultats avec les filtres en cours de réglage (bouton « Voir 48 résultats »).
+  const previewFilters = {
+    category: local.category || undefined,
+    district: local.district || undefined,
+    condition: local.condition || undefined,
+    minPrice: local.minPrice ? Number(local.minPrice) : undefined,
+    maxPrice: local.maxPrice ? Number(local.maxPrice) : undefined,
+    searchQuery: searchQuery?.trim() || undefined,
+  };
+  const { data: preview, isFetching: previewLoading } = useQuery({
+    queryKey: ['listings_preview_count', previewFilters],
+    queryFn: () => listingsService.getListings(previewFilters, 0, 1),
+    enabled: visible,
+    staleTime: 60_000,
+  });
+  const previewCount = preview?.totalCount;
 
   // Sub-picker state for district
   const [districtPickerOpen, setDistrictPickerOpen] = useState(false);
@@ -268,11 +290,16 @@ export const SearchFilterModal: React.FC<SearchFilterModalProps> = ({
         <View style={styles.footer}>
           <Button title="Effacer" variant="outline" onPress={handleReset} style={styles.resetBtn} />
           <Button
-            title="Voir les résultats"
+            title={
+              previewLoading || previewCount == null
+                ? 'Voir les résultats'
+                : previewCount === 0
+                  ? 'Aucun résultat'
+                  : `Voir ${previewCount} résultat${previewCount > 1 ? 's' : ''}`
+            }
             variant="market"
             onPress={handleApply}
             style={styles.applyBtn}
-            leftIcon={<Check size={16} color={colors.text.inverse} strokeWidth={2.5} />}
           />
         </View>
       </Animated.View>

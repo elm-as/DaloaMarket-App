@@ -296,6 +296,7 @@ export default function SearchScreen() {
         filters={filters}
         onApply={setFilters}
         onReset={() => setFilters(EMPTY_FILTERS)}
+        searchQuery={debouncedQuery}
       />
 
       {/* Sheet de sélection multi-options / multi-quantités */}

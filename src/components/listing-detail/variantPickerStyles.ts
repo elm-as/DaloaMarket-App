@@ -2,6 +2,8 @@ import { StyleSheet } from 'react-native';
 import { colors, radii, spacing, typography } from '@daloa/ui';
 
 export const variantPickerStyles = StyleSheet.create({
+  sheetTitle: { fontSize: 20, fontFamily: typography.families.extrabold },
+  stockHint: { marginHorizontal: spacing[4], marginTop: spacing[2], paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: '#FFFBEB' },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(0,0,0,0.5)',

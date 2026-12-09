@@ -4,29 +4,35 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { PRICING_CONFIG } from '@daloa/config';
 import { paymentService } from '@daloa/api';
-import { colors, radii, spacing, Button, AppText, AppPressable, useAccent, showAlert } from '@daloa/ui';
-import { Sparkles, CheckCircle2, ArrowLeft } from 'lucide-react-native';
+import { colors, spacing, typography, Button, AppText, AppPressable, useAccent, showAlert } from '@daloa/ui';
+import { ArrowLeft, BadgeCheck, BarChart3, ChevronRight, TrendingUp, Wallet } from 'lucide-react-native';
 import { formatFCFA, Haptics } from '@daloa/utils';
 import { useAuth } from '../../src/context/AuthContext';
 import { openPaymentGateway } from '../../src/lib/openPaymentGateway';
-import { ProBeforeAfterCard } from '../../src/components/pro/ProBeforeAfterCard';
 
-import { lightHero } from '../../src/components/common/lightHero';
+import { useScreenTop } from '../../src/hooks/useScreenTop';
+const M = PRICING_CONFIG.marketplace;
+const pct = (r: number) => `${(r * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`;
+// Économie sur 100 000 F de ventes, pour rendre l'écart de commission concret.
+const SAVED_PER_100K = Math.round(100000 * (M.standardSellerFeeRate - M.proSellerFeeRate));
 const PERKS = [
-  { title: 'Badge PRO certifié', desc: 'Renforcez la confiance des acheteurs sur toutes vos annonces.' },
-  { title: 'Commission réduite (2.5%)', desc: 'Économisez 1% sur toutes vos ventes par rapport aux vendeurs standards.' },
-  { title: 'Vitrine boutique personnalisée', desc: 'Bannière, logo et lien exclusif daloamarket.com/shop/votrenom.' },
-  { title: 'Remontée prioritaire', desc: 'Vos annonces apparaissent au-dessus des annonces standards.' },
-  { title: 'Statistiques détaillées', desc: 'Suivi du nombre de vues, clics et contacts sur votre catalogue.' },
-  { title: 'Support prioritaire VIP', desc: 'Ligne directe WhatsApp avec notre équipe d’assistance à Daloa.' },
+  {
+    icon: Wallet,
+    title: `Commission ${pct(M.proSellerFeeRate)} au lieu de ${pct(M.standardSellerFeeRate)}`,
+    desc: `Sur 100 000 F de ventes, ${formatFCFA(SAVED_PER_100K)} gardés en plus`,
+  },
+  { icon: BadgeCheck, title: 'Badge Pro vérifié', desc: 'Les acheteurs commandent plus facilement' },
+  { icon: TrendingUp, title: 'Devant les annonces standards', desc: 'Dans les recherches et sur l’accueil' },
+  { icon: BarChart3, title: 'Statistiques et conseils', desc: 'Quoi améliorer, annonce par annonce' },
 ];
 
 export default function BecomeProScreen() {
   const router = useRouter();
   const accent = useAccent();
   const insets = useSafeAreaInsets();
+  const top = useScreenTop();
   const { user, profile, refreshProfile } = useAuth();
-  const [billingPlan, setBillingPlan] = useState<'monthly' | 'annual'>('monthly');
+  const [billingPlan, setBillingPlan] = useState<'monthly' | 'annual'>('annual');
   const [isUpgrading, setIsUpgrading] = useState(false);
 
   const planPrice =
@@ -76,204 +82,131 @@ export default function BecomeProScreen() {
     }
   };
 
-  return (
-    <View style={[styles.container, { paddingTop: Math.max(insets.top, 12) }]}>
-      {/* Hero */}
-      <View style={[styles.hero, lightHero]}>
-        <View style={styles.heroTop}>
-          <AppPressable
-            onPress={() => router.back()}
-            rippleBorderless
-            style={styles.backBtn}
-            accessibilityLabel="Retour"
-          >
-            <ArrowLeft size={18} color={colors.text.DEFAULT} />
-          </AppPressable>
-          <View style={styles.heroTitles}>
-            <AppText variant="h2" color={colors.text.DEFAULT}>
-              Vendeur Pro
-            </AppText>
+  const plan = (key: 'monthly' | 'annual') => {
+    const on = billingPlan === key;
+    return (
+      <AppPressable
+        key={key}
+        haptic="selection"
+        onPress={() => setBillingPlan(key)}
+        style={[styles.planCard, on && { borderColor: accent.DEFAULT, borderWidth: 2, backgroundColor: accent[50] }]}
+        accessibilityState={{ selected: on }}
+      >
+        {key === 'annual' && (
+          <View style={styles.saveBadge}>
+            <AppText variant="caption" color={colors.text.inverse} style={styles.bold}>2 mois offerts</AppText>
           </View>
-          <View style={styles.iconCircle}>
-            <Sparkles size={18} color={colors.primary[700]} />
-          </View>
-        </View>
-
-        <AppText variant="caption" color={colors.text.body} style={styles.heroSub}>
-          Propulsez vos ventes à Daloa avec des outils professionnels et une visibilité maximale.
+        )}
+        <AppText variant="caption" color={colors.text.muted}>{key === 'annual' ? 'Par an' : 'Par mois'}</AppText>
+        <AppText style={styles.planPrice} numberOfLines={1}>
+          {formatFCFA(key === 'annual' ? PRICING_CONFIG.proSubscription.annualPrice : PRICING_CONFIG.proSubscription.monthlyPrice)}
         </AppText>
+        <AppText variant="caption" color={colors.text.muted}>
+          {key === 'annual'
+            ? `Soit ${formatFCFA(Math.round(PRICING_CONFIG.proSubscription.annualPrice / 12))} par mois`
+            : 'Sans engagement'}
+        </AppText>
+      </AppPressable>
+    );
+  };
+
+  return (
+    <View style={[styles.container, { paddingTop: top }]}>
+      <View style={styles.header}>
+        <AppPressable onPress={() => router.back()} rippleBorderless style={styles.backBtn} accessibilityLabel="Retour">
+          <ArrowLeft size={20} color={colors.text.DEFAULT} />
+        </AppPressable>
+        <AppText variant="h2" style={styles.headerTitle}>Passer Pro</AppText>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        {/* Avant / Après & Appartenance */}
-        <ProBeforeAfterCard />
-
-        {/* Plans */}
-        <AppText variant="subtitle">Choisissez votre formule</AppText>
-        <View style={styles.plansRow}>
-          <AppPressable
-            haptic="selection"
-            onPress={() => setBillingPlan('monthly')}
-            style={[styles.planCard, billingPlan === 'monthly' && { borderColor: accent.DEFAULT, backgroundColor: accent[50] }]}
-          >
-            <AppText variant="bodyStrong" color={billingPlan === 'monthly' ? accent[700] : colors.text.DEFAULT}>
-              Mensuel
-            </AppText>
-            <AppText variant="bodyStrong" color={billingPlan === 'monthly' ? accent[600] : colors.text.DEFAULT} style={styles.planPrice} numberOfLines={1}>
-              {formatFCFA(PRICING_CONFIG.proSubscription.monthlyPrice)}
-            </AppText>
-            <AppText variant="caption" color={colors.text.subtle}>
-              Par mois
-            </AppText>
-          </AppPressable>
-
-          <AppPressable
-            haptic="selection"
-            onPress={() => setBillingPlan('annual')}
-            style={[styles.planCard, billingPlan === 'annual' && { borderColor: accent.DEFAULT, backgroundColor: accent[50] }]}
-          >
-            <View style={styles.saveBadge}>
-              <AppText variant="overline" color={colors.text.inverse}>
-                2 MOIS OFFERTS
-              </AppText>
-            </View>
-            <AppText variant="bodyStrong" color={billingPlan === 'annual' ? accent[700] : colors.text.DEFAULT}>
-              Annuel
-            </AppText>
-            <AppText variant="bodyStrong" color={billingPlan === 'annual' ? accent[600] : colors.text.DEFAULT} style={styles.planPrice} numberOfLines={1}>
-              {formatFCFA(PRICING_CONFIG.proSubscription.annualPrice)}
-            </AppText>
-            <AppText variant="caption" color={colors.text.subtle}>
-              Soit {formatFCFA(Math.round(PRICING_CONFIG.proSubscription.annualPrice / 12))} par mois
-            </AppText>
-          </AppPressable>
+        <View style={styles.intro}>
+          <AppText style={styles.bigTitle}>Vendez plus, payez moins</AppText>
+          <AppText variant="body" color={colors.text.muted}>Ce que Pro vous apporte, en clair.</AppText>
         </View>
 
-        {/* Privilèges */}
-        <AppText variant="subtitle">Les privilèges Vendeur Pro</AppText>
-        <View style={styles.perksCard}>
-          {PERKS.map((p) => (
-            <View key={p.title} style={styles.perkRow}>
-              <CheckCircle2 size={18} color={colors.status.successDark} style={styles.perkIcon} />
+        <View style={styles.card}>
+          {PERKS.map(({ icon: Icon, title, desc }, i) => (
+            <View key={title} style={[styles.perkRow, i > 0 && styles.divider]}>
+              <View style={styles.perkIcon}>
+                <Icon size={20} color={colors.primary[700]} />
+              </View>
               <View style={styles.flex1}>
-                <AppText variant="bodyStrong">{p.title}</AppText>
-                <AppText variant="caption" color={colors.text.muted} style={styles.perkDesc}>
-                  {p.desc}
-                </AppText>
+                <AppText variant="bodyStrong">{title}</AppText>
+                <AppText variant="caption" color={colors.text.muted}>{desc}</AppText>
               </View>
             </View>
           ))}
         </View>
 
-        {/* CTA */}
+        <View style={styles.plansRow}>{(['monthly', 'annual'] as const).map(plan)}</View>
+
+        <View style={styles.packsHead}>
+          <AppText variant="bodyStrong">Juste des crédits de boost ?</AppText>
+          <AppPressable onPress={() => router.push('/pro/packs' as any)} style={styles.packsLink} accessibilityLabel="Voir les packs de crédits">
+            <AppText variant="label" color={colors.primary[700]}>Voir</AppText>
+            <ChevronRight size={16} color={colors.primary[700]} />
+          </AppPressable>
+        </View>
+        <View style={styles.packsRow}>
+          {PRICING_CONFIG.packs.map((p) => (
+            <AppPressable
+              key={p.id}
+              onPress={() => router.push('/pro/packs' as any)}
+              style={[styles.pack, p.popular && styles.packPopular]}
+              accessibilityLabel={`${p.name}, ${p.credits} crédits, ${formatFCFA(p.price)}`}
+            >
+              <AppText variant="caption" color={colors.text.muted}>{p.name.replace('Pack ', '')}</AppText>
+              <AppText variant="bodyStrong">{p.credits} crédits</AppText>
+              <AppText variant="caption" color={colors.text.body}>{formatFCFA(p.price)}</AppText>
+            </AppPressable>
+          ))}
+        </View>
+      </ScrollView>
+
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing[4]) }]}>
         <Button
-          title={billingPlan === 'monthly' ? `Passer Pro · ${formatFCFA(PRICING_CONFIG.proSubscription.monthlyPrice)} par mois` : `Passer Pro à l'année · ${formatFCFA(PRICING_CONFIG.proSubscription.annualPrice)}`}
+          title={billingPlan === 'annual' ? `Passer Pro à l’année · ${formatFCFA(PRICING_CONFIG.proSubscription.annualPrice)}` : `Passer Pro · ${formatFCFA(PRICING_CONFIG.proSubscription.monthlyPrice)} par mois`}
           variant="market"
           size="lg"
           loading={isUpgrading}
           onPress={handleSubscribe}
           fullWidth
         />
-
-        <View style={{ height: insets.bottom + spacing[6] }} />
-      </ScrollView>
+        <AppText variant="caption" color={colors.text.muted} center>Payé par Mobile Money. Arrêt quand vous voulez.</AppText>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.bg.DEFAULT,
-  },
-  hero: {
-    paddingHorizontal: spacing[4],
-    paddingTop: spacing[2],
-    paddingBottom: spacing[5],
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-    gap: spacing[2],
-  },
-  heroTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  backBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: colors.bg.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  heroTitles: {
-    flex: 1,
-    marginLeft: spacing[2],
-  },
-  iconCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: radii.full,
-    backgroundColor: colors.bg.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  heroSub: {
-    lineHeight: 18,
-    paddingHorizontal: spacing[1],
-  },
-  scrollContent: {
-    padding: spacing[4],
-    gap: spacing[4],
-  },
-  plansRow: {
-    flexDirection: 'row',
-    gap: spacing[3],
-  },
+  container: { flex: 1, backgroundColor: colors.bg.DEFAULT },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing[4], paddingBottom: spacing[2] },
+  backBtn: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.bg.surface, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  headerTitle: { flex: 1, marginLeft: spacing[2] },
+  scrollContent: { padding: spacing[4], gap: spacing[4], width: '100%', maxWidth: 640, alignSelf: 'center' },
+  intro: { gap: 4 },
+  bigTitle: { fontSize: 26, lineHeight: 32, fontFamily: typography.families.extrabold, color: colors.text.DEFAULT },
+  card: { backgroundColor: colors.bg.surface, borderRadius: 18, borderWidth: 1, borderColor: colors.border.subtle },
+  perkRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
+  divider: { borderTopWidth: 1, borderTopColor: colors.border.subtle },
+  perkIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.primary[50], alignItems: 'center', justifyContent: 'center' },
+  flex1: { flex: 1, minWidth: 0 },
+  plansRow: { flexDirection: 'row', gap: spacing[3] },
   planCard: {
-    flex: 1,
-    minWidth: 0,
-    backgroundColor: colors.bg.surface,
-    borderRadius: radii.xl,
-    borderWidth: 1.5,
-    borderColor: colors.border.DEFAULT,
-    padding: spacing[3],
-    alignItems: 'center',
-    gap: 4,
-    overflow: 'hidden',
+    flex: 1, minWidth: 0, backgroundColor: colors.bg.surface, borderRadius: 18, borderWidth: 1,
+    borderColor: colors.border.DEFAULT, padding: 14, gap: 2,
   },
-  planPrice: {
-    fontVariant: ['tabular-nums'],
+  planPrice: { fontSize: 22, fontFamily: typography.families.extrabold, color: colors.text.DEFAULT, fontVariant: ['tabular-nums'] },
+  saveBadge: { alignSelf: 'flex-start', backgroundColor: colors.status.successDark, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2, marginBottom: 4 },
+  bold: { fontFamily: typography.families.bold },
+  packsHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  packsLink: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8 },
+  packsRow: { flexDirection: 'row', gap: spacing[2] },
+  pack: {
+    flex: 1, alignItems: 'center', gap: 2, paddingVertical: 12, borderRadius: 14,
+    backgroundColor: colors.bg.surface, borderWidth: 1, borderColor: colors.border.DEFAULT,
   },
-  saveBadge: {
-    backgroundColor: colors.status.success,
-    borderRadius: radii.sm,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    marginBottom: 2,
-  },
-  perksCard: {
-    padding: spacing[4],
-    gap: spacing[3],
-    backgroundColor: colors.bg.surface,
-    borderRadius: radii.xl,
-    borderWidth: 1,
-    borderColor: colors.border.DEFAULT,
-  },
-  perkRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing[3],
-  },
-  perkIcon: {
-    marginTop: 2,
-  },
-  flex1: {
-    flex: 1,
-  },
-  perkDesc: {
-    marginTop: 1,
-  },
+  packPopular: { borderWidth: 2, borderColor: colors.primary.DEFAULT },
+  footer: { paddingHorizontal: spacing[4], paddingTop: spacing[3], gap: 8, backgroundColor: colors.bg.surface, borderTopWidth: 1, borderTopColor: colors.border.subtle },
 });

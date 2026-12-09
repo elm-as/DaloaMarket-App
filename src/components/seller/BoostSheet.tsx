@@ -44,23 +44,17 @@ export const BoostSheet: React.FC<BoostSheetProps> = ({
   const canAfford = credits !== null && balance >= selected.credits;
 
   return (
-    <BottomSheet visible={visible} onClose={onCancel} title="Booster l’annonce">
-      <View style={styles.intro}>
-        <View style={styles.introIcon}>
-          <Zap size={18} color={colors.primary[700]} />
-        </View>
-        <View style={styles.introText}>
-          <AppText variant="bodyStrong" numberOfLines={2}>
-            {listingTitle || 'Cette annonce'}
-          </AppText>
-          <AppText variant="caption" color={colors.text.muted}>
-            Affichée en priorité sur l’accueil et dans les recherches.
-          </AppText>
-        </View>
-      </View>
+    <BottomSheet
+      visible={visible}
+      onClose={onCancel}
+      title={listingTitle ? `Booster « ${listingTitle.length > 28 ? `${listingTitle.slice(0, 28)}…` : listingTitle} »` : 'Booster une annonce'}
+    >
+      <AppText variant="body" color={colors.text.body} style={styles.lead}>
+        Votre annonce passe en tête des résultats et sur l’accueil des gens de votre quartier.
+      </AppText>
 
       <View style={styles.options}>
-        {BOOST_CREDIT_OPTIONS.map((option) => {
+        {BOOST_CREDIT_OPTIONS.map((option, i) => {
           const isSelected = option.days === selectedDays;
           // Prix d'un crédit dans le plus petit pack : l'équivalent le plus honnête.
           const p = PRICING_CONFIG.packs[0];
@@ -70,77 +64,60 @@ export const BoostSheet: React.FC<BoostSheetProps> = ({
               key={option.days}
               haptic="selection"
               onPress={() => setSelectedDays(option.days)}
-              style={[styles.option, isSelected && styles.optionSelected]}
+              style={[styles.option, i > 0 && styles.optionDivider, isSelected && styles.optionSelected]}
+              accessibilityState={{ selected: isSelected }}
             >
-              <AppText variant="bodyStrong" color={isSelected ? colors.primary[700] : colors.text.DEFAULT}>
-                {option.label}
-              </AppText>
-              <AppText variant="caption" color={colors.text.muted} style={styles.tabular}>
-                {option.credits} crédit{option.credits > 1 ? 's' : ''} ({approxFcfa})
+              <View style={[styles.radio, isSelected && styles.radioOn]}>
+                {isSelected && <View style={styles.radioDot} />}
+              </View>
+              <View style={styles.optionText}>
+                <AppText variant="bodyStrong">{option.label}</AppText>
+                <AppText variant="caption" color={colors.text.muted}>{approxFcfa}</AppText>
+              </View>
+              <AppText variant="bodyStrong" color={isSelected ? colors.primary[700] : colors.text.DEFAULT} style={styles.tabular}>
+                {option.credits} crédit{option.credits > 1 ? 's' : ''}
               </AppText>
             </AppPressable>
           );
         })}
       </View>
 
-      <AppText variant="caption" color={canAfford ? colors.text.muted : colors.status.errorDark} style={styles.balance}>
-        {credits === null
-          ? 'Chargement de votre solde…'
-          : `Solde : ${balance} crédit${balance > 1 ? 's' : ''}${canAfford ? '' : ' — insuffisant pour cette durée'}`}
-      </AppText>
-
-      <View style={styles.actions}>
-        <Button title="Annuler" variant="secondary" onPress={onCancel} style={styles.actionBtn} />
-        {canAfford || credits === null ? (
-          <Button
-            title={`Booster (${selected.credits} crédit${selected.credits > 1 ? 's' : ''})`}
-            variant="primary"
-            disabled={!canAfford}
-            loading={isLoading}
-            onPress={() => onConfirm(selectedDays)}
-            style={styles.actionBtn}
-          />
-        ) : (
-          <Button title="Acheter des crédits" variant="primary" onPress={onBuyCredits} style={styles.actionBtn} />
-        )}
+      <View style={styles.balanceRow}>
+        <Zap size={16} color={canAfford || credits === null ? colors.primary[700] : colors.status.errorDark} />
+        <AppText variant="body" color={canAfford || credits === null ? colors.text.body : colors.status.errorDark} style={styles.optionText}>
+          {credits === null
+            ? 'Chargement de votre solde…'
+            : `Vous avez ${balance} crédit${balance > 1 ? 's' : ''}${canAfford ? '' : ', pas assez pour cette durée'}`}
+        </AppText>
+        <AppPressable onPress={onBuyCredits} style={styles.buyLink} accessibilityLabel="Acheter des crédits">
+          <AppText variant="label" color={colors.primary[700]}>Acheter des crédits</AppText>
+        </AppPressable>
       </View>
+
+      <Button
+        title={`Booster ${selected.label} · ${selected.credits} crédit${selected.credits > 1 ? 's' : ''}`}
+        variant="market"
+        size="lg"
+        disabled={!canAfford}
+        loading={isLoading}
+        onPress={() => onConfirm(selectedDays)}
+        fullWidth
+      />
     </BottomSheet>
   );
 };
 
 const styles = StyleSheet.create({
-  intro: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[3],
-    marginBottom: spacing[4],
-  },
-  introIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.primary[50],
-  },
-  introText: { flex: 1, gap: 2 },
-  options: { flexDirection: 'row', gap: spacing[2] },
-  option: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 2,
-    paddingVertical: spacing[3],
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border.subtle,
-    backgroundColor: colors.bg.surface,
-  },
-  optionSelected: {
-    borderColor: colors.primary.DEFAULT,
-    backgroundColor: colors.primary[50],
-  },
-  balance: { marginTop: spacing[3], textAlign: 'center' },
+  lead: { marginBottom: spacing[4] },
+  options: { borderRadius: 16, borderWidth: 1, borderColor: colors.border.subtle, overflow: 'hidden', backgroundColor: colors.bg.surface },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, minHeight: 60 },
+  optionDivider: { borderTopWidth: 1, borderTopColor: colors.border.subtle },
+  optionSelected: { backgroundColor: colors.primary[50] },
+  optionText: { flex: 1, minWidth: 0 },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.border.DEFAULT, alignItems: 'center', justifyContent: 'center' },
+  radioOn: { borderColor: colors.primary.DEFAULT },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary.DEFAULT },
   tabular: { fontVariant: ['tabular-nums'] },
-  actions: { flexDirection: 'row', gap: spacing[2], marginTop: spacing[4] },
-  actionBtn: { flex: 1 },
+  balanceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: spacing[4] },
+  buyLink: { paddingVertical: 8, paddingLeft: 8 },
 });
