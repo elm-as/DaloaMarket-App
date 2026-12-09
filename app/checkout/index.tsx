@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { View, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
@@ -12,16 +12,16 @@ import {
   useAccent,
   KeyboardScreen,
   GroupedDeliveryBanner,
+  typography,
 } from '@daloa/ui';
-import { ArrowLeft, Lock } from 'lucide-react-native';
+import { ArrowLeft, MapPin, Store } from 'lucide-react-native';
+import { formatFCFA } from '@daloa/utils';
 import { useListingDetail, useSystemSettings } from '@daloa/api';
 import { usePhase } from '../../src/context/PhaseContext';
 import { useAuth } from '../../src/context/AuthContext';
 import { useCart } from '../../src/context/CartContext';
 import { DistrictPickerSheet } from '../../src/components/settings/DistrictPickerSheet';
 import { AuthGuardView } from '../../src/components/common/AuthGuardView';
-import { CheckoutWizardBar } from '../../src/components/checkout/CheckoutWizardBar';
-import { CheckoutStepReception } from '../../src/components/checkout/CheckoutStepReception';
 import { CheckoutStepLocation } from '../../src/components/checkout/CheckoutStepLocation';
 import { CheckoutStepPayment } from '../../src/components/checkout/CheckoutStepPayment';
 import { useCheckoutState } from '../../src/components/checkout/useCheckoutState';
@@ -65,9 +65,13 @@ export default function CheckoutScreen() {
     phase,
   });
 
+  // Vrai dès que le récapitulatif a été affiché : « Retour » depuis l'adresse y ramène.
+  const sawRecapRef = useRef(false);
   useEffect(() => {
+    if (state.step === 3) sawRecapRef.current = true;
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [state.step]);
+  const leaveAddress = () => (sawRecapRef.current ? state.handleStep2Next() : router.back());
 
   if (!isAuthenticated || !user) {
     return (
@@ -131,37 +135,59 @@ export default function CheckoutScreen() {
     ? cartItems[0]?.listing?.photos?.[0] || FALLBACK_PHOTO
     : listing?.photos?.[0] || FALLBACK_PHOTO;
 
+  const setMode = (m: 'delivery' | 'pickup') => {
+    state.setDeliveryMode(m);
+    if (m === 'pickup' && state.paymentMode === 'cod') state.setPaymentMode('cash_at_shop');
+    else if (m === 'delivery' && state.paymentMode === 'cash_at_shop') state.setPaymentMode('online');
+  };
+  const shopName = isCartMode
+    ? state.cartSellerCount > 1
+      ? `${state.cartSellerCount} boutiques`
+      : cartItems[0]?.listing?.seller?.shop_name || cartItems[0]?.listing?.seller?.full_name || 'la boutique'
+    : listing?.seller?.shop_name || listing?.seller?.full_name || 'la boutique';
+  const itemTitle = isCartMode
+    ? `${cartItems.length} article${cartItems.length > 1 ? 's' : ''} · ${shopName}`
+    : `${listing!.title}${quantity > 1 ? ` × ${quantity}` : ''}`;
+  const itemsTotal = isCartMode ? state.cartProductTotal : state.activePrice * quantity;
+  const showModeSwitch = !state.isDigital && state.isPickupAllowed;
+
+  const modeSwitch = showModeSwitch ? (
+    <View style={styles.segment}>
+      {(['delivery', 'pickup'] as const).map((m) => {
+        const active = state.deliveryMode === m;
+        return (
+          <AppPressable
+            key={m}
+            haptic="selection"
+            onPress={() => setMode(m)}
+            style={[styles.segBtn, active && styles.segBtnActive]}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+          >
+            <AppText variant="body" style={active ? styles.bold : undefined} color={active ? colors.text.DEFAULT : colors.text.body}>
+              {m === 'delivery' ? 'Livraison' : 'Retrait · gratuit'}
+            </AppText>
+          </AppPressable>
+        );
+      })}
+    </View>
+  ) : null;
+
   return (
     <KeyboardScreen>
-      <View style={styles.container}>
-        <LinearGradient
-          colors={[accent[400], accent[600], accent[700]]}
-          style={[styles.hero, { paddingTop: insets.top + spacing[2] }]}
-        >
-          <View style={styles.heroNav}>
-            <AppPressable
-              onPress={() =>
-                state.step === 3 ? state.setStep(2) : state.step === 2 ? state.setStep(1) : router.back()
-              }
-              rippleBorderless
-              style={styles.heroBackBtn}
-              accessibilityLabel="Retour"
-            >
-              <ArrowLeft size={18} color={colors.text.inverse} />
-            </AppPressable>
-            <View style={styles.heroLockCircle}>
-              <Lock size={16} color={colors.text.inverse} />
-            </View>
-          </View>
-          <AppText variant="overline" color={accent[100]}>
-            TUNNEL SÉCURISÉ
+      <View style={[styles.container, { paddingTop: insets.top + spacing[2] }]}>
+        <View style={styles.header}>
+          <AppPressable
+            onPress={() => (state.step === 2 ? leaveAddress() : router.back())}
+            style={styles.backBtn}
+            accessibilityLabel="Retour"
+          >
+            <ArrowLeft size={20} color={colors.text.DEFAULT} />
+          </AppPressable>
+          <AppText variant="h2" style={styles.title}>
+            {state.step === 2 ? (state.deliveryMode === 'pickup' ? 'Votre contact' : 'Adresse de livraison') : 'Commander'}
           </AppText>
-          <AppText variant="h2" color={colors.text.inverse}>
-            Commander
-          </AppText>
-        </LinearGradient>
-
-        <CheckoutWizardBar currentStep={state.step} totalSteps={3} />
+        </View>
 
         <ScrollView
           ref={scrollRef}
@@ -177,36 +203,45 @@ export default function CheckoutScreen() {
             </View>
           )}
 
-          {state.step === 1 && (
-            <CheckoutStepReception
-              photoUrl={photoUrl}
-              title={
-                isCartMode
-                  ? `Votre panier · ${cartItems.length} article${cartItems.length > 1 ? 's' : ''}`
-                  : listing!.title
-              }
-              variantLabel={
-                isCartMode
-                  ? state.cartSellerCount > 1
-                    ? `${state.cartSellerCount} vendeurs`
-                    : null
-                  : state.variant?.label
-              }
-              activePrice={isCartMode ? state.cartProductTotal : state.activePrice}
-              quantity={isCartMode ? 1 : quantity}
-              deliveryMode={state.deliveryMode}
-              onDeliveryModeChange={(m) => {
-                state.setDeliveryMode(m);
-                if (m === 'pickup' && state.paymentMode === 'cod') state.setPaymentMode('cash_at_shop');
-                else if (m === 'delivery' && state.paymentMode === 'cash_at_shop') state.setPaymentMode('online');
-              }}
-              onNext={() => {
-                state.setErrorMsg(null);
-                state.setStep(2);
-              }}
-              isPickupAllowed={state.isPickupAllowed}
-              isDigital={state.isDigital}
-            />
+          {modeSwitch}
+
+          {state.step === 3 && (
+            <>
+              <View style={styles.card}>
+                {state.deliveryMode === 'pickup' ? (
+                  <Store size={20} color={colors.primary[700]} />
+                ) : (
+                  <MapPin size={20} color={colors.primary[700]} />
+                )}
+                <View style={styles.flex}>
+                  <AppText variant="caption" color={colors.text.muted}>
+                    {state.isDigital ? 'Envoi numérique' : state.deliveryMode === 'pickup' ? 'Retrait chez' : 'Livrer à'}
+                  </AppText>
+                  <AppText variant="bodyStrong" numberOfLines={2}>
+                    {state.isDigital
+                      ? 'Le vendeur vous envoie le fichier en privé'
+                      : state.deliveryMode === 'pickup'
+                      ? shopName
+                      : `${state.deliveryDistrict}${state.deliveryAddress ? `, ${state.deliveryAddress}` : ''}`}
+                  </AppText>
+                  <AppText variant="caption" color={colors.text.muted}>{state.buyerPhone}</AppText>
+                </View>
+                <AppPressable onPress={() => state.setStep(2)} style={styles.editBtn} accessibilityLabel="Modifier l'adresse ou le téléphone">
+                  <AppText variant="label" color={colors.primary[700]}>Modifier</AppText>
+                </AppPressable>
+              </View>
+
+              <View style={styles.card}>
+                <Image source={{ uri: photoUrl }} style={styles.thumb} contentFit="cover" />
+                <View style={styles.flex}>
+                  <AppText variant="body" numberOfLines={1}>{itemTitle}</AppText>
+                  {!isCartMode && state.variant?.label ? (
+                    <AppText variant="caption" color={colors.text.muted}>{state.variant.label}</AppText>
+                  ) : null}
+                </View>
+                <AppText variant="bodyStrong" style={styles.tnum}>{formatFCFA(itemsTotal)}</AppText>
+              </View>
+            </>
           )}
 
           {state.step === 2 && (
@@ -225,7 +260,7 @@ export default function CheckoutScreen() {
               sellerDistrict={listing?.seller?.district || listing?.district}
               onLocateGps={() => state.handleRequestGps(false)}
               isLocatingGps={state.isLocatingGps}
-              onBack={() => state.setStep(1)}
+              onBack={leaveAddress}
               isDigital={state.isDigital}
               onNext={state.handleStep2Next}
             />
@@ -264,6 +299,7 @@ export default function CheckoutScreen() {
                   state.pricing.refetchQuote();
                 }}
                 onBack={() => state.setStep(2)}
+                hideBack
                 onSubmit={state.submitOrder}
               />
             </>
@@ -286,34 +322,22 @@ export default function CheckoutScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.DEFAULT },
   loadingBox: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing[2] },
-  hero: {
-    paddingHorizontal: spacing[4],
-    paddingBottom: spacing[4],
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
-  },
-  heroNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing[1] },
-  heroBackBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.lg,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  heroLockCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.full,
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  scrollContent: { padding: spacing[4] },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: spacing[4], paddingBottom: spacing[3] },
+  backBtn: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.bg.surface, alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 20, fontFamily: typography.families.extrabold },
+  scrollContent: { paddingHorizontal: spacing[4], gap: spacing[3], maxWidth: 720, width: '100%', alignSelf: 'center' },
+  segment: { flexDirection: 'row', gap: 6, padding: 4, borderRadius: 14, backgroundColor: colors.border.DEFAULT },
+  segBtn: { flex: 1, height: 40, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  segBtnActive: { backgroundColor: colors.bg.surface },
+  bold: { fontFamily: typography.families.bold },
+  card: { flexDirection: 'row', alignItems: 'center', gap: spacing[3], backgroundColor: colors.bg.surface, borderRadius: 18, padding: 14 },
+  flex: { flex: 1, minWidth: 0, gap: 2 },
+  editBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
+  thumb: { width: 48, height: 48, borderRadius: 12, backgroundColor: colors.bg.subtle },
+  tnum: { fontVariant: ['tabular-nums'] },
   errorBanner: {
     backgroundColor: colors.status.errorLight,
     padding: spacing[3],
     borderRadius: radii.lg,
-    marginBottom: spacing[3],
   },
 });

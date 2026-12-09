@@ -36,6 +36,8 @@ interface CheckoutStepPaymentProps {
   priceStatus?: 'loading' | 'error' | 'ready';
   onRetryPrice?: () => void;
   onBack: () => void;
+  /** Le récapitulatif a déjà son lien « Modifier » : pas de second bouton retour. */
+  hideBack?: boolean;
   onSubmit: () => void;
 }
 
@@ -64,6 +66,7 @@ export function CheckoutStepPayment({
   priceStatus = 'ready',
   onRetryPrice,
   onBack,
+  hideBack = false,
   onSubmit,
 }: CheckoutStepPaymentProps) {
   const accent = useAccent();
@@ -236,7 +239,7 @@ export function CheckoutStepPayment({
           disabled={isSubmitting || priceStatus === 'loading' || (paymentMode === 'online' && onlineDisabled)}
           fullWidth
         />
-        <Button
+        {!hideBack && <Button
           title="Modifier l'adresse ou la livraison"
           variant="outline"
           size="md"
@@ -248,7 +251,7 @@ export function CheckoutStepPayment({
           disabled={isSubmitting}
           fullWidth
           style={styles.backBtn}
-        />
+        />}
       </View>
     </View>
   );

@@ -1,12 +1,16 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import * as Location from 'expo-location';
 import { DALOA_CENTER, DALOA_DISTRICT_COORDINATES } from '@daloa/config';
-import { Haptics, isLocationInDaloa, withTimeout, GPS_TIMEOUT_MS, resolveBuyerPoint } from '@daloa/utils';
+import { Haptics, isLocationInDaloa, withTimeout, GPS_TIMEOUT_MS, resolveBuyerPoint, SecureStorageAdapter } from '@daloa/utils';
 import { analyticsService } from '@daloa/api';
 import type { AppliedMobilePromo } from './PromoCodeBox';
 import type { PaymentMode, MobileMoneyOperator } from './PaymentMethodSelector';
 import { useCheckoutOrder } from './useCheckoutOrder';
 import { useCheckoutQuoteAndPricing } from './useCheckoutQuoteAndPricing';
+
+/** Dernière adresse de livraison, gardée sur l'appareil : rien à retaper la fois suivante. */
+const LAST_ADDRESS_KEY = 'daloamarket_last_delivery_v1';
+type SavedAddress = { district: string; address: string; phone: string; lat?: number; lng?: number };
 
 interface UseCheckoutStateParams {
   user: any;
@@ -56,7 +60,8 @@ export function useCheckoutState(params: UseCheckoutStateParams) {
   const variant = listing?.variants?.find((v: any) => v.id === variantId);
   const activePrice = variant?.price ?? listing?.price ?? 0;
 
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  // 2 = adresse à saisir, 3 = récapitulatif et paiement (l'ancienne étape 1 est fusionnée dans le récapitulatif).
+  const [step, setStep] = useState<1 | 2 | 3>(2);
   const [deliveryMode, setDeliveryMode] = useState<'delivery' | 'pickup'>('delivery');
   const [deliveryDistrict, setDeliveryDistrict] = useState<string>(profile?.district || 'Tazibouo');
   const [deliveryCoords, setDeliveryCoords] = useState<{ latitude: number; longitude: number } | null>(null);
@@ -66,6 +71,39 @@ export function useCheckoutState(params: UseCheckoutStateParams) {
   const [operator, setOperator] = useState<MobileMoneyOperator>('wave');
   const [appliedPromo, setAppliedPromo] = useState<AppliedMobilePromo | null>(null);
   const [isLocatingGps, setIsLocatingGps] = useState(false);
+  // null tant que la lecture n'est pas finie ; ensuite true si une adresse complète a été retrouvée.
+  const [hasSavedAddress, setHasSavedAddress] = useState<boolean | null>(null);
+  const savedCoordsRef = useRef(false);
+
+  useEffect(() => {
+    let alive = true;
+    SecureStorageAdapter.getItem(LAST_ADDRESS_KEY)
+      .then((raw) => {
+        if (!alive) return;
+        let saved: SavedAddress | null = null;
+        try {
+          saved = raw ? JSON.parse(raw) : null;
+        } catch {
+          saved = null;
+        }
+        if (saved?.district && saved.address) {
+          setDeliveryDistrict(saved.district);
+          setDeliveryAddress(saved.address);
+          if (saved.phone) setBuyerPhone((p) => p || saved!.phone);
+          if (saved.lat && saved.lng) {
+            savedCoordsRef.current = true;
+            setDeliveryCoords({ latitude: saved.lat, longitude: saved.lng });
+          }
+          setHasSavedAddress(true);
+        } else {
+          setHasSavedAddress(false);
+        }
+      })
+      .catch(() => alive && setHasSavedAddress(false));
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const isDigital = !isCartMode && listing?.category === 'digital';
   const isSellerPro = Boolean(
@@ -187,6 +225,7 @@ export function useCheckoutState(params: UseCheckoutStateParams) {
           return;
         }
         if (loc?.coords) {
+          if (isSilent && savedCoordsRef.current) return;
           const { latitude, longitude } = loc.coords;
           if (isLocationInDaloa(latitude, longitude)) {
             setDeliveryCoords({ latitude, longitude });
@@ -243,8 +282,32 @@ export function useCheckoutState(params: UseCheckoutStateParams) {
       return;
     }
     setErrorMsg(null);
+    if (deliveryMode === 'delivery' && deliveryAddress.trim()) {
+      const coords = deliveryCoords || resolveBuyerPoint(null, deliveryDistrict);
+      const saved: SavedAddress = {
+        district: deliveryDistrict,
+        address: deliveryAddress.trim(),
+        phone: buyerPhone.trim(),
+        lat: coords?.latitude,
+        lng: coords?.longitude,
+      };
+      void SecureStorageAdapter.setItem(LAST_ADDRESS_KEY, JSON.stringify(saved));
+    }
     setStep(3);
   };
+
+  /** Adresse et téléphone suffisants pour passer directement au paiement. */
+  const isAddressReady =
+    (deliveryMode === 'pickup' || isDigital || (deliveryDistrict.trim().length > 0 && deliveryAddress.trim().length > 0)) &&
+    buyerPhone.trim().length >= 8;
+
+  // Adresse déjà connue : on ouvre directement le récapitulatif, comme la maquette.
+  const autoSkippedRef = useRef(false);
+  useEffect(() => {
+    if (autoSkippedRef.current || hasSavedAddress === null) return;
+    autoSkippedRef.current = true;
+    if (isAddressReady) setStep(3);
+  }, [hasSavedAddress, isAddressReady]);
 
   return {
     step,
@@ -270,6 +333,8 @@ export function useCheckoutState(params: UseCheckoutStateParams) {
     handleRequestGps,
     handleSelectDistrict,
     handleStep2Next,
+    hasSavedAddress,
+    isAddressReady,
     isDigital,
     isBuyerCodBlocked,
     isCodAllowed,

@@ -62,7 +62,7 @@ export function PaymentMethodSelector({
 
   return (
     <View style={styles.container}>
-      <AppText variant="bodyStrong">Mode de règlement</AppText>
+      <AppText variant="bodyStrong">Paiement</AppText>
 
       <View style={styles.modesContainer}>
         {deliveryMode === 'delivery' && (
@@ -98,9 +98,12 @@ export function PaymentMethodSelector({
                   <Banknote size={16} color={colors.status.successDark} />
                 </View>
                 <View style={styles.flex1}>
-                  <AppText variant="bodyStrong">Paiement à la livraison</AppText>
+                  <View style={styles.badgeRow}>
+                    <AppText variant="bodyStrong">Espèces à la livraison</AppText>
+                    <AppText variant="caption" color={colors.status.successDark} style={styles.bold}>Le plus simple</AppText>
+                  </View>
                   <AppText variant="caption" color={colors.text.muted} style={styles.descText}>
-                    Espèces ou Mobile Money au livreur · 0 FCFA de frais en ligne
+                    Payez quand le colis est devant vous, sans frais en ligne
                   </AppText>
                 </View>
                 <View style={[styles.radioCircle, paymentMode === 'cod' && { borderColor: accent.DEFAULT, backgroundColor: accent.DEFAULT }]}>
@@ -122,9 +125,9 @@ export function PaymentMethodSelector({
                 <Store size={16} color="#B45309" />
               </View>
               <View style={styles.flex1}>
-                <AppText variant="bodyStrong">Espèces au magasin</AppText>
+                <AppText variant="bodyStrong">Espèces en boutique</AppText>
                 <AppText variant="caption" color={colors.text.muted} style={styles.descText}>
-                  Réglez chez le commerçant · 0 FCFA de frais en ligne
+                  Payez au retrait, sans frais en ligne
                 </AppText>
               </View>
               <View style={[styles.radioCircle, paymentMode === 'cash_at_shop' && { borderColor: accent.DEFAULT, backgroundColor: accent.DEFAULT }]}>
