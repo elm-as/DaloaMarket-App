@@ -202,6 +202,18 @@ export default function SearchScreen() {
       });
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
+  // Fin de liste : « Pas trouvé ? » propose une alerte sur la recherche (maquette Explorer).
+  const alertCard = (
+    <SearchAlertButton
+      variant="card"
+      userId={user?.id}
+      query={debouncedQuery}
+      category={filters.category}
+      district={filters.district}
+      maxPrice={filters.maxPrice ? Number(filters.maxPrice) : null}
+    />
+  );
+
   return (
     <View style={[styles.container, { paddingTop: screenTop }]}>
       {/* 1. Header & Filtres Rapides */}
@@ -219,14 +231,6 @@ export default function SearchScreen() {
         isLoading={isLoading}
         filters={filters}
         setFilters={setFilters}
-      />
-
-      <SearchAlertButton
-        userId={user?.id}
-        query={debouncedQuery}
-        category={filters.category}
-        district={filters.district}
-        maxPrice={filters.maxPrice ? Number(filters.maxPrice) : null}
       />
 
       {/* 2. Résultats & Bannière d'expansion intelligente */}
@@ -273,6 +277,8 @@ export default function SearchScreen() {
                   </AppText>
                 </AppPressable>
               </View>
+            ) : !hasNextPage ? (
+              alertCard
             ) : null
           }
           renderItem={renderItem}

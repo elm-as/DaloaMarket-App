@@ -2,7 +2,8 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { BellPlus, BellRing, ChevronRight } from 'lucide-react-native';
-import { colors, spacing, AppText, AppPressable, showAlert } from '@daloa/ui';
+import { View } from 'react-native';
+import { colors, spacing, radii, AppText, AppPressable, Button, showAlert } from '@daloa/ui';
 import { useSearchAlerts, useSearchAlertMutations } from '@daloa/api';
 import { Haptics } from '@daloa/utils';
 
@@ -12,10 +13,12 @@ interface Props {
   category?: string | null;
   district?: string | null;
   maxPrice?: number | null;
+  /** « card » : carte de fin de liste de la maquette Explorer. */
+  variant?: 'row' | 'card';
 }
 
 /** « Me prévenir » sous la recherche : crée une alerte sur les nouvelles annonces. */
-export const SearchAlertButton: React.FC<Props> = ({ userId, query, category, district, maxPrice }) => {
+export const SearchAlertButton: React.FC<Props> = ({ userId, query, category, district, maxPrice, variant = 'row' }) => {
   const router = useRouter();
   const { data: alerts = [] } = useSearchAlerts(userId);
   const { create } = useSearchAlertMutations(userId);
@@ -42,6 +45,29 @@ export const SearchAlertButton: React.FC<Props> = ({ userId, query, category, di
       }
     );
   };
+
+  if (variant === 'card') {
+    return (
+      <View style={styles.card}>
+        {existing ? <BellRing size={22} color={colors.status.successDark} /> : <BellPlus size={22} color={colors.primary[700]} />}
+        <AppText variant="bodyStrong" style={styles.center}>
+          {existing ? `Alerte active pour « ${q} »` : 'Pas trouvé ce qu’il vous faut ?'}
+        </AppText>
+        <AppText variant="caption" color={colors.text.muted} style={styles.center}>
+          {existing
+            ? 'Vous serez prévenu dès qu’une nouvelle annonce arrive.'
+            : `On vous prévient dès qu’une nouvelle annonce « ${q} » arrive.`}
+        </AppText>
+        <Button
+          title={existing ? 'Gérer mes alertes' : 'Créer l’alerte'}
+          variant={existing ? 'secondary' : 'market'}
+          onPress={onPress}
+          loading={create.isPending}
+          style={styles.cardBtn}
+        />
+      </View>
+    );
+  }
 
   return (
     <AppPressable
@@ -73,4 +99,18 @@ const styles = StyleSheet.create({
   },
   rowOn: { backgroundColor: colors.status.successLight },
   text: { flex: 1 },
+  card: {
+    alignItems: 'center',
+    gap: spacing[1],
+    marginHorizontal: spacing[1],
+    marginTop: spacing[3],
+    marginBottom: spacing[4],
+    padding: spacing[4],
+    borderRadius: radii.xl,
+    borderWidth: 1,
+    borderColor: colors.primary[100],
+    backgroundColor: colors.primary[50],
+  },
+  center: { textAlign: 'center' },
+  cardBtn: { marginTop: spacing[2], alignSelf: 'stretch' },
 });
