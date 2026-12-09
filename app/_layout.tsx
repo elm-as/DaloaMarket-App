@@ -4,7 +4,8 @@ import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import { AppState, Platform } from 'react-native';
-import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { focusManager, onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import NetInfo from '@react-native-community/netinfo';
 import { supabase } from '@daloa/api';
 import { PhaseProvider } from '../src/context/PhaseContext';
 import { AuthProvider } from '../src/context/AuthContext';
@@ -14,6 +15,15 @@ import { AppGate } from '../src/components/system/AppGate';
 import { usePushNotifications } from '../src/hooks/usePushNotifications';
 import { useReferralCapture } from '../src/hooks/useReferralCapture';
 import { ThemeProvider, colors, AlertHost } from '@daloa/ui';
+import type { ErrorBoundaryProps } from 'expo-router';
+import { CrashScreen } from '../src/components/system/CrashScreen';
+import { StatusPill } from '../src/components/system/StatusPill';
+
+/** Si un écran plante, Expo Router affiche ceci au lieu d'un écran blanc. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  console.error('[ErrorBoundary]', error);
+  return <CrashScreen onRetry={retry} />;
+}
 
 function onAppStateChange(status: any) {
   if (Platform.OS !== 'web') {
@@ -54,6 +64,15 @@ import {
 } from '@expo-google-fonts/inter';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+// React Query suit le vrai réseau : requêtes en pause hors ligne, relancées au retour de la connexion.
+if (Platform.OS !== 'web') {
+  onlineManager.setEventListener((setOnline) =>
+    NetInfo.addEventListener((state) => {
+      setOnline(state.isConnected !== false && state.isInternetReachable !== false);
+    }),
+  );
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -153,6 +172,8 @@ export default function RootLayout() {
                 <Stack.Screen name="legal/help" options={{ headerShown: false }} />
               </Stack>
               </AppGate>
+              {/* Pastille réseau / nouvelle version, au-dessus de tous les écrans */}
+              <StatusPill />
               </CartProvider>
               </FavoritesProvider>
             </AuthProvider>
