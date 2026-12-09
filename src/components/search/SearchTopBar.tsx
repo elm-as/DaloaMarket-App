@@ -1,14 +1,10 @@
 import React from 'react';
 import { View, TextInput, ScrollView, StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Search, X, SlidersHorizontal, ArrowUpDown, Tag, Shirt, Smartphone, Home, Car, UtensilsCrossed, Dumbbell, BookOpen, Sparkles } from 'lucide-react-native';
-import { colors, radii, spacing, typography, AppText, AppPressable, useAccent } from '@daloa/ui';
-import { MARKET_CATEGORIES } from '@daloa/config';
+import { Search, X, SlidersHorizontal, ArrowUpDown } from 'lucide-react-native';
+import { colors, spacing, typography, AppText, AppPressable } from '@daloa/ui';
+import { LISTING_CONDITIONS, MARKET_CATEGORIES } from '@daloa/config';
+import { formatFCFA } from '@daloa/utils';
 import { SearchFilterValues } from './SearchFilterModal';
-
-const ICON_MAP: Record<string, React.FC<any>> = {
-  Shirt, Smartphone, Home, Car, UtensilsCrossed, Dumbbell, BookOpen, Sparkles,
-};
 
 interface SearchTopBarProps {
   searchQuery: string;
@@ -24,11 +20,18 @@ interface SearchTopBarProps {
 }
 
 const SORT_LABELS = {
-  recent: 'Récents',
-  price_asc: 'Prix ↑',
-  price_desc: 'Prix ↓',
+  recent: 'les plus récents d’abord',
+  price_asc: 'prix croissant',
+  price_desc: 'prix décroissant',
 };
 
+type Chip = { key: string; label: string; active: boolean; onPress: () => void };
+
+/**
+ * En-tête d'Explorer (maquette Explorer) : champ de recherche et bouton
+ * Filtres, puis une rangée de puces (filtres actifs d'abord, ensuite les
+ * catégories) et une ligne de résultats avec le tri.
+ */
 export const SearchTopBar: React.FC<SearchTopBarProps> = ({
   searchQuery,
   setSearchQuery,
@@ -41,189 +44,143 @@ export const SearchTopBar: React.FC<SearchTopBarProps> = ({
   filters,
   setFilters,
 }) => {
-  const accent = useAccent();
   const hasFilters = activeFiltersCount > 0;
+
+  const chips: Chip[] = [];
+  if (filters.maxPrice) {
+    chips.push({ key: 'max', label: `Moins de ${formatFCFA(Number(filters.maxPrice) || 0)}`, active: true, onPress: () => setFilters((p) => ({ ...p, maxPrice: '' })) });
+  }
+  if (filters.minPrice) {
+    chips.push({ key: 'min', label: `Plus de ${formatFCFA(Number(filters.minPrice) || 0)}`, active: true, onPress: () => setFilters((p) => ({ ...p, minPrice: '' })) });
+  }
+  if (filters.district) {
+    chips.push({ key: 'district', label: filters.district, active: true, onPress: () => setFilters((p) => ({ ...p, district: null })) });
+  }
+  if (filters.condition) {
+    const c = LISTING_CONDITIONS.find((x) => x.id === filters.condition);
+    chips.push({ key: 'cond', label: c?.shortLabel || filters.condition, active: true, onPress: () => setFilters((p) => ({ ...p, condition: null })) });
+  }
+  for (const cat of MARKET_CATEGORIES) {
+    const active = filters.category === cat.id;
+    chips.push({
+      key: cat.id,
+      label: cat.name.split(' & ')[0],
+      active,
+      onPress: () => setFilters((p) => ({ ...p, category: active ? null : cat.id })),
+    });
+  }
+  // Catégorie active en tête, juste après les autres filtres actifs.
+  chips.sort((a, b) => Number(b.active) - Number(a.active));
 
   return (
     <View style={styles.wrapper}>
-      {/* Hero gradient */}
-      <LinearGradient
-        colors={[accent[400], accent[600], accent[700]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.hero}
-      >
-        {/* Titre */}
-        <View style={styles.titleRow}>
-          <AppText variant="overline" color={accent[100]}>DALOA MARKET</AppText>
-          <AppText variant="h2" color={colors.text.inverse}>Rechercher</AppText>
-        </View>
+      <AppText variant="h2" style={styles.title}>Explorer</AppText>
 
-        {/* Barre de recherche */}
-        <View style={styles.searchCard}>
-          <Search size={15} color={accent[600]} />
+      <View style={styles.searchRow}>
+        <View style={styles.searchField}>
+          <Search size={18} color={colors.text.muted} />
           <TextInput
             value={searchQuery}
             onChangeText={setSearchQuery}
-            placeholder="iPhone, Robe, Canapé..."
+            placeholder="Chercher un article, une boutique"
             placeholderTextColor={colors.text.subtle}
             style={styles.textInput}
             returnKeyType="search"
+            accessibilityLabel="Rechercher"
           />
           {searchQuery.length > 0 && (
-            <AppPressable haptic="none" rippleBorderless onPress={() => setSearchQuery('')}>
-              <X size={14} color={colors.text.subtle} />
+            <AppPressable haptic="none" onPress={() => setSearchQuery('')} style={styles.clearBtn} accessibilityLabel="Effacer la recherche">
+              <X size={16} color={colors.text.muted} />
             </AppPressable>
           )}
         </View>
-
-        {/* Catégories rapides avec icônes */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.catScroll}
-        >
-          <AppPressable
-            haptic="selection"
-            onPress={() => setFilters((p) => ({ ...p, category: null }))}
-            style={[styles.catChip, !filters.category && { backgroundColor: colors.bg.surface }]}
-          >
-            <AppText variant="label" color={!filters.category ? accent[600] : colors.text.inverse}>
-              Tout
-            </AppText>
-          </AppPressable>
-
-          {MARKET_CATEGORIES.map((cat) => {
-            const isActive = filters.category === cat.id;
-            const IconComp = ICON_MAP[cat.iconName] ?? Tag;
-            return (
-              <AppPressable
-                key={cat.id}
-                haptic="selection"
-                onPress={() => setFilters((p) => ({ ...p, category: isActive ? null : cat.id }))}
-                style={[
-                  styles.catChip,
-                  isActive && { backgroundColor: colors.bg.surface },
-                ]}
-              >
-                <IconComp
-                  size={12}
-                  color={isActive ? cat.color : 'rgba(255,255,255,0.85)'}
-                  strokeWidth={2}
-                />
-                <AppText variant="label" color={isActive ? cat.color : colors.text.inverse}>
-                  {cat.name.split(' & ')[0].split(' ')[0]}
-                </AppText>
-              </AppPressable>
-            );
-          })}
-        </ScrollView>
-      </LinearGradient>
-
-      {/* Barre filtres + tri */}
-      <View style={styles.toolBar}>
         <AppPressable
           haptic="light"
           onPress={onOpenFilters}
-          style={[
-            styles.toolBtn,
-            hasFilters && { backgroundColor: accent[50], borderColor: accent[300] },
-          ]}
+          style={[styles.filterBtn, hasFilters && styles.filterBtnOn]}
+          accessibilityLabel={hasFilters ? `Filtres, ${activeFiltersCount} actifs` : 'Filtres'}
         >
-          <SlidersHorizontal size={13} color={hasFilters ? accent[600] : colors.grey[600]} />
-          <AppText variant="caption" color={hasFilters ? accent[600] : colors.grey[600]}>
+          <SlidersHorizontal size={18} color={hasFilters ? colors.primary[700] : colors.text.DEFAULT} />
+          <AppText variant="label" color={hasFilters ? colors.primary[700] : colors.text.DEFAULT}>
             Filtres{hasFilters ? ` (${activeFiltersCount})` : ''}
           </AppText>
         </AppPressable>
-
-        <AppPressable haptic="selection" onPress={onToggleSort} style={styles.toolBtn}>
-          <ArrowUpDown size={13} color={colors.grey[600]} />
-          <AppText variant="caption" color={colors.grey[600]}>
-            {SORT_LABELS[sortBy]}
-          </AppText>
-        </AppPressable>
-
-        <AppText variant="caption" color={colors.text.subtle} style={styles.countText}>
-          {isLoading ? '...' : `${resultCount} annonce${resultCount > 1 ? 's' : ''}`}
-        </AppText>
       </View>
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+        {chips.map((c) => (
+          <AppPressable
+            key={c.key}
+            haptic="selection"
+            onPress={c.onPress}
+            style={[styles.chip, c.active && styles.chipOn]}
+            accessibilityState={{ selected: c.active }}
+          >
+            <AppText variant="label" color={c.active ? colors.primary[700] : colors.text.body}>{c.label}</AppText>
+            {c.active && <X size={14} color={colors.primary[700]} />}
+          </AppPressable>
+        ))}
+      </ScrollView>
+
+      <AppPressable haptic="selection" onPress={onToggleSort} style={styles.resultRow} accessibilityLabel="Changer le tri">
+        <AppText variant="caption" color={colors.text.muted} style={styles.flex} numberOfLines={1}>
+          {isLoading ? 'Recherche…' : `${resultCount} résultat${resultCount > 1 ? 's' : ''} à Daloa · ${SORT_LABELS[sortBy]}`}
+        </AppText>
+        <ArrowUpDown size={14} color={colors.text.muted} />
+      </AppPressable>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  wrapper: {
-    backgroundColor: colors.bg.surface,
-  },
-  hero: {
-    paddingHorizontal: spacing[3],
-    paddingTop: spacing[3],
-    paddingBottom: spacing[3],
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
-    gap: spacing[2],
-  },
-  titleRow: {
-    gap: 1,
-  },
-  searchCard: {
+  wrapper: { paddingHorizontal: spacing[4], paddingTop: spacing[2], gap: spacing[3], backgroundColor: colors.bg.DEFAULT },
+  title: { fontSize: 24, fontFamily: typography.families.extrabold },
+  searchRow: { flexDirection: 'row', gap: spacing[2] },
+  searchField: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.bg.surface,
-    borderRadius: radii.xl,
-    paddingHorizontal: spacing[3],
-    height: 44,
     gap: spacing[2],
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    height: 48,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    backgroundColor: colors.bg.surface,
+    borderWidth: 1,
+    borderColor: colors.border.DEFAULT,
   },
   textInput: {
     flex: 1,
-    fontSize: typography.sizes.sm,
+    fontSize: 15,
     color: colors.text.DEFAULT,
     fontFamily: typography.families.medium,
     paddingVertical: 0,
   },
-  catScroll: {
+  clearBtn: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+  filterBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 6,
-    paddingVertical: 2,
-  },
-  catChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    paddingHorizontal: spacing[3],
-    paddingVertical: 6,
-    borderRadius: radii.full,
-    overflow: 'hidden',
-  },
-  toolBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing[3],
-    paddingVertical: spacing[2],
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border.subtle,
-    gap: spacing[2],
-  },
-  toolBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.grey[50],
+    height: 48,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    backgroundColor: colors.bg.surface,
     borderWidth: 1,
     borderColor: colors.border.DEFAULT,
-    paddingHorizontal: spacing[3],
-    paddingVertical: 6,
-    borderRadius: radii.md,
-    gap: 5,
-    overflow: 'hidden',
   },
-  countText: {
-    marginLeft: 'auto',
-    fontVariant: ['tabular-nums'],
+  filterBtnOn: { backgroundColor: colors.primary[50], borderColor: colors.primary[100] },
+  chips: { gap: spacing[2] },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    height: 36,
+    paddingHorizontal: 14,
+    borderRadius: 18,
+    backgroundColor: colors.bg.surface,
+    borderWidth: 1,
+    borderColor: colors.border.DEFAULT,
   },
+  chipOn: { backgroundColor: colors.primary[50], borderColor: colors.primary[100] },
+  resultRow: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32, paddingBottom: spacing[1] },
+  flex: { flex: 1 },
 });
