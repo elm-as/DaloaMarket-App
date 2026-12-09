@@ -281,7 +281,7 @@ export default function CheckoutScreen() {
                 onOperatorChange={state.setOperator}
                 isCodAllowed={state.isCodAllowed}
                 isCodBlocked={state.isBuyerCodBlocked}
-                codBlockedNotice="Le paiement à la livraison est temporairement indisponible suite à des commandes non réceptionnées. Veuillez régler par Mobile Money sécurisé."
+                codBlockedNotice="En pause sur votre compte. Payez par Mobile Money, ou touchez pour savoir pourquoi."
                 onlineDisabled={state.onlineDisabled}
                 onlineNotice={state.paymentConfig?.notice}
                 quantity={isCartMode ? 1 : quantity}

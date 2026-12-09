@@ -13,6 +13,8 @@ import { ProfileMoiHeader } from '../../src/components/profile/ProfileMoiHeader'
 import { ProfileAlertsBanner } from '../../src/components/profile/ProfileAlertsBanner';
 import { ProfileProBanner } from '../../src/components/profile/ProfileProBanner';
 import { ProfileMenuSections } from '../../src/components/profile/ProfileMenuSections';
+import { CodPausedSheet, useCodPaused } from '../../src/components/system/CodPausedSheet';
+import { CodPausedBanner } from '../../src/components/profile/CodPausedBanner';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -21,6 +23,8 @@ export default function ProfileScreen() {
   const { enableBoost } = usePhase();
   const { data: activeOrders } = useActiveOrdersCount(user?.id);
   const { data: unreadNotifications = 0 } = useUnreadNotificationsCount(user?.id);
+  const codPause = useCodPaused();
+  const [showCodPause, setShowCodPause] = useState(false);
 
   const [stats, setStats] = useState({
     activeCount: 0,
@@ -200,6 +204,9 @@ export default function ProfileScreen() {
           onOpenFavorites={() => router.push('/favorites' as any)}
           onOpenShop={() => router.push('/seller/my-listings' as any)}
         />
+
+        {codPause.paused && <CodPausedBanner onPress={() => setShowCodPause(true)} />}
+        <CodPausedSheet visible={showCodPause} onClose={() => setShowCodPause(false)} />
 
         {/* 3. Alertes proactives (GPS ou Payout manquant) */}
         <ProfileAlertsBanner

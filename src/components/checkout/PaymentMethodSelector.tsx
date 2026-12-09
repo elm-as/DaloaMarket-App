@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, StyleSheet, Image } from 'react-native';
 import { colors, radii, spacing, AppText, AppPressable, useAccent, typography } from '@daloa/ui';
 import { PRICING_CONFIG } from '@daloa/config';
 import { formatFCFA } from '@daloa/utils';
 import { CreditCard, Banknote, Store, Truck, Check } from 'lucide-react-native';
+import { CodPausedSheet } from '../system/CodPausedSheet';
 
 export type PaymentMode = 'online' | 'cod' | 'cash_at_shop';
 export type MobileMoneyOperator = 'wave' | 'orange' | 'mtn' | 'moov';
@@ -60,14 +61,17 @@ export function PaymentMethodSelector({
       ? `Frais en ligne : +${formatFCFA(estimatedOnlineFee)} (${feePercent} %)`
       : `Frais en ligne : ${feePercent} %`;
 
+  const [showPause, setShowPause] = useState(false);
+
   return (
     <View style={styles.container}>
+      <CodPausedSheet visible={showPause} onClose={() => setShowPause(false)} />
       <AppText variant="bodyStrong">Paiement</AppText>
 
       <View style={styles.modesContainer}>
         {deliveryMode === 'delivery' && (
           isCodBlocked ? (
-            <View style={[styles.modeCard, styles.disabledModeCard]}>
+            <AppPressable onPress={() => setShowPause(true)} style={[styles.modeCard, styles.disabledModeCard]} accessibilityLabel="Paiement à la livraison en pause, voir pourquoi">
               <View style={styles.cardHeader}>
                 <View style={[styles.iconBox, { backgroundColor: '#FEE2E2' }]}>
                   <Banknote size={16} color={colors.status.errorDark} />
@@ -78,15 +82,15 @@ export function PaymentMethodSelector({
                       Paiement à la livraison
                     </AppText>
                     <View style={[styles.recBadge, { backgroundColor: '#FEE2E2' }]}>
-                      <AppText variant="overline" color={colors.status.errorDark}>SUSPENDU</AppText>
+                      <AppText variant="overline" color={colors.status.errorDark}>EN PAUSE</AppText>
                     </View>
                   </View>
                   <AppText variant="caption" color={colors.status.errorDark} style={styles.descText}>
-                    {codBlockedNotice || 'Option temporairement suspendue suite à des commandes non réceptionnées.'}
+                    {codBlockedNotice || 'En pause sur votre compte. Touchez pour savoir pourquoi.'}
                   </AppText>
                 </View>
               </View>
-            </View>
+            </AppPressable>
           ) : isCodAllowed ? (
             <AppPressable
               haptic="selection"

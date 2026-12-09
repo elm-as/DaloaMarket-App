@@ -50,88 +50,52 @@ export function CheckoutStepLocation({
     <View style={styles.container}>
       {deliveryMode === 'delivery' ? (
         <>
-          {/* Section Quartier */}
-          <View style={styles.sectionCard}>
-            <AppText variant="bodyStrong">Quartier de livraison à Daloa</AppText>
-            <AppText variant="caption" color={colors.text.muted}>
-              Sélectionnez votre quartier de livraison à Daloa
-            </AppText>
-
-            <AppPressable
-              haptic="selection"
-              onPress={onOpenDistrictPicker}
-              style={styles.districtBtn}
-            >
-              <View style={[styles.pinCircle, { backgroundColor: accent[50] }]}>
-                <MapPin size={16} color={accent.DEFAULT} />
-              </View>
-              <AppText variant="bodyStrong" style={styles.flex1}>
-                {deliveryDistrict || 'Sélectionner un quartier'}
-              </AppText>
-              <ChevronDown size={18} color={colors.text.subtle} />
-            </AppPressable>
-          </View>
-
-          {/* Statut GPS obligatoire pour la livraison */}
-          <View style={[styles.gpsStatusCard, deliveryCoords ? styles.gpsCardSuccess : styles.gpsCardAlert]}>
-            <View style={[styles.gpsIconCircle, { backgroundColor: deliveryCoords ? colors.status.successLight : '#FEE2E2' }]}>
-              {deliveryCoords ? (
-                <CheckCircle2 size={18} color="#059669" />
-              ) : (
-                <AlertTriangle size={18} color="#DC2626" />
-              )}
-            </View>
-            <View style={styles.flex1}>
-              <AppText variant="bodyStrong" color={deliveryCoords ? '#065F46' : '#991B1B'}>
-                {deliveryCoords ? 'Position GPS verrouillée' : 'GPS obligatoire pour la livraison'}
-              </AppText>
-              <AppText variant="caption" color={deliveryCoords ? '#047857' : '#B91C1C'} style={{ marginTop: 2 }}>
-                {deliveryCoords
-                  ? `Coordonnées : ${deliveryCoords.latitude.toFixed(4)}, ${deliveryCoords.longitude.toFixed(4)}`
-                  : 'Activez votre GPS pour que le livreur reçoive votre position exacte.'}
-              </AppText>
-            </View>
-            {!deliveryCoords && onLocateGps && (
-              <AppPressable
-                haptic="selection"
-                onPress={onLocateGps}
-                disabled={isLocatingGps}
-                style={[styles.activateGpsBtn, { backgroundColor: accent.DEFAULT }]}
-              >
-                {isLocatingGps ? (
-                  <ActivityIndicator size="small" color="#FFF" />
-                ) : (
-                  <>
-                    <Navigation size={13} color="#FFF" />
-                    <AppText variant="caption" color="#FFF" style={styles.activateGpsText}>
-                      Activer
-                    </AppText>
-                  </>
-                )}
-              </AppPressable>
-            )}
-          </View>
-
-          {/* Carte interactive Leaflet */}
-          <View style={styles.sectionCard}>
+          {/* Maquette « Adresse de livraison » : la carte d'abord, puis le quartier, le repère et le téléphone. */}
+          <View style={styles.mapCard}>
             <DeliveryLocationMap
               latitude={deliveryCoords?.latitude ?? null}
               longitude={deliveryCoords?.longitude ?? null}
               sellerCoords={sellerCoords}
               onChangeLocation={onDeliveryCoordsChange}
             />
+            <View style={styles.mapFoot}>
+              <AppText variant="caption" color={deliveryCoords ? colors.text.muted : colors.status.errorDark} style={styles.flex1}>
+                {deliveryCoords ? 'Déplacez le repère si besoin : le livreur vient à ce point.' : 'Placez le repère sur votre maison, ou utilisez votre position.'}
+              </AppText>
+              {onLocateGps && (
+                <AppPressable
+                  haptic="selection"
+                  onPress={onLocateGps}
+                  disabled={isLocatingGps}
+                  style={styles.myPosBtn}
+                  accessibilityLabel="Utiliser ma position"
+                >
+                  {isLocatingGps ? (
+                    <ActivityIndicator size="small" color={colors.primary[700]} />
+                  ) : (
+                    <Navigation size={15} color={colors.primary[700]} />
+                  )}
+                  <AppText variant="label" color={colors.primary[700]}>Ma position</AppText>
+                </AppPressable>
+              )}
+            </View>
           </View>
 
-          {/* Précisions d'adresse */}
-          <View style={styles.sectionCard}>
-            <Input
-              label="Précisions d'adresse & Repère *"
-              placeholder="Ex: Près de la pharmacie, portail vert..."
-              value={deliveryAddress}
-              onChangeText={onDeliveryAddressChange}
-              helperText="Indiquez un point de repère facilement identifiable par le coursier."
-            />
-          </View>
+          <AppText variant="title" style={styles.question}>Où livrer ?</AppText>
+          <AppPressable haptic="selection" onPress={onOpenDistrictPicker} style={styles.districtBtn} accessibilityLabel="Choisir le quartier">
+            <MapPin size={18} color={colors.primary[700]} />
+            <AppText variant="bodyStrong" style={styles.flex1}>
+              {deliveryDistrict || 'Choisir le quartier'}
+            </AppText>
+            <ChevronDown size={18} color={colors.text.subtle} />
+          </AppPressable>
+
+          <Input
+            label="Repère pour le livreur"
+            placeholder="Ex : portail bleu, après la pharmacie"
+            value={deliveryAddress}
+            onChangeText={onDeliveryAddressChange}
+          />
         </>
       ) : isDigital ? (
         /* Section Envoi numérique en privé */
@@ -196,16 +160,14 @@ export function CheckoutStepLocation({
       )}
 
       {/* Numéro de contact */}
-      <View style={styles.sectionCard}>
-        <Input
-          label="Numéro de contact (Mobile Money) *"
-          placeholder="Ex: 07 00 00 00 00"
-          value={buyerPhone}
-          onChangeText={onBuyerPhoneChange}
-          keyboardType="phone-pad"
-          helperText="Nécessaire pour que le livreur ou le vendeur puisse vous contacter."
-        />
-      </View>
+      <Input
+        label="Téléphone joignable"
+        placeholder="Ex : 07 00 00 00 00"
+        value={buyerPhone}
+        onChangeText={onBuyerPhoneChange}
+        keyboardType="phone-pad"
+        helperText={deliveryMode === 'delivery' ? 'Le livreur vous appelle à ce numéro.' : 'La boutique vous appelle à ce numéro.'}
+      />
 
       {/* Boutons de navigation */}
       <View style={styles.navRow}>
@@ -221,10 +183,9 @@ export function CheckoutStepLocation({
           style={styles.backBtn}
         />
         <Button
-          title="Vers le règlement"
-          variant="primary"
+          title={deliveryMode === 'delivery' ? 'Utiliser cette adresse' : 'Continuer'}
+          variant="market"
           size="lg"
-          rightIcon={<ArrowRight size={16} color={colors.text.inverse} />}
           onPress={() => {
             Haptics.lightImpact();
             onNext();
@@ -237,6 +198,10 @@ export function CheckoutStepLocation({
 }
 
 const styles = StyleSheet.create({
+  mapCard: { borderRadius: 18, overflow: 'hidden', backgroundColor: colors.bg.surface, borderWidth: 1, borderColor: colors.border.subtle },
+  mapFoot: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
+  myPosBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 12, borderRadius: 12, backgroundColor: colors.primary[50] },
+  question: { fontSize: 20, fontFamily: typography.families.extrabold, marginTop: spacing[1] },
   container: {
     gap: spacing[3],
   },
@@ -251,7 +216,8 @@ const styles = StyleSheet.create({
   districtBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.bg.subtle,
+    minHeight: 52,
+    backgroundColor: colors.bg.surface,
     borderWidth: 1,
     borderColor: colors.border.DEFAULT,
     borderRadius: radii.lg,
