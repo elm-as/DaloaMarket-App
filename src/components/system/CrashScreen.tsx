@@ -19,19 +19,19 @@ export const CrashScreen: React.FC<CrashScreenProps> = ({ onRetry }) => (
       <AlertTriangle size={34} color={colors.primary[600]} strokeWidth={2} />
     </View>
     <AppText variant="h2" center>
-      Cet écran a eu un souci
+      Cette page a eu un souci
     </AppText>
     <AppText variant="body" color={colors.text.muted} center style={styles.message}>
-      Votre panier et vos commandes sont en sécurité. Réessayez pour continuer.
+      Votre panier, vos commandes et votre argent sont en sécurité. Rechargez, ça repart en général.
     </AppText>
-    <Button title="Réessayer" variant="primary" size="md" onPress={onRetry} style={styles.button} />
+    <Button title="Recharger" variant="primary" size="md" onPress={onRetry} style={styles.button} />
     <Pressable
       onPress={() => openSupport("Bonjour, un écran de l'app DaloaMarket ne s'affiche pas.")}
       hitSlop={8}
       accessibilityRole="link"
     >
       <AppText variant="caption" color={colors.text.muted} style={styles.link}>
-        Le problème continue ? Écrire au support
+        Ça recommence ? Écrire au support
       </AppText>
     </Pressable>
   </View>

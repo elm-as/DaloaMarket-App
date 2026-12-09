@@ -29,17 +29,20 @@ export const MaintenanceScreen: React.FC<MaintenanceScreenProps> = ({ message, e
       </View>
 
       <AppText variant="h2" center style={styles.title}>
-        Maintenance en cours
+        On fait une petite pause
       </AppText>
       <AppText variant="body" color={colors.text.muted} center style={styles.message}>
         {message}
+      </AppText>
+      <AppText variant="body" color={colors.text.body} center style={styles.message}>
+        Vos commandes en cours continuent : les livreurs roulent toujours.
       </AppText>
 
       {reopeningLabel && (
         <View style={styles.reopenRow}>
           <Clock size={14} color={accent[700]} />
           <AppText variant="caption" color={accent[700]}>
-            Réouverture prévue : {reopeningLabel}
+            DaloaMarket revient vers {reopeningLabel}
           </AppText>
         </View>
       )}

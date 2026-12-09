@@ -39,12 +39,20 @@ import { getRecommendationsForUser, getTrendingRecommendations } from '../../src
 import { userBehaviorService } from '../../src/services/userBehaviorService';
 
 import { useScreenTop } from '../../src/hooks/useScreenTop';
+import { WelcomeSheet, usePreferredDistrict } from '../../src/components/system/WelcomeSheet';
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const screenTop = useScreenTop();
   const router = useRouter();
   const { user, profile } = useAuth();
-  const district: string = (profile as any)?.district ? `${(profile as any).district}, Daloa` : 'Daloa';
+  const storedDistrict = usePreferredDistrict();
+  const [pickedDistrict, setPickedDistrict] = useState<string | null>(null);
+  const guestDistrict = pickedDistrict || storedDistrict;
+  const district: string = (profile as any)?.district
+    ? `${(profile as any).district}, Daloa`
+    : guestDistrict
+    ? `${guestDistrict}, Daloa`
+    : 'Daloa';
   const { itemCount, addToCart, updateQuantity, setListingVariants, items } = useCart();
   const { isFavorited, toggleFavorite } = useFavorites();
   /* Achats en cours + ventes à traiter : l'icône « Mes commandes » n'indiquait
@@ -257,6 +265,7 @@ export default function HomeScreen() {
 
   return (
     <View style={[styles.rootContainer, { paddingTop: insets.top }]}>
+      <WelcomeSheet enabled={!user} onDistrict={setPickedDistrict} />
       {/* En-tête (maquette Accueil) : où l'on est livré, commandes, panier, puis la recherche */}
       <View style={[styles.appBar, { paddingTop: screenTop - insets.top }]}>
         <View style={styles.topRow}>

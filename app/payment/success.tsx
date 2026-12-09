@@ -123,11 +123,23 @@ export default function PaymentSuccessScreen() {
               <ActivityIndicator size="large" color={accent.DEFAULT} />
             </View>
             <AppText variant="title" style={styles.title}>
-              Validation de votre paiement
+              Validez le paiement sur votre téléphone
             </AppText>
             <AppText variant="body" color={colors.text.subtle} style={styles.description}>
               {statusMessage}
             </AppText>
+            <View style={styles.checklist}>
+              {[
+                'Un message de votre opérateur arrive sur votre téléphone',
+                'Tapez votre code secret pour accepter',
+                'Revenez ici : on confirme tout seul',
+              ].map((line, i) => (
+                <View key={line} style={styles.checkRow}>
+                  <AppText variant="caption" color={colors.primary[700]} style={styles.checklistTitle}>{i + 1}</AppText>
+                  <AppText variant="caption" color={colors.text.body} style={styles.checkText}>{line}</AppText>
+                </View>
+              ))}
+            </View>
           </>
         )}
 
@@ -137,7 +149,7 @@ export default function PaymentSuccessScreen() {
               <CheckCircle2 size={48} color={colors.status.successDark} />
             </View>
             <AppText variant="title" style={styles.title}>
-              Paiement confirmé !
+              Paiement confirmé
             </AppText>
             <AppText variant="body" color={colors.text.subtle} style={styles.description}>
               {statusMessage}
@@ -184,10 +196,10 @@ export default function PaymentSuccessScreen() {
               <AlertTriangle size={48} color={colors.status.error} />
             </View>
             <AppText variant="title" style={styles.title}>
-              Vérification incomplète
+              Paiement non confirmé
             </AppText>
             <AppText variant="body" color={colors.text.subtle} style={styles.description}>
-              {statusMessage}
+              {statusMessage} Votre commande est gardée.
             </AppText>
             <View style={styles.checklist}>
               <AppText variant="caption" style={styles.checklistTitle}>À vérifier</AppText>
