@@ -15,6 +15,7 @@ import {
   Shield,
   Sparkles,
   Truck,
+  UserPlus,
   Wallet,
   Zap,
 } from 'lucide-react-native';
@@ -70,7 +71,7 @@ export const ProfileMenuSections: React.FC<ProfileMenuSectionsProps> = (p) => {
     { label: 'Envoyer un colis', value: 'Express', icon: Bike, onPress: p.onOpenExpress },
     { label: 'Mon quartier', value: p.district || 'À choisir', icon: MapPin, onPress: p.onOpenAddress },
     { label: 'Paramètres', icon: Settings, onPress: p.onOpenAccountSettings },
-    { label: 'Devenir livreur', value: 'DaloaDelivery', icon: Bike, onPress: p.onJoinDelivery },
+    { label: 'Devenir livreur', value: 'DaloaDelivery', icon: UserPlus, onPress: p.onJoinDelivery },
   ];
 
   const help: Row[] = [

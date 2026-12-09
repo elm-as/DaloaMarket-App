@@ -42,6 +42,7 @@ import { OrderTrackingSections, OrderItemsListCard } from '../../src/components/
 import { orderTrackingStyles as styles } from '../../src/components/orders/orderTrackingStyles';
 import { JustOrderedBanner } from '../../src/components/orders/JustOrderedBanner';
 import { BuyerTrackingView } from '../../src/components/tracking/BuyerTrackingView';
+import { SellerOrderView } from '../../src/components/tracking/SellerOrderView';
 
 import { useScreenTop } from '../../src/hooks/useScreenTop';
 /** Motifs les plus fréquents : un tap suffit, le détail reste facultatif. */
@@ -395,6 +396,31 @@ export default function OrderTrackingScreen() {
   );
 
   // Acheteur, commande en cours : nouveau suivi (carte + feuille).
+  if (isSeller && !isExpress && !isDelivered && !isClosed) {
+    return (
+      <>
+        <SellerOrderView
+          order={order}
+          driver={driver as any}
+          pickupOtp={pickupOtp}
+          isSellerActing={isSellerActing}
+          enteredPickupOtp={enteredPickupOtp}
+          onPickupOtpChange={setEnteredPickupOtp}
+          onBack={() => router.back()}
+          onConfirmAvailability={handleConfirmAvailability}
+          onCancelUnavailable={handleCancelUnavailable}
+          onDispatchCod={handleDispatchCod}
+          onConfirmCodHandover={handleConfirmCodHandover}
+          onCompletePickup={handleCompletePickup}
+          onOpenCodRefusal={() => setIsCodRefusalOpen(true)}
+        >
+          <OrderItemsListCard orderItems={(order as any).order_items} />
+        </SellerOrderView>
+        <CodRefusalSellerModal visible={isCodRefusalOpen} onClose={() => setIsCodRefusalOpen(false)} onSubmit={handleSellerCodRefusal} loading={isReportingRefusal} />
+      </>
+    );
+  }
+
   if (!isSeller && !isExpress && !isDelivered && !isClosed) {
     return (
       <>
