@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { View, ScrollView, StyleSheet, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
-  ArrowLeft, Bell, BellRing, Bike, CheckCircle2, Info, MessageCircle, Store, Tag,
+  ArrowLeft, Bell, BellRing, Bike, CheckCircle2, Info, MessageCircle, PackageCheck, Store, Tag,
 } from 'lucide-react-native';
 import { colors, spacing, typography, AppText, AppPressable, EmptyState, Skeleton } from '@daloa/ui';
 import { useNotifications, useMarkNotificationsRead, UserNotification, UserNotificationKind } from '@daloa/api';
@@ -19,6 +19,7 @@ const KIND_STYLE: Record<UserNotificationKind, { icon: any; bg: string; fg: stri
   price_drop: { icon: Tag, bg: '#E5F0FF', fg: '#0066CC' },
   shop_listing: { icon: Store, bg: '#FFF4E6', fg: '#E65100' },
   search_alert: { icon: BellRing, bg: '#FFF4E6', fg: '#E65100' },
+  restock: { icon: PackageCheck, bg: '#ECFDF5', fg: '#047857' },
   system: { icon: Info, bg: colors.bg.subtle, fg: colors.text.body },
 };
 

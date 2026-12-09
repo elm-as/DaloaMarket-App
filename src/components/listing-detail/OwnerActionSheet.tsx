@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { Edit3, CheckCircle2, RotateCcw, Trash2, ExternalLink, Zap } from 'lucide-react-native';
+import { Edit3, CheckCircle2, RotateCcw, Trash2, ExternalLink, Zap, Boxes } from 'lucide-react-native';
+import { BOOST_CREDIT_OPTIONS } from '@daloa/config';
 import { BottomSheet, ConfirmDialog, AppText, AppPressable, colors, radii, spacing, useAccent, showAlert } from '@daloa/ui';
 import { formatFCFA, Haptics } from '@daloa/utils';
 import { supabase, listingsService } from '@daloa/api';
+import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
 import { usePhase } from '../../context/PhaseContext';
 import { RestockSheet, type RestockVariant } from '../seller/RestockSheet';
@@ -18,6 +20,7 @@ export interface OwnerActionListing {
   status?: string;
   photos?: string[];
   variants?: RestockVariant[] | null;
+  stock?: number | null;
 }
 
 interface OwnerActionSheetProps {
@@ -45,9 +48,18 @@ export const OwnerActionSheet: React.FC<OwnerActionSheetProps> = ({
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [showRestock, setShowRestock] = useState(false);
+  const [restockMode, setRestockMode] = useState<'relist' | 'manage'>('relist');
   const [showBoost, setShowBoost] = useState(false);
   const [credits, setCredits] = useState<number | null>(null);
   const [isBoosting, setIsBoosting] = useState(false);
+  const { data: ownerStats } = useQuery({
+    queryKey: ['listing_owner_stats', listing?.id],
+    enabled: visible && !!listing?.id,
+    queryFn: async () => {
+      const { data } = await (supabase as any).rpc('listing_owner_stats', { p_listing: listing!.id });
+      return (data ?? null) as { views: number; favorites: number } | null;
+    },
+  });
 
   if (!listing) return null;
 
@@ -63,6 +75,7 @@ export const OwnerActionSheet: React.FC<OwnerActionSheetProps> = ({
 
   const handleToggleStatus = async () => {
     if (isInactive) {
+      setRestockMode('relist');
       setShowRestock(true);
       return;
     }
@@ -146,7 +159,7 @@ export const OwnerActionSheet: React.FC<OwnerActionSheetProps> = ({
 
   return (
     <>
-      <BottomSheet visible={visible} onClose={onClose} title="Gérer votre annonce">
+      <BottomSheet visible={visible} onClose={onClose} title="Actions sur l’annonce">
         <View style={styles.container}>
           <View style={styles.listingHeader}>
             {photoUri ? (
@@ -160,6 +173,13 @@ export const OwnerActionSheet: React.FC<OwnerActionSheetProps> = ({
               </AppText>
               <AppText variant="label" color={accent[600]} style={styles.price} numberOfLines={1}>
                 {formatFCFA(listing.price)}
+              </AppText>
+              <AppText variant="caption" color={colors.text.muted} numberOfLines={1}>
+                {[
+                  isSold ? 'Vendue' : isDeleted ? 'Retirée' : 'En ligne',
+                  ownerStats ? `${ownerStats.views} vue${ownerStats.views > 1 ? 's' : ''}` : null,
+                  ownerStats ? `${ownerStats.favorites} favori${ownerStats.favorites > 1 ? 's' : ''}` : null,
+                ].filter(Boolean).join(' · ')}
               </AppText>
             </View>
           </View>
@@ -215,6 +235,29 @@ export const OwnerActionSheet: React.FC<OwnerActionSheetProps> = ({
               </View>
             </AppPressable>
 
+            {!isInactive && (
+              <AppPressable
+                onPress={() => {
+                  setRestockMode('manage');
+                  setShowRestock(true);
+                }}
+                style={styles.actionRow}
+                rippleColor="rgba(0,0,0,0.06)"
+                accessibilityRole="button"
+                accessibilityLabel="Gérer le stock"
+              >
+                <View style={[styles.iconBox, { backgroundColor: colors.secondary[50] }]}>
+                  <Boxes size={18} color={colors.secondary.DEFAULT} />
+                </View>
+                <View style={styles.actionTextWrap}>
+                  <AppText variant="bodyStrong">Gérer le stock</AppText>
+                  <AppText variant="caption" color={colors.text.muted}>
+                    {listing.variants?.length ? 'Quantité par option, et qui attend un retour' : 'Quantité disponible'}
+                  </AppText>
+                </View>
+              </AppPressable>
+            )}
+
             {enableBoost && !isInactive ? (
               <AppPressable
                 onPress={handleOpenBoost}
@@ -229,7 +272,7 @@ export const OwnerActionSheet: React.FC<OwnerActionSheetProps> = ({
                 <View style={styles.actionTextWrap}>
                   <AppText variant="bodyStrong">Booster l'annonce</AppText>
                   <AppText variant="caption" color={colors.text.muted}>
-                    Dès 100 FCFA (24h, 2j ou 7j en priorité)
+                    {BOOST_CREDIT_OPTIONS[0].credits} à {BOOST_CREDIT_OPTIONS[BOOST_CREDIT_OPTIONS.length - 1].credits} crédits, en tête des résultats
                   </AppText>
                 </View>
               </AppPressable>
@@ -294,6 +337,9 @@ export const OwnerActionSheet: React.FC<OwnerActionSheetProps> = ({
         visible={showRestock}
         listingTitle={listing.title}
         variants={listing.variants}
+        mode={restockMode}
+        listingId={listing.id}
+        currentStock={listing.stock}
         isLoading={isUpdatingStatus}
         onConfirm={handleRestock}
         onCancel={() => setShowRestock(false)}

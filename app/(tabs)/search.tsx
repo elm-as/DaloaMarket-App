@@ -302,6 +302,7 @@ export default function SearchScreen() {
       {/* Sheet de sélection multi-options / multi-quantités */}
       {activeVariantListing && (
         <VariantPickerSheet
+          listingId={activeVariantListing.id}
           visible={Boolean(activeVariantListing)}
           onClose={() => setActiveVariantListing(null)}
           variants={activeVariantListing.variants || []}

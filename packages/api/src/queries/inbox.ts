@@ -121,3 +121,36 @@ export function formatResponseTime(minutes?: number | null): string | null {
   if (minutes < 6 * 60) return `répond en ${Math.round(minutes / 60)} h`;
   return 'répond dans la journée';
 }
+
+/** « Me prévenir quand c'est de retour » sur une annonce ou une option épuisée. */
+export function useStockWaitlist(userId?: string | null, listingId?: string | null) {
+  const queryClient = useQueryClient();
+  const key = ['stock_waitlist', userId, listingId];
+  const mine = useQuery({
+    queryKey: key,
+    queryFn: () => inboxService.myWaitlist(userId!, listingId!),
+    enabled: !!userId && !!listingId,
+  });
+  const toggle = useMutation({
+    mutationFn: (p: { variantKey: string; label?: string | null; on: boolean }) =>
+      inboxService.setWaiting(userId!, listingId!, p.variantKey, p.label ?? null, p.on),
+    onMutate: (p) => {
+      queryClient.setQueryData(key, (prev: string[] | undefined) => {
+        const set = new Set(prev ?? []);
+        if (p.on) set.add(p.variantKey);
+        else set.delete(p.variantKey);
+        return Array.from(set);
+      });
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+  });
+  return { waiting: mine.data ?? [], toggle };
+}
+
+export function useWaitlistCounts(listingId?: string | null, enabled = true) {
+  return useQuery({
+    queryKey: ['stock_waitlist_counts', listingId],
+    queryFn: () => inboxService.waitlistCounts(listingId!),
+    enabled: !!listingId && enabled,
+  });
+}

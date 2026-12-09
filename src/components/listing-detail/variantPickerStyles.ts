@@ -162,6 +162,8 @@ export const variantPickerStyles = StyleSheet.create({
   qtyText: {
     fontVariant: ['tabular-nums'],
   },
+  notifyBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36, paddingHorizontal: 10, backgroundColor: colors.primary[50] },
+  notifyBtnOn: { backgroundColor: colors.status.successLight },
   outBadge: {
     paddingHorizontal: 8,
     paddingVertical: 4,

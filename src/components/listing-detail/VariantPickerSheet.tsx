@@ -9,11 +9,14 @@ import {
   Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { X, Plus, Minus, ShoppingCart, Check } from 'lucide-react-native';
+import { X, Plus, Minus, ShoppingCart, Check, BellPlus } from 'lucide-react-native';
 import { AppText, AppPressable, colors, spacing, useAccent } from '@daloa/ui';
 import { formatFCFA, Haptics } from '@daloa/utils';
 import { ListingVariant } from '@daloa/types';
 import { variantPickerStyles as styles } from './variantPickerStyles';
+import { useRouter } from 'expo-router';
+import { useStockWaitlist } from '@daloa/api';
+import { useAuth } from '../../context/AuthContext';
 
 const FALLBACK =
   'https://images.pexels.com/photos/4386321/pexels-photo-4386321.jpeg?auto=compress&cs=tinysrgb&w=120';
@@ -32,6 +35,8 @@ interface VariantPickerSheetProps {
   basePrice: number;
   /** Mode du sélecteur : ajout panier ou achat direct */
   intent?: 'cart' | 'buyNow';
+  /** Pour « Me prévenir » sur une option épuisée. */
+  listingId?: string;
   /** Quantités déjà au panier pour pré-remplissage { variantId: qty } */
   initialQuantities?: Record<string, number>;
   /** Sélection multi-options avec quantités individuelles */
@@ -51,7 +56,11 @@ export const VariantPickerSheet: React.FC<VariantPickerSheetProps> = ({
   initialQuantities,
   onConfirmQuantities,
   onConfirm,
+  listingId,
 }) => {
+  const router = useRouter();
+  const { user } = useAuth();
+  const waitlist = useStockWaitlist(user?.id, listingId);
   const isBuyNow = intent === 'buyNow';
   const insets = useSafeAreaInsets();
   const accent = useAccent();
@@ -294,11 +303,37 @@ export const VariantPickerSheet: React.FC<VariantPickerSheetProps> = ({
                     </AppPressable>
                   </View>
                 ) : (
-                  <View style={styles.outBadge}>
-                    <AppText variant="caption" color={colors.text.subtle}>
-                      Indisponible
-                    </AppText>
-                  </View>
+                  listingId ? (
+                    (() => {
+                      const key = v.id ?? String(variants.indexOf(v));
+                      const on = waitlist.waiting.includes(key);
+                      return (
+                        <AppPressable
+                          onPress={() => {
+                            if (!user) {
+                              onClose();
+                              router.push({ pathname: '/auth/login', params: { returnTo: `/listing/${listingId}` } } as any);
+                              return;
+                            }
+                            waitlist.toggle.mutate({ variantKey: key, label: v.label, on: !on });
+                          }}
+                          style={[styles.outBadge, styles.notifyBtn, on && styles.notifyBtnOn]}
+                          accessibilityLabel={on ? `Ne plus être prévenu pour ${v.label}` : `Me prévenir du retour de ${v.label}`}
+                        >
+                          {on ? <Check size={14} color={colors.status.successDark} /> : <BellPlus size={14} color={accent[700]} />}
+                          <AppText variant="caption" color={on ? colors.status.successDark : accent[700]}>
+                            {on ? 'Prévenu' : 'Me prévenir'}
+                          </AppText>
+                        </AppPressable>
+                      );
+                    })()
+                  ) : (
+                    <View style={styles.outBadge}>
+                      <AppText variant="caption" color={colors.text.subtle}>
+                        Indisponible
+                      </AppText>
+                    </View>
+                  )
                 )}
               </View>
             );

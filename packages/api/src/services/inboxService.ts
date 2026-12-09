@@ -14,6 +14,7 @@ export type UserNotificationKind =
   | 'price_drop'
   | 'shop_listing'
   | 'search_alert'
+  | 'restock'
   | 'system';
 
 export interface UserNotification {
@@ -107,6 +108,42 @@ export const inboxService = {
     const { data, error } = await db.rpc('seller_public_stats', { p_seller: sellerId });
     if (error) throw error;
     return { sales: Number(data?.sales ?? 0), responseMinutes: data?.response_minutes ?? null };
+  },
+
+  /** Clés des options pour lesquelles on attend un retour ('' = annonce entière). */
+  async myWaitlist(userId: string, listingId: string): Promise<string[]> {
+    const { data, error } = await db
+      .from('stock_waitlist')
+      .select('variant_key')
+      .eq('user_id', userId)
+      .eq('listing_id', listingId);
+    if (error) throw error;
+    return (data ?? []).map((r: any) => r.variant_key as string);
+  },
+
+  async setWaiting(userId: string, listingId: string, variantKey: string, label: string | null, on: boolean): Promise<void> {
+    if (on) {
+      const { error } = await db.from('stock_waitlist').upsert(
+        { user_id: userId, listing_id: listingId, variant_key: variantKey, variant_label: label },
+        { onConflict: 'user_id,listing_id,variant_key', ignoreDuplicates: true }
+      );
+      if (error) throw error;
+    } else {
+      const { error } = await db
+        .from('stock_waitlist')
+        .delete()
+        .eq('user_id', userId)
+        .eq('listing_id', listingId)
+        .eq('variant_key', variantKey);
+      if (error) throw error;
+    }
+  },
+
+  /** Pour le vendeur : nombre de personnes qui attendent, par option. */
+  async waitlistCounts(listingId: string): Promise<Record<string, number>> {
+    const { data, error } = await db.rpc('listing_waitlist_counts', { p_listing: listingId });
+    if (error) throw error;
+    return (data ?? {}) as Record<string, number>;
   },
 
   async listAlerts(userId: string): Promise<SearchAlert[]> {

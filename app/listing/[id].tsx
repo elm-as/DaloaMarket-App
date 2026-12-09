@@ -14,6 +14,7 @@ import { Tag, MapPin, Truck, Check, Home, ChevronLeft } from 'lucide-react-nativ
 import { formatFCFA, formatRelativeTime, Haptics, getListingPriceRange, getUnavailabilityReason, buildListingShareUrl, resolveSellerPoint, resolveBuyerPoint, straightDistanceKm } from '@daloa/utils';
 import { calculateDeliveryFee, DELIVERY_DISTANCE_RULE } from '@daloa/config';
 import { usePreferredDistrict } from '../../src/components/system/WelcomeSheet';
+import { useStockWaitlist } from '@daloa/api';
 import { ListingPhotosGallery } from '../../src/components/listing-detail/ListingPhotosGallery';
 import { ListingSellerBox } from '../../src/components/listing-detail/ListingSellerBox';
 import { ListingStickyFooter } from '../../src/components/listing-detail/ListingStickyFooter';
@@ -51,6 +52,7 @@ export default function ListingDetailScreen() {
   const { isFavorited, toggleFavorite } = useFavorites();
   const { user, isAuthenticated, profile } = useAuth();
   const preferredDistrict = usePreferredDistrict();
+  const restockWait = useStockWaitlist(user?.id, typeof id === 'string' ? id : undefined);
   const { width: screenWidth } = useResponsive();
 
   const [selectedVariant, setSelectedVariant] = useState<ListingVariant | null>(null);
@@ -504,6 +506,25 @@ export default function ListingDetailScreen() {
                   ? "Cette annonce n'est plus disponible à l'achat sur le marché."
                   : 'Le vendeur est momentanément en rupture de stock sur cet article.'}
               </AppText>
+              {unavailableReason !== 'sold' && !isOwner && (
+                <AppPressable
+                  haptic="medium"
+                  onPress={() => {
+                    if (!user) {
+                      router.push({ pathname: '/auth/login', params: { returnTo: `/listing/${listing.id}` } } as any);
+                      return;
+                    }
+                    restockWait.toggle.mutate({ variantKey: '', on: !restockWait.waiting.includes('') });
+                  }}
+                  style={[styles.bannerBrowseBtn, { backgroundColor: restockWait.waiting.includes('') ? colors.status.successLight : accent[50] }]}
+                  accessibilityRole="button"
+                  accessibilityLabel={restockWait.waiting.includes('') ? 'Ne plus être prévenu du retour' : 'Me prévenir du retour en stock'}
+                >
+                  <AppText variant="label" color={restockWait.waiting.includes('') ? colors.status.successDark : accent[700]}>
+                    {restockWait.waiting.includes('') ? 'On vous prévient dès le retour' : 'Me prévenir du retour'}
+                  </AppText>
+                </AppPressable>
+              )}
               <AppPressable
                 haptic="medium"
                 onPress={handleGoHome}
@@ -656,6 +677,7 @@ export default function ListingDetailScreen() {
       {/* Picker variantes */}
       {hasVariants && (
         <VariantPickerSheet
+          listingId={listing.id}
           visible={showVariantPicker}
           onClose={() => {
             setShowVariantPicker(false);

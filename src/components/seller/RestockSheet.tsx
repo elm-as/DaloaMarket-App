@@ -11,6 +11,7 @@ import {
   BottomSheet,
   Button,
 } from '@daloa/ui';
+import { useWaitlistCounts } from '@daloa/api';
 
 /**
  * Demande la quantité remise en stock avant de réactiver une annonce.
@@ -28,7 +29,7 @@ export interface RestockVariant {
   stock?: number | null;
 }
 
-/** Clé de stock d'une variante — doit rester alignée sur `markListingAsActive`. */
+/** Clé de stock d'une variante, alignée sur `markListingAsActive` et sur stock_waitlist. */
 const variantKey = (variant: RestockVariant, index: number): string =>
   variant.id ?? String(index);
 
@@ -41,6 +42,12 @@ interface RestockSheetProps {
   onCancel: () => void;
   /** `variantStocks` n'est fourni que pour une annonce à variantes. */
   onConfirm: (stock: number, variantStocks?: Record<string, number>) => void;
+  /** « manage » : annonce en ligne, on ajuste le stock (maquette Stock). */
+  mode?: 'relist' | 'manage';
+  /** Pour afficher combien de personnes attendent chaque option. */
+  listingId?: string;
+  /** Stock actuel d'une annonce sans option. */
+  currentStock?: number | null;
 }
 
 const MAX_STOCK = 999;
@@ -84,7 +91,12 @@ export const RestockSheet: React.FC<RestockSheetProps> = ({
   isLoading = false,
   onCancel,
   onConfirm,
+  mode = 'relist',
+  listingId,
+  currentStock,
 }) => {
+  const { data: waiting = {} } = useWaitlistCounts(listingId, visible);
+  const totalWaiting = Object.values(waiting).reduce((a, b) => a + b, 0);
   const hasVariants = Array.isArray(variants) && variants.length > 0;
 
   const [simpleStock, setSimpleStock] = React.useState(1);
@@ -93,7 +105,7 @@ export const RestockSheet: React.FC<RestockSheetProps> = ({
   // Réinitialisé à chaque ouverture : la feuille est partagée entre les annonces.
   React.useEffect(() => {
     if (!visible) return;
-    setSimpleStock(1);
+    setSimpleStock(Math.max(1, Number(currentStock) || 1));
     setVariantStocks(
       hasVariants
         ? Object.fromEntries(
@@ -101,7 +113,7 @@ export const RestockSheet: React.FC<RestockSheetProps> = ({
           )
         : {}
     );
-  }, [visible, hasVariants, variants]);
+  }, [visible, hasVariants, variants, currentStock]);
 
   const total = hasVariants
     ? Object.values(variantStocks).reduce((sum, n) => sum + n, 0)
@@ -110,7 +122,7 @@ export const RestockSheet: React.FC<RestockSheetProps> = ({
   const canConfirm = total > 0 && !isLoading;
 
   return (
-    <BottomSheet visible={visible} onClose={onCancel} title="Remettre en vente">
+    <BottomSheet visible={visible} onClose={onCancel} title={mode === 'manage' ? 'Gérer le stock' : 'Remettre en vente'}>
       <View style={styles.intro}>
         <View style={styles.introIcon}>
           <PackageCheck size={18} color={colors.primary[700]} />
@@ -121,7 +133,7 @@ export const RestockSheet: React.FC<RestockSheetProps> = ({
           </AppText>
           <AppText variant="caption" color={colors.text.muted}>
             {hasVariants
-              ? 'Indiquez ce qu’il vous reste pour chaque option.'
+              ? 'Option par option. À 0, l’option est grisée pour l’acheteur.'
               : 'Combien en avez-vous en stock ?'}
           </AppText>
         </View>
@@ -133,9 +145,14 @@ export const RestockSheet: React.FC<RestockSheetProps> = ({
             const key = variantKey(v, i);
             return (
               <View key={key} style={styles.variantRow}>
-                <AppText variant="body" style={styles.variantLabel} numberOfLines={1}>
-                  {v.label || 'Option'}
-                </AppText>
+                <View style={styles.variantLabel}>
+                  <AppText variant="body" numberOfLines={1}>{v.label || 'Option'}</AppText>
+                  {waiting[key] ? (
+                    <AppText variant="caption" color={colors.primary[700]}>
+                      {waiting[key]} personne{waiting[key] > 1 ? 's' : ''} attend{waiting[key] > 1 ? 'ent' : ''}
+                    </AppText>
+                  ) : null}
+                </View>
                 <Stepper
                   value={variantStocks[key] ?? 0}
                   onChange={(next) => setVariantStocks((prev) => ({ ...prev, [key]: next }))}
@@ -159,6 +176,12 @@ export const RestockSheet: React.FC<RestockSheetProps> = ({
         </View>
       )}
 
+      {totalWaiting > 0 && (
+        <AppText variant="caption" color={colors.primary[700]} style={styles.warning}>
+          {totalWaiting} personne{totalWaiting > 1 ? 's' : ''} attend{totalWaiting > 1 ? 'ent' : ''} un retour : elles seront prévenues dès que vous enregistrez.
+        </AppText>
+      )}
+
       {total <= 0 && (
         <AppText variant="caption" color={colors.status.errorDark} style={styles.warning}>
           Indiquez au moins une unité, sinon l’annonce restera indisponible à l’achat.
@@ -168,8 +191,8 @@ export const RestockSheet: React.FC<RestockSheetProps> = ({
       <View style={styles.actions}>
         <Button title="Annuler" variant="secondary" onPress={onCancel} style={styles.actionBtn} />
         <Button
-          title="Remettre en vente"
-          variant="primary"
+          title={mode === 'manage' ? 'Enregistrer' : 'Remettre en vente'}
+          variant="market"
           disabled={!canConfirm}
           loading={isLoading}
           onPress={() => onConfirm(total, hasVariants ? variantStocks : undefined)}
