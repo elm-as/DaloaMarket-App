@@ -85,10 +85,7 @@ export const CompleteProfileScreen: React.FC = () => {
       <View style={[styles.hero, lightHero]}>
         <View style={styles.heroTop}>
           <View style={styles.heroTitles}>
-            <AppText variant="overline" color={colors.text.muted}>
-              Dernière étape
-            </AppText>
-            <AppText variant="title" color={colors.text.DEFAULT}>
+            <AppText variant="h2" color={colors.text.DEFAULT}>
               Complétez votre profil
             </AppText>
           </View>

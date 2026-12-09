@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border.subtle,
   },
   backBtn: {
-    width: 38, height: 38, borderRadius: radii.full, backgroundColor: colors.bg.subtle,
+    width: 44, height: 44, borderRadius: 14, backgroundColor: colors.bg.subtle,
     alignItems: 'center', justifyContent: 'center',
   },
   bold: { fontFamily: typography.families.bold },

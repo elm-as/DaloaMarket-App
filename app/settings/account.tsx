@@ -119,7 +119,7 @@ export default function AccountSettingsScreen() {
         </AppPressable>
         <View style={styles.headerTitles}>
           <AppText variant="overline" color={colors.text.muted}>MON COMPTE</AppText>
-          <AppText variant="title" color={colors.text.DEFAULT}>Informations personnelles</AppText>
+          <AppText variant="h2" color={colors.text.DEFAULT}>Informations personnelles</AppText>
         </View>
       </View>
 
@@ -252,9 +252,9 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 28,
   },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.full,
+    width: 44,
+    height: 44,
+    borderRadius: 14,
     backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',

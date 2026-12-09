@@ -68,7 +68,7 @@ export default function HowItWorksScreen() {
           </AppPressable>
           <View style={styles.heroTitles}>
             <AppText variant="overline" color={colors.text.muted}>Protection Anti-Arnaque</AppText>
-            <AppText variant="title" color={colors.text.DEFAULT}>Garantie séquestre & litiges</AppText>
+            <AppText variant="h2" color={colors.text.DEFAULT}>Garantie séquestre & litiges</AppText>
           </View>
           <View style={styles.iconCircle}>
             <ShieldCheck size={18} color={colors.primary[700]} />
@@ -153,9 +153,9 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.DEFAULT },
   hero: { paddingHorizontal: spacing[3], paddingTop: spacing[2], paddingBottom: spacing[5], borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  backBtn: { width: 36, height: 36, borderRadius: radii.lg, backgroundColor: colors.bg.surface, alignItems: 'center', justifyContent: 'center' },
+  backBtn: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.bg.surface, alignItems: 'center', justifyContent: 'center' },
   heroTitles: { flex: 1, marginLeft: spacing[2] },
-  iconCircle: { width: 36, height: 36, borderRadius: radii.full, backgroundColor: colors.bg.surface, alignItems: 'center', justifyContent: 'center' },
+  iconCircle: { width: 44, height: 44, borderRadius: radii.full, backgroundColor: colors.bg.surface, alignItems: 'center', justifyContent: 'center' },
   scrollContent: { padding: spacing[4], gap: spacing[3] },
   flex1: { flex: 1 },
   gap2: { gap: spacing[2] },

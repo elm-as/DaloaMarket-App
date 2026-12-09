@@ -80,10 +80,7 @@ export default function AdminMonetisationScreen() {
             <ArrowLeft size={18} color={colors.text.DEFAULT} />
           </AppPressable>
           <View style={styles.heroTitles}>
-            <AppText variant="overline" color={colors.text.muted}>
-              Administration
-            </AppText>
-            <AppText variant="title" color={colors.text.DEFAULT}>
+            <AppText variant="h2" color={colors.text.DEFAULT}>
               Monétisation
             </AppText>
           </View>

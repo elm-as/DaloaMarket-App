@@ -90,10 +90,7 @@ export default function BecomeProScreen() {
             <ArrowLeft size={18} color={colors.text.DEFAULT} />
           </AppPressable>
           <View style={styles.heroTitles}>
-            <AppText variant="overline" color={colors.text.muted}>
-              Abonnement marchand
-            </AppText>
-            <AppText variant="title" color={colors.text.DEFAULT}>
+            <AppText variant="h2" color={colors.text.DEFAULT}>
               Vendeur Pro
             </AppText>
           </View>
@@ -203,9 +200,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.lg,
+    width: 44,
+    height: 44,
+    borderRadius: 14,
     backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
@@ -216,8 +213,8 @@ const styles = StyleSheet.create({
     marginLeft: spacing[2],
   },
   iconCircle: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: radii.full,
     backgroundColor: colors.bg.surface,
     alignItems: 'center',

@@ -41,7 +41,7 @@ export const RequirementGuardView: React.FC<RequirementGuardViewProps> = ({
         </AppPressable>
         <View style={styles.heroCenter}>
           <AppText variant="overline" color={colors.text.muted}>PRÉREQUIS VENDEUR</AppText>
-          <AppText variant="title" color={colors.text.DEFAULT}>Configuration Requise</AppText>
+          <AppText variant="h2" color={colors.text.DEFAULT}>Configuration Requise</AppText>
         </View>
       </View>
 
@@ -93,9 +93,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.full,
+    width: 44,
+    height: 44,
+    borderRadius: 14,
     backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',

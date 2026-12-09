@@ -17,6 +17,7 @@ export default function LoginScreen() {
   const accent = useAccent();
   const { login, isAuthenticated } = useAuth();
   const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
+  const fromCart = typeof returnTo === 'string' && (returnTo.includes('cart') || returnTo.includes('checkout'));
 
   const [emailOrPhone, setEmailOrPhone] = useState('');
   const [password, setPassword] = useState('');
@@ -104,10 +105,12 @@ export default function LoginScreen() {
           </View>
 
           <AppText variant="h1" color={colors.text.DEFAULT}>
-            Bon retour !
+            {fromCart ? 'Dernière étape avant de commander' : 'Content de vous revoir'}
           </AppText>
           <AppText variant="body" color={colors.text.muted}>
-            Connectez-vous à votre espace DaloaMarket
+            {fromCart
+              ? 'Votre panier est gardé. Il faut un compte pour suivre la livraison et être protégé.'
+              : 'Connectez-vous pour suivre vos commandes et vendre.'}
           </AppText>
         </View>
 
@@ -139,7 +142,7 @@ export default function LoginScreen() {
           <View style={styles.dividerRow}>
             <View style={styles.dividerLine} />
             <AppText variant="caption" color={colors.text.subtle} style={styles.dividerText}>
-              OU AVEC VOS IDENTIFIANTS
+              ou
             </AppText>
             <View style={styles.dividerLine} />
           </View>
@@ -175,7 +178,7 @@ export default function LoginScreen() {
           </AppPressable>
 
           <Button
-            title={isLoading ? 'Connexion en cours...' : 'Se connecter'}
+            title={isLoading ? 'Connexion en cours...' : fromCart ? 'Continuer vers la commande' : 'Se connecter'}
             variant="market"
             size="lg"
             onPress={handleLogin}
@@ -200,14 +203,14 @@ export default function LoginScreen() {
           <View style={styles.trustBadge}>
             <ShieldCheck size={14} color={colors.status.successDark} />
             <AppText variant="caption" color={colors.text.muted}>
-              Paiement Séquestre
+              Paiement protégé
             </AppText>
           </View>
           <View style={styles.trustDot} />
           <View style={styles.trustBadge}>
             <Truck size={14} color={accent.DEFAULT} />
             <AppText variant="caption" color={colors.text.muted}>
-              Livraison Partout à Daloa
+              Livré partout à Daloa
             </AppText>
           </View>
         </View>

@@ -98,10 +98,7 @@ export default function PacksScreen() {
             <ArrowLeft size={18} color={colors.text.DEFAULT} />
           </AppPressable>
           <View style={styles.heroTitles}>
-            <AppText variant="overline" color={colors.text.muted}>
-              VISIBILITÉ & VENTES RAPIDES
-            </AppText>
-            <AppText variant="title" color={colors.text.DEFAULT}>
+            <AppText variant="h2" color={colors.text.DEFAULT}>
               Packs de Crédits Boost
             </AppText>
           </View>
@@ -264,7 +261,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.DEFAULT },
   hero: { paddingHorizontal: spacing[4], paddingTop: spacing[3], paddingBottom: spacing[4], borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
   heroRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  backBtn: { width: 36, height: 36, borderRadius: radii.md, backgroundColor: colors.bg.surface, alignItems: 'center', justifyContent: 'center' },
+  backBtn: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.bg.surface, alignItems: 'center', justifyContent: 'center' },
   heroTitles: { flex: 1, marginLeft: spacing[3] },
   balanceBadge: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(0,0,0,0.25)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radii.full, borderWidth: 1, borderColor: colors.border.DEFAULT },
   balanceText: { fontFamily: typography.families.bold, fontVariant: ['tabular-nums'] },

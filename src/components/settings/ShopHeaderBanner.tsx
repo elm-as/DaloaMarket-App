@@ -64,32 +64,29 @@ export const ShopHeaderBanner: React.FC<ShopHeaderBannerProps> = ({
           </>
         ) : (
           <LinearGradient
-            colors={[themeColor || accent[600], '#1E293B']}
+            colors={[colors.primary[100], colors.primary[50]]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.bannerGradient}
           >
-            {/* Cercles décoratifs d'ambiance en arrière-plan */}
-            <View style={[styles.ambientCircle, { borderColor: 'rgba(255,255,255,0.08)' }]} />
-            <View style={[styles.ambientCircleSmall, { borderColor: 'rgba(255,255,255,0.06)' }]} />
 
             {uploadingBanner ? (
               <View style={styles.centerBox}>
-                <ActivityIndicator size="small" color="#fff" />
-                <AppText variant="caption" color="#fff" style={styles.btnLabel}>
+                <ActivityIndicator size="small" color={colors.primary[700]} />
+                <AppText variant="caption" color={colors.primary[700]} style={styles.btnLabel}>
                   Téléversement de votre bannière…
                 </AppText>
               </View>
             ) : (
               <View style={styles.importBannerGlassCard}>
                 <View style={styles.importIconCircle}>
-                  {isLocked ? <Lock size={15} color="#FBBF24" /> : <Camera size={16} color="#fff" />}
+                  {isLocked ? <Lock size={15} color={colors.status.warningDark} /> : <Camera size={16} color={colors.primary[700]} />}
                 </View>
                 <View style={styles.importTextWrap}>
-                  <AppText variant="label" color="#fff" style={styles.importTitle}>
+                  <AppText variant="label" color={colors.text.DEFAULT} style={styles.importTitle}>
                     {isLocked ? 'Photo de couverture réservée aux PRO' : 'Ajouter une photo de couverture'}
                   </AppText>
-                  <AppText variant="caption" color="rgba(255,255,255,0.8)" style={styles.importSub}>
+                  <AppText variant="caption" color={colors.text.body} style={styles.importSub}>
                     {isLocked ? 'Pass Vendeur Pro requis' : 'Format 16:9 · Cliquez pour importer'}
                   </AppText>
                 </View>
@@ -226,9 +223,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[2],
-    backgroundColor: 'rgba(0,0,0,0.35)',
+    backgroundColor: colors.bg.surface,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.25)',
+    borderColor: colors.primary[100],
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: radii.full,
@@ -237,7 +234,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: colors.primary[50],
     alignItems: 'center',
     justifyContent: 'center',
   },

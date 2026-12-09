@@ -211,9 +211,9 @@ const styles = StyleSheet.create({
   },
   heroRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
   backBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: radii.full,
+    width: 44,
+    height: 44,
+    borderRadius: 14,
     backgroundColor: 'rgba(0,0,0,0.18)',
     alignItems: 'center',
     justifyContent: 'center',

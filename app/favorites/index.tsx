@@ -76,10 +76,7 @@ export default function FavoritesScreen() {
             <ArrowLeft size={18} color={colors.text.DEFAULT} />
           </AppPressable>
           <View style={styles.heroTitles}>
-            <AppText variant="overline" color={colors.text.muted}>
-              Vos coups de cœur
-            </AppText>
-            <AppText variant="title" color={colors.text.DEFAULT}>
+            <AppText variant="h2" color={colors.text.DEFAULT}>
               Mes favoris
             </AppText>
           </View>
@@ -155,9 +152,9 @@ export default function FavoritesScreen() {
           ListEmptyComponent={
             <EmptyState
               icon={<Heart size={30} color={colors.primary.DEFAULT} />}
-              title="Aucun favori pour l'instant"
+              title="Rien de gardé pour l'instant"
               description="Touchez le cœur sur une annonce pour la retrouver ici."
-              actionTitle="Explorer les annonces"
+              actionTitle="Voir les nouveautés du jour"
               onActionPress={() => router.push('/(tabs)' as any)}
               actionVariant="market"
             />
@@ -186,9 +183,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.lg,
+    width: 44,
+    height: 44,
+    borderRadius: 14,
     backgroundColor: colors.bg.surface,
     alignItems: 'center',
     justifyContent: 'center',
@@ -207,8 +204,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border.DEFAULT,
   },
   iconCircle: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: radii.full,
     backgroundColor: colors.bg.surface,
     alignItems: 'center',
