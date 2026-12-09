@@ -68,7 +68,7 @@ export const ListingPhotosGallery: React.FC<ListingPhotosGalleryProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Retour"
         >
-          <ChevronLeft size={20} color={colors.text.inverse} />
+          <ChevronLeft size={20} color={colors.text.DEFAULT} />
         </AppPressable>
 
         {onGoHome && (
@@ -80,7 +80,7 @@ export const ListingPhotosGallery: React.FC<ListingPhotosGalleryProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Retour à l'accueil"
           >
-            <Home size={17} color={colors.text.inverse} />
+            <Home size={17} color={colors.text.DEFAULT} />
           </AppPressable>
         )}
       </View>
@@ -97,7 +97,7 @@ export const ListingPhotosGallery: React.FC<ListingPhotosGalleryProps> = ({
               accessibilityRole="button"
               accessibilityLabel={cartCount && cartCount > 0 ? `Panier, ${cartCount} article${cartCount > 1 ? 's' : ''}` : 'Panier'}
             >
-              <ShoppingCart size={17} color={colors.text.inverse} />
+              <ShoppingCart size={17} color={colors.text.DEFAULT} />
             </AppPressable>
             {cartCount != null && cartCount > 0 && (
               <View style={styles.cartBadge} pointerEvents="none">
@@ -115,7 +115,7 @@ export const ListingPhotosGallery: React.FC<ListingPhotosGalleryProps> = ({
           style={styles.floatBtn}
           accessibilityLabel="Partager"
         >
-          <Share2 size={16} color={colors.text.inverse} />
+          <Share2 size={16} color={colors.text.DEFAULT} />
         </AppPressable>
         <AppPressable
           onPress={onToggleFavorite}
@@ -126,7 +126,7 @@ export const ListingPhotosGallery: React.FC<ListingPhotosGalleryProps> = ({
         >
           <Heart
             size={16}
-            color={isFavorite ? colors.status.error : colors.text.inverse}
+            color={isFavorite ? colors.status.error : colors.text.DEFAULT}
             fill={isFavorite ? colors.status.error : 'transparent'}
           />
         </AppPressable>
@@ -137,7 +137,7 @@ export const ListingPhotosGallery: React.FC<ListingPhotosGalleryProps> = ({
           style={styles.floatBtn}
           accessibilityLabel="Signaler l'annonce"
         >
-          <Flag size={16} color={colors.text.inverse} />
+          <Flag size={16} color={colors.text.DEFAULT} />
         </AppPressable>
       </View>
 
@@ -168,7 +168,6 @@ export const ListingPhotosGallery: React.FC<ListingPhotosGalleryProps> = ({
   );
 };
 
-const FROSTED = 'rgba(0,0,0,0.42)';
 
 const styles = StyleSheet.create({
   galleryContainer: {
@@ -198,10 +197,15 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   floatBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: radii.xl,
-    backgroundColor: FROSTED,
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: colors.bg.surface,
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 3,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -233,8 +237,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    backgroundColor: 'rgba(0,0,0,0.35)',
+    gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: radii.full,
@@ -249,7 +252,7 @@ const styles = StyleSheet.create({
   },
   dotInactive: {
     width: 6,
-    backgroundColor: 'rgba(255,255,255,0.55)',
+    backgroundColor: colors.text.subtle,
   },
   singleBadge: {
     position: 'absolute',

@@ -11,7 +11,7 @@ import { userBehaviorService } from '../../src/services/userBehaviorService';
 import { ListingVariant } from '@daloa/types';
 import { colors, radii, spacing, Skeleton, ListingCard, AppText, AppPressable, useAccent, useResponsive, typography, showAlert } from '@daloa/ui';
 import { Tag, MapPin, Truck, Check, Home, ChevronLeft } from 'lucide-react-native';
-import { formatFCFA, Haptics, getListingPriceRange, getUnavailabilityReason, buildListingShareUrl } from '@daloa/utils';
+import { formatFCFA, formatRelativeTime, Haptics, getListingPriceRange, getUnavailabilityReason, buildListingShareUrl } from '@daloa/utils';
 import { ListingPhotosGallery } from '../../src/components/listing-detail/ListingPhotosGallery';
 import { ListingSellerBox } from '../../src/components/listing-detail/ListingSellerBox';
 import { ListingStickyFooter } from '../../src/components/listing-detail/ListingStickyFooter';
@@ -429,7 +429,7 @@ export default function ListingDetailScreen() {
 
           {/* Prix + badge réduction */}
           <View style={styles.priceRow}>
-            <AppText variant="h1" color={accent[600]} style={styles.priceText}>
+            <AppText variant="h1" color={colors.text.DEFAULT} style={styles.priceText}>
               {activePriceDisplay}
             </AppText>
             {hasDiscount && listing.original_price && !priceInfo.hasRange && (
@@ -452,29 +452,16 @@ export default function ListingDetailScreen() {
             {listing.title}
           </AppText>
 
-          {/* Chips : condition + quartier + livraison */}
-          <View style={styles.tagsRow}>
-            {conditionInfo && (
-              <View style={[styles.tag, { backgroundColor: conditionInfo.bg }]}>
-                <AppText variant="caption" color={conditionInfo.color} style={styles.tagText}>
-                  {conditionInfo.label}
-                </AppText>
-              </View>
-            )}
-            {listing.district && (
-              <View style={styles.tag}>
-                <MapPin size={12} color={colors.grey[600]} />
-                <AppText variant="caption" color={colors.grey[600]}>
-                  {listing.district}
-                </AppText>
-              </View>
-            )}
-            <View style={[styles.tag, styles.deliveryTag]}>
-              <Truck size={12} color={colors.status.successDark} />
-              <AppText variant="caption" color={colors.status.successDark}>
-                Livraison Daloa
-              </AppText>
-            </View>
+          {/* Une ligne d'infos (maquette Produit) au lieu de pastilles */}
+          <AppText variant="caption" color={colors.text.muted} style={styles.metaLine}>
+            {[conditionInfo?.label, listing.district, listing.created_at ? `publié ${formatRelativeTime(listing.created_at).toLowerCase()}` : null]
+              .filter(Boolean)
+              .join(' · ')}
+          </AppText>
+
+          {/* Le vendeur, juste sous l'article : à qui j'achète ? */}
+          <View style={styles.sellerTop}>
+            <ListingSellerBox seller={seller} isPro={isPro} listing={listing} />
           </View>
 
           {/* Signaux psychologiques : FOMO, Confiance (Satisfait ou remboursé) & Livraison Express */}
@@ -593,11 +580,6 @@ export default function ListingDetailScreen() {
             </View>
           ) : null}
 
-          {/* ④ Seller card */}
-          <AppText variant="overline" color={colors.text.muted} style={styles.sectionOverline}>
-            Le vendeur
-          </AppText>
-          <ListingSellerBox seller={seller} isPro={isPro} listing={listing} />
 
           {/* ⑤ Contrôles propriétaire */}
           {isOwner && (
@@ -718,6 +700,8 @@ export default function ListingDetailScreen() {
 // ─── styles ──────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
+  metaLine: { marginTop: 4, fontSize: 13 },
+  sellerTop: { marginTop: spacing[3] },
   container: {
     flex: 1,
     backgroundColor: colors.bg.surface,
@@ -765,6 +749,10 @@ const styles = StyleSheet.create({
   },
   priceText: {
     fontVariant: ['tabular-nums'],
+    fontSize: 26,
+    lineHeight: 32,
+    letterSpacing: -0.4,
+    fontFamily: typography.families.extrabold,
   },
   originalPrice: {
     textDecorationLine: 'line-through',
@@ -781,6 +769,8 @@ const styles = StyleSheet.create({
   },
   listingTitle: {
     marginTop: spacing[1],
+    fontSize: 17,
+    fontFamily: typography.families.semibold,
   },
   tagsRow: {
     flexDirection: 'row',
