@@ -1,19 +1,21 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowLeft, Banknote, Check, ChevronRight, MapPin, MessageCircle, Navigation, Package, PhoneCall, ShieldCheck, Store } from 'lucide-react-native';
+import { ArrowLeft, Banknote, Check, ChevronRight, MapPin, MessageCircle, Navigation, Package, PhoneCall, ShieldCheck, Store, WifiOff } from 'lucide-react-native';
 import { computeDriverEta } from '@daloa/api';
 import { AppPressable, AppText, colors, radii, spacing, typography } from '@daloa/ui';
-import { buildWhatsAppLink, formatFCFA, Haptics, isPickupMode } from '@daloa/utils';
+import { buildWhatsAppLink, formatFCFA, haversineDistance, Haptics, isPickupMode } from '@daloa/utils';
+import { getSupportWhatsAppUrl } from '@daloa/config';
 import { LiveTrackingMap } from '../maps/LiveTrackingMap';
 import { useLiveDriverLocation } from '../../hooks/useLiveDriverLocation';
 import { getBuyerTrackingState, type GroupedProgress } from './trackingState';
+import { GroupStopsSheet } from './GroupStopsSheet';
 
 import { useScreenTop } from '../../hooks/useScreenTop';
 interface BuyerTrackingViewProps {
   order: any;
-  grouped?: (GroupedProgress & { stops?: any[] }) | null;
+  grouped?: (GroupedProgress & { stops?: any[]; orders?: any[] }) | null;
   onBack: () => void;
   /** Affiche « Annuler » tant que le colis n'est pas parti. */
   onCancel?: () => void;
@@ -31,6 +33,7 @@ interface BuyerTrackingViewProps {
  */
 export function BuyerTrackingView({ order, grouped, onBack, onCancel, onReportProblem, banner, children }: BuyerTrackingViewProps) {
   const insets = useSafeAreaInsets();
+  const [showStops, setShowStops] = useState(false);
   const screenTop = useScreenTop();
   const { height } = useWindowDimensions();
   const assignment = order.delivery_assignment;
@@ -51,10 +54,52 @@ export function BuyerTrackingView({ order, grouped, onBack, onCancel, onReportPr
   });
   const eta = live.coords && home ? computeDriverEta(live.coords, home).etaMinutes : null;
 
-  const state = useMemo(
+  const baseState = useMemo(
     () => getBuyerTrackingState(order, { sellerName, driverName: driver?.name, etaMinutes: eta, grouped }),
     [order, sellerName, driver?.name, eta, grouped]
   );
+
+  // Les derniers mètres (maquettes « Tout proche », « Devant chez vous ») et
+  // le signal perdu (« Position pas à jour ») précisent l'étape « en route ».
+  const driverFirst = driver?.name?.split(' ')[0] || 'Le livreur';
+  const distanceM = live.coords && home ? Math.round(haversineDistance(live.coords, home) * 1000) : null;
+  const staleMin = live.lastUpdateMs ? Math.floor((Date.now() - live.lastUpdateMs) / 60_000) : null;
+  const isStale = baseState.phase === 'route' && live.coords != null && staleMin != null && staleMin >= 3;
+  const atDoor = baseState.phase === 'route' && !isStale && distanceM != null && distanceM <= 80;
+  const near = baseState.phase === 'route' && !isStale && !atDoor && distanceM != null && distanceM <= 500;
+  const state = useMemo(() => {
+    if (isStale) {
+      return {
+        ...baseState,
+        eyebrow: 'Position pas à jour',
+        title: `Vu il y a ${staleMin} min`,
+        sub: `${driverFirst} traverse peut-être une zone sans réseau : la livraison continue.`,
+      };
+    }
+    if (atDoor) {
+      return {
+        ...baseState,
+        eyebrow: 'Devant chez vous',
+        title: `${driverFirst} est devant chez vous`,
+        sub: isCod ? 'Vérifiez le colis, puis payez.' : 'Vérifiez le colis, puis donnez le code.',
+        done: 3,
+        partial: true,
+      };
+    }
+    if (near) {
+      return {
+        ...baseState,
+        eyebrow: 'Tout proche',
+        title: `${driverFirst} est à ${Math.max(50, Math.round(distanceM! / 50) * 50)} m`,
+        sub: isCod
+          ? `Il arrive dans 1 à 2 min. Préparez ${formatFCFA(order.total_amount)}.`
+          : 'Il arrive dans 1 à 2 min. Préparez votre code.',
+        done: 3,
+        partial: false,
+      };
+    }
+    return baseState;
+  }, [baseState, isStale, atDoor, near, staleMin, distanceM, driverFirst, isCod, order.total_amount]);
 
   const showMap = !isPickup && (state.phase === 'route' || (state.phase === 'collect' && Boolean(driver))) && Boolean(live.coords || home);
   const mapHeight = Math.round(Math.min(Math.max(height * 0.42, 260), 420));
@@ -113,6 +158,35 @@ export function BuyerTrackingView({ order, grouped, onBack, onCancel, onReportPr
 
         <Progress steps={state.steps} done={state.done} partial={state.partial} />
 
+        {atDoor && isCod && (
+          <View style={styles.card}>
+            {[
+              { t: 'Vérifiez le colis', d: 'Ouvrez-le devant le livreur si besoin.' },
+              { t: `Payez ${formatFCFA(order.total_amount)}`, d: 'En espèces, au livreur.' },
+              { t: 'Le livreur valide la remise', d: 'Vous recevez la confirmation ici.' },
+            ].map((step, i) => (
+              <View key={step.t} style={[styles.stopRow, i > 0 && styles.stopDivider]}>
+                <View style={styles.stopDot}>
+                  <AppText variant="label" color={colors.text.muted}>{i + 1}</AppText>
+                </View>
+                <View style={styles.flex}>
+                  <AppText variant="bodyStrong">{step.t}</AppText>
+                  <AppText variant="caption" color={colors.text.muted}>{step.d}</AppText>
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {isStale && (
+          <View style={styles.staleCard}>
+            <WifiOff size={18} color={colors.status.warningDark} />
+            <AppText variant="caption" color={colors.text.body} style={styles.flex}>
+              Dernière position il y a {staleMin} min. La carte se remet à jour dès que le réseau revient.
+            </AppText>
+          </View>
+        )}
+
         {/* 2. L'argent : à payer en espèces, ou bloqué en sécurité */}
         {(isCod || isCashAtShop) && (
           <View style={styles.cashCard}>
@@ -159,6 +233,12 @@ export function BuyerTrackingView({ order, grouped, onBack, onCancel, onReportPr
                 </View>
               );
             })}
+            {grouped.orders && grouped.orders.length > 1 && (
+              <AppPressable onPress={() => setShowStops(true)} style={[styles.stopRow, styles.stopDivider]} accessibilityLabel="Voir le détail par boutique">
+                <AppText variant="label" color={colors.primary[700]} style={styles.flex}>Voir le détail par boutique</AppText>
+                <ChevronRight size={16} color={colors.primary[700]} />
+              </AppPressable>
+            )}
           </View>
         )}
 
@@ -255,6 +335,15 @@ export function BuyerTrackingView({ order, grouped, onBack, onCancel, onReportPr
             <ChevronRight size={16} color={colors.text.muted} />
           </AppPressable>
         </View>
+        {isStale && staleMin != null && staleMin >= 20 && (
+          <AppPressable
+            onPress={() => Linking.openURL(getSupportWhatsAppUrl(`Bonjour, pas de nouvelles du livreur pour la commande #${order.id.slice(0, 8).toUpperCase()}.`))}
+            style={styles.footerLink}
+            accessibilityLabel="Contacter le support"
+          >
+            <AppText variant="label" color={colors.primary[700]}>Toujours rien après 20 min ? Contacter le support</AppText>
+          </AppPressable>
+        )}
         {!isPickup && order.delivery_address && !showMap && (
           <View style={styles.addressRow}>
             <MapPin size={14} color={colors.secondary.DEFAULT} />
@@ -264,6 +353,9 @@ export function BuyerTrackingView({ order, grouped, onBack, onCancel, onReportPr
           </View>
         )}
       </ScrollView>
+      {grouped?.orders && grouped.orders.length > 1 && (
+        <GroupStopsSheet visible={showStops} onClose={() => setShowStops(false)} orders={grouped.orders} stops={grouped.stops} />
+      )}
     </View>
   );
 }
@@ -312,6 +404,10 @@ const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLower
 const spaced = (c: string) => c.replace(/\s+/g, '').replace(/(\d{2})(?=\d)/g, '$1 ');
 
 const styles = StyleSheet.create({
+  staleCard: {
+    flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14,
+    backgroundColor: '#FFFBEB',
+  },
   root: { flex: 1, backgroundColor: colors.bg.DEFAULT },
   flex: { flex: 1, minWidth: 0 },
   tnum: { fontVariant: ['tabular-nums'] },

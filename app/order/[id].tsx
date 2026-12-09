@@ -42,6 +42,8 @@ import { OrderTrackingSections, OrderItemsListCard } from '../../src/components/
 import { orderTrackingStyles as styles } from '../../src/components/orders/orderTrackingStyles';
 import { JustOrderedBanner } from '../../src/components/orders/JustOrderedBanner';
 import { BuyerTrackingView } from '../../src/components/tracking/BuyerTrackingView';
+import { OrderSentView } from '../../src/components/orders/OrderSentView';
+import { BuyerDeliveredView } from '../../src/components/tracking/BuyerDeliveredView';
 import { SellerOrderView } from '../../src/components/tracking/SellerOrderView';
 import { CancelOrderSheet } from '../../src/components/orders/CancelOrderSheet';
 
@@ -51,6 +53,7 @@ const DISPUTE_REASONS = ['Article différent', 'Article abîmé', 'Article manqu
 
 export default function OrderTrackingScreen() {
   const { id, justOrdered } = useLocalSearchParams<{ id: string; justOrdered?: string }>();
+  const [sentSeen, setSentSeen] = useState(false);
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const screenTop = useScreenTop();
@@ -408,6 +411,18 @@ export default function OrderTrackingScreen() {
     </BottomSheet>
   );
 
+  // Juste après la commande : maquette « Commande envoyée », une seule fois.
+  if (!isSeller && !isExpress && justOrdered === '1' && !sentSeen && !isClosed && !isDelivered) {
+    return (
+      <OrderSentView
+        order={order}
+        groupOrders={(groupedRun as any)?.orders ?? null}
+        onTrack={() => setSentSeen(true)}
+        onContinue={() => router.replace('/(tabs)' as any)}
+      />
+    );
+  }
+
   // Acheteur, commande en cours : nouveau suivi (carte + feuille).
   if (isSeller && !isExpress && !isDelivered && !isClosed) {
     return (
@@ -434,6 +449,22 @@ export default function OrderTrackingScreen() {
     );
   }
 
+  // Acheteur, commande livrée : maquette « Colis livré » (note + racheter).
+  if (!isSeller && !isExpress && isDelivered) {
+    return (
+      <>
+        <BuyerDeliveredView
+          order={order}
+          onBack={() => router.back()}
+          onReportProblem={order.status === 'delivered' && assignment?.status !== 'disputed' ? () => setIsDisputeOpen(true) : undefined}
+        >
+          <OrderItemsListCard orderItems={(order as any).order_items} />
+        </BuyerDeliveredView>
+        {disputeSheet}
+      </>
+    );
+  }
+
   if (!isSeller && !isExpress && !isDelivered && !isClosed) {
     return (
       <>
@@ -443,7 +474,6 @@ export default function OrderTrackingScreen() {
           onBack={() => router.back()}
           onCancel={canCancel ? handleCancelOrder : undefined}
           onReportProblem={() => setIsDisputeOpen(true)}
-          banner={justOrdered === '1' ? <JustOrderedBanner /> : undefined}
         >
           <OrderItemsListCard orderItems={(order as any).order_items} />
         </BuyerTrackingView>

@@ -44,5 +44,5 @@ export function useLiveDriverLocation(
     return () => clearInterval(timer);
   }, [lastUpdateMs]);
 
-  return { coords, freshness };
+  return { coords, freshness, lastUpdateMs };
 }
