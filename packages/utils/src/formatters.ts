@@ -134,3 +134,12 @@ export function formatDisplayPhone(phone?: string | null): string {
   }
   return phone;
 }
+
+/** Les codes de remise et de livraison font toujours 6 chiffres (générés par la base). */
+export const OTP_LENGTH = 6;
+
+/** Code à 6 chiffres lisible à voix haute : « 48 21 93 ». */
+export function formatOtp(code?: string | null): string {
+  const digits = String(code ?? '').replace(/\D/g, '');
+  return digits.replace(/(\d{2})(?=\d)/g, '$1 ');
+}

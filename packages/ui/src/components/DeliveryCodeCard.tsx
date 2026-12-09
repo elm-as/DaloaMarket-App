@@ -5,7 +5,7 @@ import { ShieldCheck, ScanLine } from 'lucide-react-native';
 import { colors, radii, typography } from '../tokens';
 
 export interface DeliveryCodeCardProps {
-  /** Code secret OTP (4 chiffres). */
+  /** Code secret OTP (6 chiffres, généré par la base). */
   code: string;
   /** pickup = vendeur (orange), delivery = acheteur (bleu). */
   type: 'pickup' | 'delivery';
@@ -18,7 +18,7 @@ export interface DeliveryCodeCardProps {
 
 /**
  * Carte de remise/livraison moderne : grand QR code scannable par le livreur
- * + code PIN 4 chiffres en fallback. 100% Expo Go (QR généré en SVG natif).
+ * + code à 6 chiffres en secours. 100% Expo Go (QR généré en SVG natif).
  * Le QR encode une chaîne courte : `daloa:<type>:<orderRef>:<code>`.
  */
 export const DeliveryCodeCard: React.FC<DeliveryCodeCardProps> = ({

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { ArrowLeft, Banknote, Bike, CheckCircle2, PackageCheck, QrCode, ShieldAlert, Store, UserX } from 'lucide-react-native';
 import { AppPressable, AppText, Avatar, Button, DeliveryCodeCard, colors, showAlert, spacing, typography } from '@daloa/ui';
-import { formatFCFA, isPickupMode } from '@daloa/utils';
+import { OTP_LENGTH, formatFCFA, formatOtp, isPickupMode } from '@daloa/utils';
 import { useScreenTop } from '../../hooks/useScreenTop';
 
 type Phase = 'confirm' | 'handover' | 'route' | 'pickup' | 'cod';
@@ -108,11 +108,11 @@ export function SellerOrderView(p: Props) {
             <TextInput
               style={styles.codeInput}
               keyboardType="number-pad"
-              placeholder="• • • •"
+              placeholder="6 chiffres"
               placeholderTextColor={colors.text.subtle}
               value={p.enteredPickupOtp}
-              onChangeText={(t) => p.onPickupOtpChange(t.replace(/\D/g, '').slice(0, 6))}
-              maxLength={6}
+              onChangeText={(t) => p.onPickupOtpChange(t.replace(/\D/g, '').slice(0, OTP_LENGTH))}
+              maxLength={OTP_LENGTH}
               accessibilityLabel="Code de l'acheteur"
             />
             <AppText variant="caption" color={colors.text.muted}>Le code est vérifié par le serveur, 5 essais au plus.</AppText>
@@ -132,7 +132,7 @@ export function SellerOrderView(p: Props) {
             )}
             <AppText variant="body" color={colors.text.body}>Donnez ce code au livreur</AppText>
             <AppText style={styles.bigCode} accessibilityLabel={`Code ${p.pickupOtp.split('').join(' ')}`}>
-              {p.pickupOtp.split('').join(' ')}
+              {formatOtp(p.pickupOtp)}
             </AppText>
             <AppText variant="caption" color={colors.text.muted}>Il le tape dans son appli, ou scanne le QR code.</AppText>
             <AppPressable onPress={() => setShowQr((v) => !v)} style={styles.ghostBtn} accessibilityLabel="Afficher le QR code">
@@ -185,7 +185,15 @@ export function SellerOrderView(p: Props) {
         )}
         {phase === 'pickup' && (
           <>
-            <Button title="Valider la remise" variant="market" size="lg" loading={p.isSellerActing} onPress={() => p.onCompletePickup(true)} fullWidth />
+            <Button
+              title={p.enteredPickupOtp.length === OTP_LENGTH ? 'Valider la remise' : `Tapez les ${OTP_LENGTH} chiffres du code`}
+              variant="market"
+              size="lg"
+              loading={p.isSellerActing}
+              disabled={p.enteredPickupOtp.length !== OTP_LENGTH}
+              onPress={() => p.onCompletePickup(true)}
+              fullWidth
+            />
             {o.payment_method !== 'online' && (
               <Button title="L'acheteur n'a pas son code" variant="ghost" size="md" disabled={p.isSellerActing} onPress={askNoCode} fullWidth />
             )}
@@ -252,7 +260,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primary.DEFAULT,
     textAlign: 'center',
     fontSize: 30,
-    letterSpacing: 12,
+    letterSpacing: 8,
     fontFamily: typography.families.extrabold,
     color: colors.text.DEFAULT,
     backgroundColor: colors.bg.surface,

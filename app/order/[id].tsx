@@ -33,7 +33,7 @@ import {
   PartyPopper,
   Store,
 } from 'lucide-react-native';
-import { formatDate, formatFCFA, Haptics, isPickupMode } from '@daloa/utils';
+import { formatDate, formatFCFA, Haptics, isPickupMode, OTP_LENGTH } from '@daloa/utils';
 import { CodRefusalReason } from '@daloa/types';
 import { OrderStatusHero } from '../../src/components/orders/OrderStatusHero';
 import { CodRefusalSellerModal } from '../../src/components/orders/CodRefusalSellerModal';
@@ -245,8 +245,8 @@ export default function OrderTrackingScreen() {
   };
 
   const handleCompletePickup = async (withOtp: boolean) => {
-    if (withOtp && enteredPickupOtp.trim().length < 4) {
-      showAlert('Code incomplet', "Saisissez le code communiqué par l'acheteur.");
+    if (withOtp && enteredPickupOtp.trim().length !== OTP_LENGTH) {
+      showAlert('Code incomplet', `Le code de l'acheteur fait ${OTP_LENGTH} chiffres.`);
       return;
     }
     try {
