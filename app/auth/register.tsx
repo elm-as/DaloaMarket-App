@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, StyleSheet, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/context/AuthContext';
 import { signInWithGoogle } from '../../src/lib/googleAuth';
@@ -17,6 +17,13 @@ export default function RegisterScreen() {
   const router = useRouter();
   const accent = useAccent();
   const { register } = useAuth();
+  const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
+
+  /** Après l'inscription, on reprend l'action en cours (panier, message…). */
+  const leaveAfterSignup = () => {
+    if (typeof returnTo === 'string' && returnTo.startsWith('/')) router.replace(returnTo as any);
+    else safeBack(router, '/(tabs)');
+  };
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -69,7 +76,7 @@ export default function RegisterScreen() {
         role: 'buyer',
       });
       Haptics.success();
-      safeBack(router, '/(tabs)/profile');
+      leaveAfterSignup();
     } catch (err: any) {
       setErrorMsg(formatUserErrorMessage(err, "Erreur lors de l'inscription. Veuillez réessayer."));
     } finally {
@@ -88,7 +95,7 @@ export default function RegisterScreen() {
       const { data } = await supabase.auth.getSession();
       if (data?.session) {
         Haptics.success();
-        safeBack(router, '/(tabs)/profile');
+        leaveAfterSignup();
       }
     } catch (err: any) {
       setErrorMsg(formatUserErrorMessage(err, 'Impossible de s’inscrire avec Google.'));
@@ -232,7 +239,7 @@ export default function RegisterScreen() {
             <AppText variant="body" color={colors.text.muted}>
               Déjà inscrit ?{' '}
             </AppText>
-            <AppPressable haptic="none" onPress={() => router.replace('/auth/login' as any)}>
+            <AppPressable haptic="none" onPress={() => router.replace({ pathname: '/auth/login' as any, params: returnTo ? { returnTo } : {} })}>
               <AppText variant="label" color={accent[600]}>
                 Se connecter
               </AppText>

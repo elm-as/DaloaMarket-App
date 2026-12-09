@@ -42,6 +42,9 @@ import { OrderTrackingSections, OrderItemsListCard } from '../../src/components/
 import { orderTrackingStyles as styles } from '../../src/components/orders/orderTrackingStyles';
 import { JustOrderedBanner } from '../../src/components/orders/JustOrderedBanner';
 
+/** Motifs les plus fréquents : un tap suffit, le détail reste facultatif. */
+const DISPUTE_REASONS = ['Article différent', 'Article abîmé', 'Article manquant', 'Livreur injoignable', 'Autre problème'];
+
 export default function OrderTrackingScreen() {
   const { id, justOrdered } = useLocalSearchParams<{ id: string; justOrdered?: string }>();
   const router = useRouter();
@@ -360,7 +363,7 @@ export default function OrderTrackingScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {justOrdered === '1' && !isSeller && <JustOrderedBanner />}
-        <OrderStatusHero order={order} steps={steps} isSeller={isSeller} userId={user?.id} driverPhone={driver?.phone} />
+        <OrderStatusHero order={order} steps={steps} isSeller={isSeller} userId={user?.id} driverPhone={driver?.phone} groupedRun={groupedRun} />
         <OrderItemsListCard orderItems={(order as any).order_items} />
 
         {isSeller && (
@@ -423,7 +426,7 @@ export default function OrderTrackingScreen() {
         {!['cancelled', 'completed', 'disputed'].includes(order.status) && assignment?.status !== 'disputed' && (
           <AppPressable onPress={() => setIsDisputeOpen(true)} style={styles.disputeBtn}>
             <AlertTriangle size={15} color={colors.status.error} />
-            <AppText variant="caption" color={colors.status.error}>Signaler un incident ou ouvrir une médiation</AppText>
+            <AppText variant="caption" color={colors.status.error}>Un problème avec la commande ?</AppText>
           </AppPressable>
         )}
 
@@ -433,19 +436,42 @@ export default function OrderTrackingScreen() {
       <BottomSheet visible={isDisputeOpen} onClose={() => setIsDisputeOpen(false)} title="Signaler un problème">
         <View style={styles.disputeBody}>
           <AppText variant="body" color={colors.text.muted} style={styles.disputeIntro}>
-            Décrivez le motif de votre réclamation : produit non conforme, livreur injoignable, retard anormal…
+            Que se passe-t-il ?
           </AppText>
+          <View style={styles.disputeChips}>
+            {DISPUTE_REASONS.map((r) => {
+              const active = disputeReason.startsWith(r);
+              return (
+                <AppPressable
+                  key={r}
+                  onPress={() => {
+                    Haptics.selection();
+                    setDisputeReason(active ? '' : `${r}. `);
+                  }}
+                  style={[styles.disputeChip, active && { borderColor: accent.DEFAULT, backgroundColor: accent[50] }]}
+                  accessibilityState={{ selected: active }}
+                >
+                  <AppText variant="label" color={active ? accent[700] : colors.text.body}>{r}</AppText>
+                </AppPressable>
+              );
+            })}
+          </View>
           <TextInput
             style={styles.disputeInput}
             multiline
             numberOfLines={4}
-            placeholder="Décrivez votre problème ici..."
+            placeholder="Ajoutez un détail (facultatif)"
             placeholderTextColor={colors.text.subtle}
             value={disputeReason}
             onChangeText={setDisputeReason}
             textAlignVertical="top"
           />
-          <Button title="Envoyer la réclamation" variant="danger" onPress={handleReportDispute} loading={isSubmitting} fullWidth style={styles.disputeSubmit} />
+          {order.payment_method === 'online' && (
+            <AppText variant="caption" color={colors.text.muted} style={{ marginTop: spacing[2] }}>
+              L'argent reste bloqué tant que l'équipe DaloaMarket n'a pas tranché.
+            </AppText>
+          )}
+          <Button title="Envoyer le signalement" variant="danger" onPress={handleReportDispute} loading={isSubmitting} disabled={!disputeReason.trim()} fullWidth style={styles.disputeSubmit} />
         </View>
       </BottomSheet>
 

@@ -24,7 +24,7 @@ export const ProfileProBanner: React.FC<ProfileProBannerProps> = ({
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={['#1E293B', '#0F172A']}
+        colors={[colors.primary[50], colors.bg.surface]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.card}
@@ -32,24 +32,24 @@ export const ProfileProBanner: React.FC<ProfileProBannerProps> = ({
         {/* Header avec badge doré */}
         <View style={styles.topRow}>
           <View style={styles.goldBadge}>
-            <Sparkles size={12} color="#F59E0B" />
-            <AppText variant="overline" color="#F59E0B" style={styles.goldBadgeText}>
+            <Sparkles size={12} color={colors.primary[700]} />
+            <AppText variant="overline" color={colors.primary[700]} style={styles.goldBadgeText}>
               PASS VENDEUR PRO
             </AppText>
           </View>
           <View style={styles.secureTag}>
-            <ShieldCheck size={12} color="#94A3B8" />
-            <AppText variant="caption" color="#94A3B8" style={styles.secureText}>
+            <ShieldCheck size={12} color={colors.text.muted} />
+            <AppText variant="caption" color={colors.text.muted} style={styles.secureText}>
               DaloaMarket Pro
             </AppText>
           </View>
         </View>
 
         {/* Titre & Description */}
-        <AppText variant="title" color={colors.text.inverse} style={styles.title}>
+        <AppText variant="title" color={colors.text.DEFAULT} style={styles.title}>
           Multipliez vos ventes avec le Pass Pro
         </AppText>
-        <AppText variant="caption" color="#CBD5E1" style={styles.desc}>
+        <AppText variant="caption" color={colors.text.muted} style={styles.desc}>
           Débloquez le paiement Cash à la livraison (COD), vos livreurs affiliés et votre vitrine personnalisée.
         </AppText>
 
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     padding: spacing[4],
     borderRadius: radii.xl,
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: colors.primary[100],
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.1,
@@ -95,9 +95,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+    backgroundColor: colors.bg.surface,
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.3)',
+    borderColor: colors.primary[100],
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 8,
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#EA580C',
+    backgroundColor: colors.primary.DEFAULT,
     paddingVertical: 9,
     borderRadius: radii.lg,
   },

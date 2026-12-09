@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Linking, StyleSheet, TextInput, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { AlertTriangle, CheckCircle2, MessageCircle, PhoneCall, Scale, Star, Store, Truck, XCircle } from 'lucide-react-native';
+import { AlertTriangle, Banknote, CheckCircle2, MessageCircle, PhoneCall, Scale, Star, Store, Truck, XCircle } from 'lucide-react-native';
 import { supabase } from '@daloa/api';
 import { AppPressable, AppText, Button, colors, radii, spacing, useAccent, showAlert } from '@daloa/ui';
 import { formatDate, formatFCFA, Haptics, isPickupMode } from '@daloa/utils';
@@ -18,27 +17,31 @@ interface OrderStatusHeroProps {
   isSeller: boolean;
   userId?: string | null;
   driverPhone?: string | null;
+  /** Course groupée (plusieurs vendeurs, un seul livreur). */
+  groupedRun?: { totalStops: number; completedStops: number } | null;
 }
 
 const SUPPORT_WHATSAPP = 'https://wa.me/2250704163361';
 
-const GRADIENTS = {
-  progress: ['#FB923C', '#FF7F00', '#D97706'],
-  success: ['#10B981', '#0D9488'],
-  dispute: ['#F43F5E', '#DC2626'],
-  resolved: ['#14B8A6', '#0891B2'],
-  cancelled: ['#64748B', '#334155'],
+/**
+ * Carte d'état en DA claire : fond blanc, la couleur ne sert qu'à la pastille
+ * d'icône et à la barre de progression (pas de dégradé ni de fond sombre).
+ */
+const TONES = {
+  progress: { bubble: colors.primary[50], icon: colors.primary[700], bar: colors.primary.DEFAULT },
+  success: { bubble: colors.status.successLight, icon: colors.status.successDark, bar: colors.status.success },
+  dispute: { bubble: colors.status.errorLight, icon: colors.status.errorDark, bar: colors.status.error },
+  resolved: { bubble: colors.secondary[50], icon: colors.secondary.DEFAULT, bar: colors.secondary.DEFAULT },
+  cancelled: { bubble: colors.bg.subtle, icon: colors.text.muted, bar: colors.border.strong },
 } as const;
+type Tone = keyof typeof TONES;
 
-const WHITE = '#FFFFFF';
-const WHITE_SOFT = 'rgba(255,255,255,0.85)';
+function Card({ children }: { children: React.ReactNode }) {
+  return <View style={styles.card}>{children}</View>;
+}
 
-function Card({ tone, children }: { tone: keyof typeof GRADIENTS; children: React.ReactNode }) {
-  return (
-    <LinearGradient colors={GRADIENTS[tone] as unknown as [string, string, ...string[]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.card}>
-      {children}
-    </LinearGradient>
-  );
+function Bubble({ tone, children }: { tone: Tone; children: React.ReactNode }) {
+  return <View style={[styles.bubble, { backgroundColor: TONES[tone].bubble }]}>{children}</View>;
 }
 
 /** Texte d'une commande annulée ou en litige ; même logique que le web (`orderClosedCopy.ts`). */
@@ -147,7 +150,7 @@ function getClosedCopy(order: any, isSeller: boolean) {
   };
 }
 
-export function OrderStatusHero({ order, steps, isSeller, userId, driverPhone }: OrderStatusHeroProps) {
+export function OrderStatusHero({ order, steps, isSeller, userId, driverPhone, groupedRun }: OrderStatusHeroProps) {
   const isPickup = isPickupMode(order.delivery_mode);
   const isDelivered = order.status === 'delivered' || order.status === 'completed';
   const closed = getClosedCopy(order, isSeller);
@@ -155,20 +158,20 @@ export function OrderStatusHero({ order, steps, isSeller, userId, driverPhone }:
   if (closed) {
     const Icon = closed.kind === 'dispute' ? AlertTriangle : closed.kind === 'resolved' ? Scale : XCircle;
     return (
-      <Card tone={closed.kind}>
+      <Card>
         <View style={styles.row}>
-          <View style={styles.bubble}>
-            <Icon size={24} color={WHITE} />
-          </View>
+          <Bubble tone={closed.kind}>
+            <Icon size={24} color={TONES[closed.kind].icon} />
+          </Bubble>
           <View style={styles.flex}>
-            <AppText variant="title" color={WHITE}>{closed.title}</AppText>
-            <AppText variant="caption" color={WHITE_SOFT}>{closed.message}</AppText>
+            <AppText variant="title">{closed.title}</AppText>
+            <AppText variant="caption" color={colors.text.muted}>{closed.message}</AppText>
           </View>
         </View>
         <View style={styles.moneyBox}>
-          <AppText variant="bodyStrong" color={WHITE}>{closed.money}</AppText>
+          <AppText variant="bodyStrong" color={colors.text.body}>{closed.money}</AppText>
         </View>
-        <AppPressable onPress={() => Linking.openURL(SUPPORT_WHATSAPP)} style={styles.whiteBtn}>
+        <AppPressable onPress={() => Linking.openURL(SUPPORT_WHATSAPP)} style={styles.outlineBtn}>
           <MessageCircle size={15} color={colors.whatsappDark} />
           <AppText variant="label" color={colors.text.DEFAULT}>Aide WhatsApp</AppText>
         </AppPressable>
@@ -183,21 +186,21 @@ export function OrderStatusHero({ order, steps, isSeller, userId, driverPhone }:
       ? 'Litige réglé · livraison validée'
       : isSeller ? 'Vente conclue' : isPickup ? 'Article retiré' : 'Commande livrée';
     return (
-      <Card tone="success">
+      <Card>
         <View style={styles.row}>
           <PopIn>
-            <View style={styles.bubble}>
-              <CheckCircle2 size={24} color={WHITE} />
-            </View>
+            <Bubble tone="success">
+              <CheckCircle2 size={24} color={TONES.success.icon} />
+            </Bubble>
           </PopIn>
           <View style={styles.flex}>
-            <AppText variant="title" color={WHITE}>{title}</AppText>
-            <AppText variant="caption" color={WHITE_SOFT}>
+            <AppText variant="title">{title}</AppText>
+            <AppText variant="caption" color={colors.text.muted}>
               {when ? `Le ${formatDate(when, true)}` : 'Remise confirmée'} · {formatFCFA(order.total_amount)}
             </AppText>
           </View>
         </View>
-        <Segments done={1} total={1} />
+        <Segments done={1} total={1} tone="success" />
         {!isSeller && userId && order.listing_id && order.seller_id && (
           <View style={styles.ratingBox}>
             <InlineSellerRating userId={userId} sellerId={order.seller_id} listingId={order.listing_id} />
@@ -211,33 +214,59 @@ export function OrderStatusHero({ order, steps, isSeller, userId, driverPhone }:
   const current = steps[Math.min(done, steps.length - 1)];
   const Icon = isPickup ? Store : Truck;
   const showCall = !isSeller && !isPickup && !!driverPhone && order.status === 'in_transit';
+  const isCod = order.payment_method === 'cod';
+  const assignmentStatus = order.delivery_assignment?.status ?? '';
+  const onTheWay = ['picked_up', 'in_transit'].includes(assignmentStatus) || order.status === 'in_transit';
+
+  // Plusieurs vendeurs : tant que le livreur fait le tour des boutiques, on le dit
+  // en clair plutôt qu'une étape générique.
+  const collecting =
+    groupedRun && groupedRun.totalStops > 1 && groupedRun.completedStops < groupedRun.totalStops && !onTheWay;
+  const sub = collecting
+    ? `Le livreur récupère vos articles : ${groupedRun!.completedStops} boutique${groupedRun!.completedStops > 1 ? 's' : ''} sur ${groupedRun!.totalStops}`
+    : current.sub;
 
   return (
-    <Card tone="progress">
+    <Card>
       <View style={styles.row}>
-        <View style={styles.bubble}>
-          <Icon size={24} color={WHITE} />
-        </View>
+        <Bubble tone="progress">
+          <Icon size={24} color={TONES.progress.icon} />
+        </Bubble>
         <View style={styles.flex}>
-          <AppText variant="caption" color={WHITE_SOFT}>
+          <AppText variant="caption" color={colors.text.muted}>
             Étape {Math.min(done + 1, steps.length)} sur {steps.length}
           </AppText>
-          <AppText variant="title" color={WHITE}>{current.label}</AppText>
-          <AppText variant="caption" color={WHITE_SOFT}>{current.sub}</AppText>
+          <AppText variant="title">{current.label}</AppText>
+          <AppText variant="caption" color={colors.text.muted}>{sub}</AppText>
         </View>
       </View>
-      <Segments done={done} total={steps.length} />
+      <Segments done={done} total={steps.length} tone="progress" />
+
+      {/* Paiement à la livraison : le montant exact reste visible jusqu'à la remise. */}
+      {isCod && !isSeller && (
+        <View style={styles.codBox}>
+          <Banknote size={20} color={colors.primary[700]} />
+          <View style={styles.flex}>
+            <AppText variant="caption" color={colors.text.muted}>À payer à la livraison</AppText>
+            <AppText variant="h2" style={styles.tnum}>{formatFCFA(order.total_amount)}</AppText>
+            <AppText variant="caption" color={colors.text.muted}>
+              {onTheWay ? 'Préparez la somme en espèces, le livreur arrive.' : 'Vous payez en espèces quand vous recevez le colis.'}
+            </AppText>
+          </View>
+        </View>
+      )}
+
       {showCall && (
         <AppPressable
           onPress={() => {
             Haptics.lightImpact();
             Linking.openURL(`tel:${driverPhone}`);
           }}
-          style={styles.whiteBtn}
+          style={styles.callBtn}
           accessibilityLabel="Appeler le livreur"
         >
-          <PhoneCall size={15} color={colors.primary.DEFAULT} />
-          <AppText variant="label" color={colors.text.DEFAULT}>Appeler le livreur</AppText>
+          <PhoneCall size={16} color={colors.text.inverse} />
+          <AppText variant="label" color={colors.text.inverse}>Appeler le livreur</AppText>
         </AppPressable>
       )}
     </Card>
@@ -252,11 +281,11 @@ function PopIn({ children }: { children: React.ReactNode }) {
   return <Animated.View style={{ transform: [{ scale }] }}>{children}</Animated.View>;
 }
 
-function Segments({ done, total }: { done: number; total: number }) {
+function Segments({ done, total, tone }: { done: number; total: number; tone: Tone }) {
   return (
     <View style={styles.segments}>
       {Array.from({ length: total }).map((_, i) => (
-        <View key={i} style={[styles.segment, { backgroundColor: i < done ? WHITE : 'rgba(255,255,255,0.3)' }]} />
+        <View key={i} style={[styles.segment, { backgroundColor: i < done ? TONES[tone].bar : colors.bg.subtle }]} />
       ))}
     </View>
   );
@@ -354,15 +383,18 @@ function InlineSellerRating({ userId, sellerId, listingId }: { userId: string; s
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radii['2xl'], padding: spacing[4], marginBottom: spacing[3], overflow: 'hidden' },
+  card: { borderRadius: radii['2xl'], padding: spacing[4], marginBottom: spacing[3], backgroundColor: colors.bg.surface, borderWidth: 1, borderColor: colors.border.DEFAULT },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing[3] },
   flex: { flex: 1, minWidth: 0, gap: 2 },
-  bubble: { width: 48, height: 48, borderRadius: radii.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.2)' },
+  bubble: { width: 48, height: 48, borderRadius: radii.lg, alignItems: 'center', justifyContent: 'center' },
   segments: { flexDirection: 'row', gap: 4, marginTop: spacing[4] },
   segment: { flex: 1, height: 6, borderRadius: 3 },
-  moneyBox: { marginTop: spacing[3], paddingHorizontal: spacing[3], paddingVertical: spacing[2], borderRadius: radii.md, backgroundColor: 'rgba(255,255,255,0.15)' },
-  whiteBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: spacing[3], paddingHorizontal: spacing[3], height: 38, borderRadius: radii.md, backgroundColor: WHITE },
-  ratingBox: { marginTop: spacing[4], padding: spacing[3], borderRadius: radii.lg, backgroundColor: WHITE },
+  moneyBox: { marginTop: spacing[3], paddingHorizontal: spacing[3], paddingVertical: spacing[2], borderRadius: radii.md, backgroundColor: colors.bg.subtle },
+  outlineBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: spacing[3], paddingHorizontal: spacing[3], height: 38, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border.DEFAULT, backgroundColor: colors.bg.surface },
+  callBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: spacing[3], height: 46, borderRadius: radii.lg, backgroundColor: colors.status.successDark },
+  codBox: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing[3], marginTop: spacing[4], padding: spacing[3], borderRadius: radii.lg, backgroundColor: colors.primary[50], borderWidth: 1, borderColor: colors.primary[100] },
+  tnum: { fontVariant: ['tabular-nums'] },
+  ratingBox: { marginTop: spacing[4], paddingTop: spacing[3], borderTopWidth: 1, borderTopColor: colors.border.DEFAULT },
   ratingInner: { gap: spacing[2] },
   stars: { flexDirection: 'row', gap: 4 },
   starBtn: { padding: 2 },

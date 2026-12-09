@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { View, ScrollView, StyleSheet, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/context/AuthContext';
 import { signInWithGoogle } from '../../src/lib/googleAuth';
@@ -16,6 +16,7 @@ export default function LoginScreen() {
   const router = useRouter();
   const accent = useAccent();
   const { login, isAuthenticated } = useAuth();
+  const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
 
   const [emailOrPhone, setEmailOrPhone] = useState('');
   const [password, setPassword] = useState('');
@@ -23,11 +24,23 @@ export default function LoginScreen() {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      router.replace('/(tabs)/profile' as any);
+  // Après connexion, on revient là où l'utilisateur était (panier, annonce,
+  // message…) au lieu de l'envoyer sur le profil : la connexion n'est qu'une
+  // étape au milieu de son action.
+  const hasLeft = useRef(false);
+  const leaveAfterLogin = useCallback(() => {
+    if (hasLeft.current) return;
+    hasLeft.current = true;
+    if (typeof returnTo === 'string' && returnTo.startsWith('/')) {
+      router.replace(returnTo as any);
+    } else {
+      safeBack(router, '/(tabs)');
     }
-  }, [isAuthenticated, router]);
+  }, [returnTo, router]);
+
+  useEffect(() => {
+    if (isAuthenticated) leaveAfterLogin();
+  }, [isAuthenticated, leaveAfterLogin]);
 
   const handleLogin = async () => {
     if (!emailOrPhone.trim()) {
@@ -44,8 +57,7 @@ export default function LoginScreen() {
       setErrorMsg(null);
       await login({ emailOrPhone: emailOrPhone.trim(), password });
       Haptics.success();
-      if (router.canGoBack()) router.back();
-      else router.replace('/(tabs)/profile' as any);
+      leaveAfterLogin();
     } catch (err: any) {
       setErrorMsg(formatUserErrorMessage(err, 'Identifiants incorrects. Veuillez réessayer.'));
     } finally {
@@ -61,7 +73,7 @@ export default function LoginScreen() {
       const { data } = await supabase.auth.getSession();
       if (data?.session) {
         Haptics.success();
-        router.replace('/(tabs)/profile' as any);
+        leaveAfterLogin();
       }
     } catch (err: any) {
       setErrorMsg(formatUserErrorMessage(err, 'Impossible de se connecter avec Google.'));
@@ -180,7 +192,7 @@ export default function LoginScreen() {
             <AppText variant="body" color={colors.text.muted}>
               Pas encore de compte ?{' '}
             </AppText>
-            <AppPressable haptic="none" onPress={() => router.replace('/auth/register' as any)}>
+            <AppPressable haptic="none" onPress={() => router.replace({ pathname: '/auth/register' as any, params: returnTo ? { returnTo } : {} })}>
               <AppText variant="label" color={accent[600]}>
                 S'inscrire
               </AppText>

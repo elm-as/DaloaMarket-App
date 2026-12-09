@@ -155,6 +155,8 @@ export const orderTrackingStyles = StyleSheet.create({
   },
   disputeBody: { padding: spacing[4], gap: spacing[3] },
   disputeIntro: { lineHeight: 20 },
+  disputeChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: spacing[3] },
+  disputeChip: { paddingHorizontal: 12, height: 36, justifyContent: 'center', borderRadius: 999, borderWidth: 1, borderColor: colors.border.DEFAULT, backgroundColor: colors.bg.surface },
   disputeInput: {
     backgroundColor: colors.grey[50],
     borderWidth: 1.5,

@@ -52,8 +52,8 @@ export const StatusPill: React.FC = () => {
       >
         {kind === 'offline' && (
           <>
-            <WifiOff size={16} color="#FFFFFF" strokeWidth={2} />
-            <AppText variant="caption" color="#FFFFFF" style={styles.text}>
+            <WifiOff size={16} color={colors.status.warningDark} strokeWidth={2} />
+            <AppText variant="caption" color={colors.text.DEFAULT} style={styles.text}>
               Pas de connexion. Vérifiez vos données mobiles.
             </AppText>
           </>
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 6,
   },
-  offline: { backgroundColor: '#111827' },
+  offline: { backgroundColor: colors.bg.surface, borderWidth: 1, borderColor: colors.status.warningBorder },
   reconnected: { backgroundColor: '#059669' },
   update: {
     backgroundColor: colors.bg.surface,

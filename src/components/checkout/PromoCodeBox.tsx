@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
   fieldWrap: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, height: 42, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border.DEFAULT, backgroundColor: colors.bg.DEFAULT, paddingHorizontal: spacing[3] },
   fieldError: { borderColor: colors.status.error },
   input: { flex: 1, fontSize: 13, fontFamily: typography.families.bold, color: colors.text.DEFAULT, paddingVertical: 0 },
-  applyBtn: { height: 42, paddingHorizontal: 14, borderRadius: radii.lg, backgroundColor: '#111827', alignItems: 'center', justifyContent: 'center' },
+  applyBtn: { height: 42, paddingHorizontal: 14, borderRadius: radii.lg, backgroundColor: colors.primary.DEFAULT, alignItems: 'center', justifyContent: 'center' },
   applyBtnDisabled: { opacity: 0.4 },
   applyBtnText: { fontSize: 12, fontFamily: typography.families.extrabold },
   errorMsg: { fontSize: 11, fontFamily: typography.families.semibold },

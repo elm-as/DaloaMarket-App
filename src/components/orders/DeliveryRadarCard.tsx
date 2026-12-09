@@ -160,7 +160,7 @@ export function DeliveryRadarCard({
         <View style={styles.headerTitleGroup}>
           <Radio size={16} color={colors.primary.DEFAULT} />
           <AppText variant="label" color={colors.text.DEFAULT}>
-            Radar de livraison
+            Votre livreur en direct
           </AppText>
         </View>
 
@@ -264,7 +264,7 @@ export function DeliveryRadarCard({
           </AppPressable>
 
           <AppText variant="caption" color={colors.text.subtle} style={styles.radarHint}>
-            Signal GPS actualisé toutes les 15 secondes pendant la course active.
+            Position mise à jour toutes les 15 secondes.
           </AppText>
         </View>
       )}

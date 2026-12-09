@@ -168,18 +168,18 @@ export default function ExpressDeliveryScreen() {
 
       <View style={styles.liveQuoteBar}>
         <View style={styles.liveRouteRow}>
-          <AppText variant="caption" color="#F8FAFC" numberOfLines={1} style={styles.routeLabel}>
+          <AppText variant="caption" color={colors.text.DEFAULT} numberOfLines={1} style={styles.routeLabel}>
             {pickupDistrict}
           </AppText>
-          <ArrowRight size={13} color="#FB923C" />
-          <AppText variant="caption" color="#F8FAFC" numberOfLines={1} style={styles.routeLabel}>
+          <ArrowRight size={13} color={colors.primary[700]} />
+          <AppText variant="caption" color={colors.text.DEFAULT} numberOfLines={1} style={styles.routeLabel}>
             {dropoffDistrict}
           </AppText>
-          <AppText variant="caption" color="#94A3B8" style={styles.tabular}>
+          <AppText variant="caption" color={colors.text.muted} style={styles.tabular}>
             · ~{quote.distanceKm} km
           </AppText>
         </View>
-        <AppText variant="bodyStrong" color="#FB923C" style={styles.tabular}>
+        <AppText variant="bodyStrong" color={colors.primary[700]} style={styles.tabular}>
           {formatFCFA(quote.deliveryFee)}
         </AppText>
       </View>
@@ -261,7 +261,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing[2],
-    backgroundColor: '#0F172A',
+    backgroundColor: colors.primary[50],
+    borderBottomWidth: 1,
+    borderBottomColor: colors.primary[100],
     paddingHorizontal: spacing[4],
     paddingVertical: spacing[2] + 2,
   },
