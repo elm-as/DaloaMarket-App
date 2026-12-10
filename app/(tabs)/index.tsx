@@ -36,6 +36,7 @@ import { HomeForYouSection } from '../../src/components/home/HomeForYouSection';
 import { HomeActiveOrderCard } from '../../src/components/home/HomeActiveOrderCard';
 import { FestiveGarland } from '../../src/components/festive/FestiveGarland';
 import { FestiveGreetingCard } from '../../src/components/festive/FestiveGreetingCard';
+import { GiftsTeaser } from '../../src/components/fetes/GiftsTeaser';
 import { VariantPickerSheet } from '../../src/components/listing-detail/VariantPickerSheet';
 import { OwnerActionSheet } from '../../src/components/listing-detail/OwnerActionSheet';
 import { getRecommendationsForUser, getTrendingRecommendations } from '../../src/lib/recommendationEngine';
@@ -230,6 +231,7 @@ export default function HomeScreen() {
     <View>
       <View style={styles.headerSpacer} />
       <FestiveGreetingCard variant="market" firstName={profile?.full_name} />
+      <GiftsTeaser />
       <HomeActiveOrderCard userId={user?.id} sellingCount={activeOrders?.selling ?? 0} />
 
       <CategoryGrid selectedCategory={selectedCategory} onSelectCategory={setSelectedCategory} showAllOption />
