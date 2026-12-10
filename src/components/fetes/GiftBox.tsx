@@ -3,7 +3,7 @@ import { AccessibilityInfo, Animated, Share, StyleSheet, View } from 'react-nati
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { AppPressable, AppText, colors, spacing } from '@daloa/ui';
+import { AppPressable, AppText, colors, spacing, typography } from '@daloa/ui';
 import { formatFCFA, Haptics } from '@daloa/utils';
 import { GIFT_HINTS, GIFT_PAPERS, giftShareText, type DailyGift } from '../../lib/gifts';
 
@@ -51,14 +51,17 @@ export function GiftBox({
   const box = useRef(new Animated.Value(1)).current;
   const reveal = useRef(new Animated.Value(opened ? 1 : 0)).current;
   const [busy, setBusy] = useState(false);
+  // Vrai pendant notre propre déballage : l'apparition est alors animée ici.
+  const animating = useRef(false);
   const [still, setStill] = useState(false);
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setStill).catch(() => {});
   }, []);
 
+  // Ouvert ailleurs (« Tout déballer » ou paquet déjà ouvert ce matin) : visible tout de suite.
   useEffect(() => {
-    if (opened) reveal.setValue(1);
+    if (opened && !animating.current) reveal.setValue(1);
   }, [opened, reveal]);
 
   const unwrap = () => {
@@ -69,15 +72,18 @@ export function GiftBox({
       return;
     }
     setBusy(true);
+    animating.current = true;
     Animated.sequence([
       Animated.parallel([
         Animated.timing(lid, { toValue: 1, duration: 450, useNativeDriver: true }),
         Animated.timing(box, { toValue: 0, duration: 450, delay: 200, useNativeDriver: true }),
       ]),
     ]).start(() => {
-      onOpen(gift.id);
       reveal.setValue(0);
-      Animated.spring(reveal, { toValue: 1, friction: 6, tension: 80, useNativeDriver: true }).start();
+      onOpen(gift.id);
+      Animated.spring(reveal, { toValue: 1, friction: 6, tension: 80, useNativeDriver: true }).start(() => {
+        animating.current = false;
+      });
     });
   };
 
@@ -172,7 +178,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     transform: [{ rotate: '-3deg' }],
   },
-  bold: { fontWeight: '700' },
+  bold: { fontFamily: typography.families.bold },
   card: { borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: colors.bg.surface, overflow: 'hidden' },
   photoWrap: { flex: 1, backgroundColor: colors.bg.subtle },
   photo: { width: '100%', height: '100%' },

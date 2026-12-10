@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Share, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import Svg, { Circle, Line, Rect } from 'react-native-svg';
 import { X } from 'lucide-react-native';
-import { AppPressable, AppText, colors, spacing } from '@daloa/ui';
+import { AppPressable, AppText, colors, spacing, typography } from '@daloa/ui';
 import { SecureStorageAdapter } from '@daloa/utils';
 import { festiveKey, festivePhase, festiveYear } from '../../lib/season';
 
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   close: { position: 'absolute', right: 2, top: 2, width: 44, height: 44, alignItems: 'center', justifyContent: 'center', zIndex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingRight: spacing[4] },
   flex: { flex: 1, minWidth: 0, gap: 4 },
-  kicker: { fontWeight: '700', letterSpacing: 0.5 },
+  kicker: { fontFamily: typography.families.bold, letterSpacing: 0.5 },
   shareBtn: {
     alignSelf: 'flex-start',
     marginTop: spacing[2],
@@ -153,6 +153,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   year: { width: 96, height: 88, alignItems: 'center', justifyContent: 'center' },
-  yearText: { fontSize: 32, fontWeight: '900', color: '#FF9800' },
+  yearText: { fontSize: 32, fontFamily: typography.families.black, color: '#FF9800' },
   spark: { position: 'absolute', fontSize: 18 },
 });

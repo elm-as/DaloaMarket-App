@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ArrowLeft, Gift } from 'lucide-react-native';
-import { AppPressable, AppText, Button, colors, EmptyState, Skeleton, spacing } from '@daloa/ui';
+import { AppPressable, AppText, Button, colors, EmptyState, Skeleton, spacing, typography } from '@daloa/ui';
 import { useScreenTop } from '../src/hooks/useScreenTop';
 import { safeBack } from '../src/utils/navigation';
 import { festivePhase } from '../src/lib/season';
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   backBtn: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.bg.surface, alignItems: 'center', justifyContent: 'center' },
   content: { paddingHorizontal: spacing[4], paddingBottom: spacing[10], gap: spacing[5] },
   intro: { alignItems: 'center', gap: 6 },
-  kicker: { fontWeight: '700', letterSpacing: 0.5 },
+  kicker: { fontFamily: typography.families.bold, letterSpacing: 0.5 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: spacing[5] },
   col: { width: '48%' },
 });
