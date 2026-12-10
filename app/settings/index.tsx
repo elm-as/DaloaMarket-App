@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, ScrollView, StyleSheet } from 'react-native';
+import { View, ScrollView, StyleSheet, Switch } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { colors, radii, spacing, Avatar, AppText, AppPressable, ProBadge, useAccent } from '@daloa/ui';
@@ -16,6 +16,14 @@ import {
   User,
 } from 'lucide-react-native';
 import { useAuth } from '../../src/context/AuthContext';
+import { useNotificationPrefs, type NotificationPrefKey } from '../../src/hooks/useNotificationPrefs';
+
+// Maquette Réglages, bloc « Être prévenu ». Mêmes textes que le site.
+const NOTIF_ROWS: { key: NotificationPrefKey; label: string; sub: string }[] = [
+  { key: 'order_updates', label: 'Ma commande avance', sub: 'Vendeur, livreur, livraison' },
+  { key: 'price_drops', label: 'Baisses de prix', sub: 'Sur mes favoris' },
+  { key: 'weekly_deals', label: 'Bons plans', sub: 'Promos et nouveautés de DaloaMarket' },
+];
 
 import { lightHero } from '../../src/components/common/lightHero';
 import Constants from 'expo-constants';
@@ -24,6 +32,7 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const accent = useAccent();
   const { user, profile, isAdmin } = useAuth();
+  const { prefs, loaded: notifLoaded, toggle: toggleNotif } = useNotificationPrefs();
 
   const isPro = Boolean(profile?.pro_until && new Date(profile.pro_until) > new Date());
   const displayName = profile?.full_name || user?.email || 'Mon compte';
@@ -90,6 +99,28 @@ export default function SettingsScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <AppText variant="overline" color={colors.text.muted} style={styles.sectionLabel}>
+          Être prévenu
+        </AppText>
+        <View style={styles.card}>
+          {NOTIF_ROWS.map((r, i) => (
+            <View key={r.key} style={[styles.row, i < NOTIF_ROWS.length - 1 && styles.rowBorder]}>
+              <View style={styles.rowTitle}>
+                <AppText variant="bodyStrong" color={colors.text.body}>{r.label}</AppText>
+                <AppText variant="caption" color={colors.text.muted}>{r.sub}</AppText>
+              </View>
+              <Switch
+                value={prefs[r.key]}
+                disabled={!notifLoaded}
+                onValueChange={() => toggleNotif(r.key)}
+                trackColor={{ false: colors.grey[300], true: colors.primary.DEFAULT }}
+                thumbColor="#FFFFFF"
+                accessibilityLabel={r.label}
+              />
+            </View>
+          ))}
+        </View>
+
         {/* Section Mon compte */}
         <AppText variant="overline" color={colors.text.muted} style={styles.sectionLabel}>
           Mon compte
