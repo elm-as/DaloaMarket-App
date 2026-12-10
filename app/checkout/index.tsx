@@ -14,7 +14,7 @@ import {
   GroupedDeliveryBanner,
   typography,
 } from '@daloa/ui';
-import { ArrowLeft, MapPin, Store } from 'lucide-react-native';
+import { ArrowLeft, Gift, MapPin, Store } from 'lucide-react-native';
 import { formatFCFA } from '@daloa/utils';
 import { useListingDetail, useSystemSettings } from '@daloa/api';
 import { usePhase } from '../../src/context/PhaseContext';
@@ -24,6 +24,8 @@ import { DistrictPickerSheet } from '../../src/components/settings/DistrictPicke
 import { AuthGuardView } from '../../src/components/common/AuthGuardView';
 import { CheckoutStepLocation } from '../../src/components/checkout/CheckoutStepLocation';
 import { CheckoutStepPayment } from '../../src/components/checkout/CheckoutStepPayment';
+import { GiftRecipientCard } from '../../src/components/checkout/GiftRecipientCard';
+import { formatCiPhone } from '../../src/lib/gifts';
 import { useCheckoutState } from '../../src/components/checkout/useCheckoutState';
 
 import { useScreenTop } from '../../src/hooks/useScreenTop';
@@ -36,12 +38,13 @@ export default function CheckoutScreen() {
   const accent = useAccent();
   const insets = useSafeAreaInsets();
   const screenTop = useScreenTop();
-  const { listingId, variantId, qty, quantity: qtyParam, cart } = useLocalSearchParams<{
+  const { listingId, variantId, qty, quantity: qtyParam, cart, cadeau } = useLocalSearchParams<{
     listingId?: string;
     variantId?: string;
     qty?: string;
     quantity?: string;
     cart?: string;
+    cadeau?: string;
   }>();
   const quantity = Math.max(1, parseInt(qty || qtyParam || '1', 10));
   const isCartMode = cart === '1' || cart === 'true';
@@ -65,7 +68,10 @@ export default function CheckoutScreen() {
     listing,
     settings,
     phase,
+    // « Offrir » : un seul article physique, livré à quelqu'un d'autre.
+    isGift: cadeau === '1' && !isCartMode && listing?.category !== 'digital',
   });
+  const isGift = state.isGift;
 
   // Vrai dès que le récapitulatif a été affiché : « Retour » depuis l'adresse y ramène.
   const sawRecapRef = useRef(false);
@@ -123,6 +129,34 @@ export default function CheckoutScreen() {
     );
   }
 
+  const giftBlocked = !isGift
+    ? null
+    : state.onlineDisabled
+      ? 'Le paiement Mobile Money est suspendu pour le moment. Un cadeau se paie toujours en ligne : réessayez un peu plus tard.'
+      : (listing as any)?.accepts_delivery === false
+        ? 'Cette boutique ne livre pas à domicile. Vous ne pouvez pas faire livrer ce cadeau.'
+        : null;
+  if (giftBlocked) {
+    return (
+      <View style={[styles.loadingBox, { paddingHorizontal: spacing[6] }]}>
+        <AppText variant="bodyStrong" color={colors.text.body} center>
+          Impossible d’offrir pour l’instant
+        </AppText>
+        <AppText variant="caption" color={colors.text.muted} center>
+          {giftBlocked}
+        </AppText>
+        <AppPressable
+          onPress={() => router.back()}
+          style={{ marginTop: spacing[3], paddingHorizontal: spacing[4], paddingVertical: spacing[3], borderRadius: radii.xl, backgroundColor: accent.DEFAULT }}
+        >
+          <AppText variant="label" color={colors.text.inverse}>
+            Retour à l’article
+          </AppText>
+        </AppPressable>
+      </View>
+    );
+  }
+
   if (isCartMode && cartItems.length === 0) {
     return (
       <View style={styles.loadingBox}>
@@ -151,7 +185,7 @@ export default function CheckoutScreen() {
     ? `${cartItems.length} article${cartItems.length > 1 ? 's' : ''} · ${shopName}`
     : `${listing!.title}${quantity > 1 ? ` × ${quantity}` : ''}`;
   const itemsTotal = isCartMode ? state.cartProductTotal : state.activePrice * quantity;
-  const showModeSwitch = !state.isDigital && state.isPickupAllowed;
+  const showModeSwitch = !state.isDigital && state.isPickupAllowed && !isGift;
 
   const modeSwitch = showModeSwitch ? (
     <View style={styles.segment}>
@@ -187,7 +221,7 @@ export default function CheckoutScreen() {
             <ArrowLeft size={20} color={colors.text.DEFAULT} />
           </AppPressable>
           <AppText variant="h2" style={styles.title}>
-            {state.step === 2 ? (state.deliveryMode === 'pickup' ? 'Votre contact' : 'Adresse de livraison') : 'Commander'}
+            {isGift ? 'Offrir' : state.step === 2 ? (state.deliveryMode === 'pickup' ? 'Votre contact' : 'Adresse de livraison') : 'Commander'}
           </AppText>
         </View>
 
@@ -207,6 +241,15 @@ export default function CheckoutScreen() {
 
           {modeSwitch}
 
+          {isGift && (
+            <View style={styles.giftNote}>
+              <Gift size={20} color={colors.primary[700]} />
+              <AppText variant="body" style={styles.flex}>
+                Vous payez maintenant. Le livreur remet le cadeau à la personne, sans parler du prix.
+              </AppText>
+            </View>
+          )}
+
           {state.step === 3 && (
             <>
               <View style={styles.card}>
@@ -217,7 +260,9 @@ export default function CheckoutScreen() {
                 )}
                 <View style={styles.flex}>
                   <AppText variant="caption" color={colors.text.muted}>
-                    {state.isDigital ? 'Envoi numérique' : state.deliveryMode === 'pickup' ? 'Retrait chez' : 'Livrer à'}
+                    {isGift
+                      ? `Cadeau pour ${state.giftRecipient.recipient_name.trim()}`
+                      : state.isDigital ? 'Envoi numérique' : state.deliveryMode === 'pickup' ? 'Retrait chez' : 'Livrer à'}
                   </AppText>
                   <AppText variant="bodyStrong" numberOfLines={2}>
                     {state.isDigital
@@ -226,7 +271,9 @@ export default function CheckoutScreen() {
                       ? shopName
                       : `${state.deliveryDistrict}${state.deliveryAddress ? `, ${state.deliveryAddress}` : ''}`}
                   </AppText>
-                  <AppText variant="caption" color={colors.text.muted}>{state.buyerPhone}</AppText>
+                  <AppText variant="caption" color={colors.text.muted}>
+                    {isGift ? formatCiPhone(state.giftRecipient.recipient_phone) : state.buyerPhone}
+                  </AppText>
                 </View>
                 <AppPressable onPress={() => state.setStep(2)} style={styles.editBtn} accessibilityLabel="Modifier l'adresse ou le téléphone">
                   <AppText variant="label" color={colors.primary[700]}>Modifier</AppText>
@@ -246,8 +293,13 @@ export default function CheckoutScreen() {
             </>
           )}
 
+          {state.step === 2 && isGift && (
+            <GiftRecipientCard value={state.giftRecipient} onChange={state.setGiftRecipient} error={state.giftError} />
+          )}
+
           {state.step === 2 && (
             <CheckoutStepLocation
+              hidePhone={isGift}
               deliveryMode={state.deliveryMode}
               deliveryDistrict={state.deliveryDistrict}
               onOpenDistrictPicker={() => state.setIsDistrictPickerOpen(true)}
@@ -279,8 +331,8 @@ export default function CheckoutScreen() {
                 onPaymentModeChange={state.setPaymentMode}
                 operator={state.operator}
                 onOperatorChange={state.setOperator}
-                isCodAllowed={state.isCodAllowed}
-                isCodBlocked={state.isBuyerCodBlocked}
+                isCodAllowed={isGift ? false : state.isCodAllowed}
+                isCodBlocked={isGift ? false : state.isBuyerCodBlocked}
                 codBlockedNotice="En pause sur votre compte. Payez par Mobile Money, ou touchez pour savoir pourquoi."
                 onlineDisabled={state.onlineDisabled}
                 onlineNotice={state.paymentConfig?.notice}
@@ -337,6 +389,16 @@ const styles = StyleSheet.create({
   editBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
   thumb: { width: 48, height: 48, borderRadius: 12, backgroundColor: colors.bg.subtle },
   tnum: { fontVariant: ['tabular-nums'] },
+  giftNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[3],
+    backgroundColor: colors.primary[50],
+    borderWidth: 1,
+    borderColor: colors.primary[100],
+    borderRadius: 18,
+    padding: 14,
+  },
   errorBanner: {
     backgroundColor: colors.status.errorLight,
     padding: spacing[3],

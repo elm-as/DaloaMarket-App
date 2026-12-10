@@ -29,6 +29,8 @@ export interface InitiatePaymentInput {
   /** Devis serveur (`POST /quote`) : le paiement facture exactement ce devis. */
   quoteId?: string;
   source?: string;
+  /** « Offrir » : livré à quelqu'un d'autre (commande payée en ligne seulement). */
+  gift?: { recipient_name: string; recipient_phone: string; message?: string };
 }
 
 export interface InitiatePaymentResult {

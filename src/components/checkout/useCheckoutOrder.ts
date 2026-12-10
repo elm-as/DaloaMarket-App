@@ -39,6 +39,8 @@ interface UseCheckoutOrderParams {
   quote?: ServerQuote | null;
   /** Le devis n'est plus valable (expiré, déjà utilisé, article modifié) : le redemander. */
   onQuoteInvalid?: () => void;
+  /** « Offrir » : destinataire du cadeau, envoyé au serveur avec le paiement. */
+  gift?: { recipient_name: string; recipient_phone: string; message?: string } | null;
 }
 
 export function useCheckoutOrder(params: UseCheckoutOrderParams) {
@@ -82,6 +84,12 @@ export function useCheckoutOrder(params: UseCheckoutOrderParams) {
             },
           ]
         );
+        setIsSubmitting(false);
+        return;
+      }
+
+      if (params.gift && (params.paymentMode !== 'online' || params.onlineDisabled)) {
+        setErrorMsg('Un cadeau se paie par Mobile Money, qui est indisponible pour le moment. Réessayez un peu plus tard.');
         setIsSubmitting(false);
         return;
       }
@@ -201,7 +209,8 @@ export function useCheckoutOrder(params: UseCheckoutOrderParams) {
           quoteId: params.quote?.id,
           userId: params.user.id,
           customerName: params.profile?.full_name || 'Client DaloaMarket',
-          customerPhone: params.buyerPhone.trim(),
+          customerPhone: params.buyerPhone.trim() || params.profile?.phone || '',
+          ...(params.gift ? { gift: params.gift } : {}),
           orderInput: {
             buyer_id: params.user.id,
             listing_id: params.listingId,

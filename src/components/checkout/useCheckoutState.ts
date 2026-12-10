@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { giftRecipientError, normalizeCiPhone, type GiftRecipient } from '../../lib/gifts';
 import * as Location from 'expo-location';
 import { DALOA_CENTER, DALOA_DISTRICT_COORDINATES } from '@daloa/config';
 import { Haptics, isLocationInDaloa, withTimeout, GPS_TIMEOUT_MS, resolveBuyerPoint, SecureStorageAdapter } from '@daloa/utils';
@@ -30,6 +31,8 @@ interface UseCheckoutStateParams {
     allowCodForAll: boolean;
     allowPickupForAll: boolean;
   };
+  /** « Offrir » : livré à quelqu'un d'autre, payé par Mobile Money seulement. */
+  isGift?: boolean;
 }
 
 export function useCheckoutState(params: UseCheckoutStateParams) {
@@ -47,6 +50,9 @@ export function useCheckoutState(params: UseCheckoutStateParams) {
     settings,
     phase,
   } = params;
+  const isGift = Boolean(params.isGift);
+  const [giftRecipient, setGiftRecipient] = useState<GiftRecipient>({ recipient_name: '', recipient_phone: '', message: '' });
+  const [giftError, setGiftError] = useState<string | null>(null);
 
   const cartProductTotal = cartItems.reduce(
     (s, ci) => s + (ci.variant?.price ?? ci.listing.price) * ci.quantity,
@@ -77,6 +83,11 @@ export function useCheckoutState(params: UseCheckoutStateParams) {
 
   useEffect(() => {
     let alive = true;
+    // Cadeau : l'adresse est celle du destinataire, pas la vôtre.
+    if (isGift) {
+      setHasSavedAddress(false);
+      return;
+    }
     SecureStorageAdapter.getItem(LAST_ADDRESS_KEY)
       .then((raw) => {
         if (!alive) return;
@@ -134,9 +145,15 @@ export function useCheckoutState(params: UseCheckoutStateParams) {
       }
       return;
     }
+    if (isGift) {
+      // Un cadeau est livré et se paie toujours en ligne : le destinataire ne paie jamais.
+      if (deliveryMode !== 'delivery') setDeliveryMode('delivery');
+      if (paymentMode !== 'online') setPaymentMode('online');
+      return;
+    }
     if (!isCodAllowed && paymentMode === 'cod') setPaymentMode('online');
     if (!isPickupAllowed && paymentMode === 'cash_at_shop') setPaymentMode('online');
-  }, [isDigital, isCodAllowed, isPickupAllowed, deliveryMode, paymentMode, onlineDisabled]);
+  }, [isDigital, isCodAllowed, isPickupAllowed, deliveryMode, paymentMode, onlineDisabled, isGift]);
 
   const pricing = useCheckoutQuoteAndPricing({
     isCartMode,
@@ -184,6 +201,13 @@ export function useCheckoutState(params: UseCheckoutStateParams) {
     operator,
     onlineDisabled,
     paymentConfigNotice: paymentConfig?.notice,
+    gift: isGift
+      ? {
+          recipient_name: giftRecipient.recipient_name.trim(),
+          recipient_phone: normalizeCiPhone(giftRecipient.recipient_phone),
+          message: giftRecipient.message?.trim() || undefined,
+        }
+      : null,
     quote: pricing.priceStatus === 'ready' && pricing.serverQuote ? pricing.serverQuote : null,
     onQuoteInvalid: () => {
       pricing.refetchQuote();
@@ -264,6 +288,11 @@ export function useCheckoutState(params: UseCheckoutStateParams) {
   };
 
   const handleStep2Next = () => {
+    if (isGift) {
+      const err = giftRecipientError(giftRecipient);
+      setGiftError(err);
+      if (err) return;
+    }
     if (deliveryMode === 'delivery' && !isDigital) {
       if (!deliveryDistrict.trim()) {
         setErrorMsg('Veuillez sélectionner votre quartier à Daloa.');
@@ -277,12 +306,12 @@ export function useCheckoutState(params: UseCheckoutStateParams) {
         setDeliveryCoords(resolveBuyerPoint(null, deliveryDistrict));
       }
     }
-    if (!buyerPhone.trim() || buyerPhone.length < 8) {
+    if (!isGift && (!buyerPhone.trim() || buyerPhone.length < 8)) {
       setErrorMsg('Veuillez renseigner un numéro de téléphone de contact valide.');
       return;
     }
     setErrorMsg(null);
-    if (deliveryMode === 'delivery' && deliveryAddress.trim()) {
+    if (deliveryMode === 'delivery' && deliveryAddress.trim() && !isGift) {
       const coords = deliveryCoords || resolveBuyerPoint(null, deliveryDistrict);
       const saved: SavedAddress = {
         district: deliveryDistrict,
@@ -310,6 +339,13 @@ export function useCheckoutState(params: UseCheckoutStateParams) {
   }, [hasSavedAddress, isAddressReady]);
 
   return {
+    isGift,
+    giftRecipient,
+    setGiftRecipient: (next: GiftRecipient) => {
+      setGiftRecipient(next);
+      if (giftError) setGiftError(null);
+    },
+    giftError,
     step,
     setStep,
     deliveryMode,

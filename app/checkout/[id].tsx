@@ -7,18 +7,22 @@ import { colors } from '@daloa/ui';
  * Route d'alias deep link web : /checkout/[id] -> /checkout?listingId=[id]
  */
 export default function DeepLinkCheckoutListing() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, cadeau, variant } = useLocalSearchParams<{ id: string; cadeau?: string; variant?: string }>();
   const router = useRouter();
 
   useEffect(() => {
     if (id === 'cart') {
       router.replace({ pathname: '/checkout', params: { cart: 'true' } } as any);
     } else if (id) {
-      router.replace({ pathname: '/checkout', params: { listingId: id } } as any);
+      // Lien web « Offrir » (/checkout/:id?cadeau=1) : on garde le mode cadeau et l'option.
+      router.replace({
+        pathname: '/checkout',
+        params: { listingId: id, ...(cadeau ? { cadeau } : {}), ...(variant ? { variantId: variant } : {}) },
+      } as any);
     } else {
       router.replace('/checkout' as any);
     }
-  }, [id, router]);
+  }, [id, cadeau, variant, router]);
 
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.DEFAULT }}>

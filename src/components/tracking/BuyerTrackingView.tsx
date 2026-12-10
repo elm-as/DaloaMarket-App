@@ -2,12 +2,13 @@ import React, { useMemo, useState } from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowLeft, Banknote, Check, ChevronRight, MapPin, MessageCircle, Navigation, Package, PhoneCall, ShieldCheck, Store, WifiOff } from 'lucide-react-native';
+import { ArrowLeft, Banknote, Check, ChevronRight, Gift, MapPin, MessageCircle, Navigation, Package, PhoneCall, ShieldCheck, Store, WifiOff } from 'lucide-react-native';
 import { computeDriverEta } from '@daloa/api';
 import { AppPressable, AppText, colors, radii, spacing, typography } from '@daloa/ui';
 import { buildWhatsAppLink, formatFCFA, haversineDistance, Haptics, isPickupMode } from '@daloa/utils';
 import { getSupportWhatsAppUrl } from '@daloa/config';
 import { LiveTrackingMap } from '../maps/LiveTrackingMap';
+import { giftCodeWhatsAppUrl } from '../../lib/gifts';
 import { useLiveDriverLocation } from '../../hooks/useLiveDriverLocation';
 import { getBuyerTrackingState, type GroupedProgress } from './trackingState';
 import { GroupStopsSheet } from './GroupStopsSheet';
@@ -106,6 +107,8 @@ export function BuyerTrackingView({ order, grouped, onBack, onCancel, onReportPr
   const code: string | undefined = assignment?.delivery_otp;
   const showCode = Boolean(code) && (isPickup || order.payment_method === 'online');
   const photo = order.listing?.photos?.[0];
+  // « Offrir » : la personne reçoit le colis et donne le code au livreur.
+  const giftName: string | null = order.is_gift ? order.recipient_name || 'la personne' : null;
 
   const call = (phone?: string | null) => {
     if (!phone) return;
@@ -302,12 +305,52 @@ export function BuyerTrackingView({ order, grouped, onBack, onCancel, onReportPr
               <AppText variant="caption" color={colors.text.muted}>
                 {isPickup
                   ? 'Valable seulement dans cette boutique'
-                  : order.delivery_group_id
-                    ? 'Un seul code pour toutes les boutiques. À donner une fois tout en main.'
-                    : 'À donner une fois le colis en main'}
+                  : giftName
+                    ? `${giftName} le donne au livreur une fois le cadeau en main.`
+                    : order.delivery_group_id
+                      ? 'Un seul code pour toutes les boutiques. À donner une fois tout en main.'
+                      : 'À donner une fois le colis en main'}
               </AppText>
             </View>
             <AppText style={styles.code}>{spaced(code!)}</AppText>
+          </View>
+        )}
+
+        {giftName && (
+          <View style={styles.giftCard}>
+            <View style={styles.giftHead}>
+              <Gift size={20} color={colors.primary[700]} />
+              <View style={styles.flex}>
+                <AppText variant="bodyStrong">Cadeau pour {giftName}</AppText>
+                <AppText variant="caption" color={colors.text.muted}>
+                  Le livreur l’appelle et ne parle pas du prix.
+                </AppText>
+                {order.gift_message ? (
+                  <AppText variant="caption" color={colors.text.body} style={styles.giftQuote}>« {order.gift_message} »</AppText>
+                ) : null}
+              </View>
+            </View>
+            {showCode && order.recipient_phone ? (
+              <AppPressable
+                onPress={() => {
+                  Haptics.lightImpact();
+                  Linking.openURL(
+                    giftCodeWhatsAppUrl({
+                      recipientName: giftName,
+                      recipientPhone: order.recipient_phone,
+                      fromName: order.buyer?.full_name,
+                      message: order.gift_message,
+                      code: code!,
+                    })
+                  ).catch(() => {});
+                }}
+                style={styles.giftSend}
+                accessibilityLabel={`Envoyer le code à ${giftName} sur WhatsApp`}
+              >
+                <MessageCircle size={18} color={colors.text.inverse} />
+                <AppText variant="label" color={colors.text.inverse}>Envoyer le code à {giftName}</AppText>
+              </AppPressable>
+            ) : null}
           </View>
         )}
 
@@ -417,6 +460,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFBEB',
   },
   root: { flex: 1, backgroundColor: colors.bg.DEFAULT },
+  giftCard: { gap: spacing[3], padding: spacing[4], borderRadius: 18, backgroundColor: colors.primary[50], borderWidth: 1, borderColor: colors.primary[100] },
+  giftHead: { flexDirection: 'row', gap: spacing[3], alignItems: 'flex-start' },
+  giftQuote: { fontStyle: 'italic', marginTop: 4 },
+  giftSend: { minHeight: 48, borderRadius: 14, backgroundColor: '#1FA855', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[2] },
   flex: { flex: 1, minWidth: 0 },
   tnum: { fontVariant: ['tabular-nums'] },
   backBtn: {

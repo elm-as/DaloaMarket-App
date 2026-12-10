@@ -106,15 +106,20 @@ export function GiftBox({
           <AppText variant="caption" numberOfLines={2} style={styles.bold}>{gift.title}</AppText>
           <AppText variant="bodyStrong">{price}</AppText>
           <View style={styles.actions}>
-            <AppPressable onPress={() => router.push(`/listing/${gift.id}` as any)} style={[styles.btn, styles.btnMain]} accessibilityLabel="Voir l'article">
-              <AppText variant="label" color={colors.text.inverse}>Voir</AppText>
+            {/* « Offrir » : on l'achète et on le fait livrer à quelqu'un. « Partager » envoie juste l'idée. */}
+            <AppPressable
+              onPress={() => router.push({ pathname: '/checkout', params: { listingId: gift.id, cadeau: '1' } } as any)}
+              style={[styles.btn, styles.btnMain]}
+              accessibilityLabel={`Offrir ${gift.title} à quelqu'un`}
+            >
+              <AppText variant="label" color={colors.text.inverse}>Offrir</AppText>
             </AppPressable>
             <AppPressable
               onPress={() => Share.share({ message: giftShareText(gift, price) }).catch(() => {})}
               style={[styles.btn, styles.btnGhost]}
-              accessibilityLabel={`Offrir ${gift.title}`}
+              accessibilityLabel={`Partager ${gift.title}`}
             >
-              <AppText variant="label">Offrir</AppText>
+              <AppText variant="label">Partager</AppText>
             </AppPressable>
           </View>
         </View>

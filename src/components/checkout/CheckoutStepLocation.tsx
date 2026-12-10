@@ -15,6 +15,8 @@ interface CheckoutStepLocationProps {
   deliveryAddress: string;
   onDeliveryAddressChange: (text: string) => void;
   buyerPhone: string;
+  /** Cadeau : le numéro à appeler est celui du destinataire, saisi plus haut. */
+  hidePhone?: boolean;
   onBuyerPhoneChange: (phone: string) => void;
   shopName?: string | null;
   sellerDistrict?: string | null;
@@ -35,6 +37,7 @@ export function CheckoutStepLocation({
   deliveryAddress,
   onDeliveryAddressChange,
   buyerPhone,
+  hidePhone,
   onBuyerPhoneChange,
   shopName,
   sellerDistrict,
@@ -160,6 +163,7 @@ export function CheckoutStepLocation({
       )}
 
       {/* Numéro de contact */}
+      {!hidePhone && (
       <Input
         label="Téléphone joignable"
         placeholder="Ex : 07 00 00 00 00"
@@ -168,6 +172,7 @@ export function CheckoutStepLocation({
         keyboardType="phone-pad"
         helperText={deliveryMode === 'delivery' ? 'Le livreur vous appelle à ce numéro.' : 'La boutique vous appelle à ce numéro.'}
       />
+      )}
 
       {/* Boutons de navigation */}
       <View style={styles.navRow}>

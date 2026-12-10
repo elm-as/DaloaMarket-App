@@ -588,6 +588,26 @@ export default function ListingDetailScreen() {
             </AppPressable>
           )}
 
+          {/* « Offrir » : payé par Mobile Money, livré à quelqu'un d'autre. Lien secondaire. */}
+          {!isOwner && !unavailableReason && listing.category !== 'digital' && (listing as any).accepts_delivery !== false && (
+            <AppPressable
+              onPress={() => {
+                if (!isAuthenticated) {
+                  router.push('/auth/login' as any);
+                  return;
+                }
+                router.push({
+                  pathname: '/checkout' as any,
+                  params: { listingId: listing.id, cadeau: '1', ...(selectedVariant?.id ? { variantId: selectedVariant.id } : {}) },
+                });
+              }}
+              style={styles.giftLink}
+              accessibilityLabel="Offrir cet article à quelqu'un"
+            >
+              <AppText variant="label" color={accent[700]}>🎁 Offrir à quelqu'un</AppText>
+            </AppPressable>
+          )}
+
           {/* Description avec collapse */}
           {listing.description ? (
             <View style={styles.sectionCard}>
@@ -734,6 +754,7 @@ export default function ListingDetailScreen() {
 // ─── styles ──────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
+  giftLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   metaLine: { marginTop: 4, fontSize: 13 },
   sellerTop: { marginTop: spacing[3] },
   container: {
