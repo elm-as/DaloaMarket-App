@@ -34,6 +34,8 @@ import { HomeFlashDeals } from '../../src/components/home/HomeFlashDeals';
 import { HomeDeliveryBanner } from '../../src/components/home/HomeDeliveryBanner';
 import { HomeForYouSection } from '../../src/components/home/HomeForYouSection';
 import { HomeActiveOrderCard } from '../../src/components/home/HomeActiveOrderCard';
+import { FestiveGarland } from '../../src/components/festive/FestiveGarland';
+import { FestiveGreetingCard } from '../../src/components/festive/FestiveGreetingCard';
 import { VariantPickerSheet } from '../../src/components/listing-detail/VariantPickerSheet';
 import { OwnerActionSheet } from '../../src/components/listing-detail/OwnerActionSheet';
 import { getRecommendationsForUser, getTrendingRecommendations } from '../../src/lib/recommendationEngine';
@@ -227,6 +229,7 @@ export default function HomeScreen() {
   const ListHeader = (
     <View>
       <View style={styles.headerSpacer} />
+      <FestiveGreetingCard variant="market" firstName={profile?.full_name} />
       <HomeActiveOrderCard userId={user?.id} sellingCount={activeOrders?.selling ?? 0} />
 
       <CategoryGrid selectedCategory={selectedCategory} onSelectCategory={setSelectedCategory} showAllOption />
@@ -270,6 +273,7 @@ export default function HomeScreen() {
       <WelcomeSheet enabled={!user} onDistrict={setPickedDistrict} />
       {/* En-tête (maquette Accueil) : où l'on est livré, commandes, panier, puis la recherche */}
       <View style={[styles.appBar, { paddingTop: screenTop - insets.top }]}>
+        <FestiveGarland />
         <View style={styles.topRow}>
           <AppPressable
             haptic="none"
