@@ -7,6 +7,9 @@ export const MANUAL_GLIDE_MS = 650;
 export const SWIPE_SETTLE_MS = 380;
 export const INTERACTION_COOLDOWN_MS = 5500;
 
+/** Affiche dessinée du bot WhatsApp, reconnue à son image. */
+export const isBotBanner = (imageUrl: string): boolean => imageUrl.includes('/affiche-bot-whatsapp');
+
 export interface LoopBannerItem {
   key: string;
   banner: PromoBanner;

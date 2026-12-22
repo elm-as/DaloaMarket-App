@@ -16,12 +16,14 @@ import { PromoBanner } from '@daloa/types';
 import { promoBannersService } from '@daloa/api';
 import { useAuth } from '../../context/AuthContext';
 import { HomeBannerSlide } from './HomeBannerSlide';
+import { BotBannerSlide } from './BotBannerSlide';
 import {
   AUTO_GLIDE_MS,
   AUTO_PLAY_MS,
   buildLoopBannerItems,
   DEFAULT_MOBILE_BANNERS,
   INTERACTION_COOLDOWN_MS,
+  isBotBanner,
   MANUAL_GLIDE_MS,
   resolveBannerAction,
   resolveSlideSlot,
@@ -290,7 +292,9 @@ export const HomeBannerCarousel: React.FC = () => {
             { gap: slideGap, transform: [{ translateX }] },
           ]}
         >
-          {loopItems.map((item) => (
+          {loopItems.map((item) => isBotBanner(item.banner.image_url) ? (
+            <BotBannerSlide key={item.key} banner={item.banner} width={bannerWidth} onPress={handleBannerPress} />
+          ) : (
             <HomeBannerSlide
               key={item.key}
               banner={item.banner}
