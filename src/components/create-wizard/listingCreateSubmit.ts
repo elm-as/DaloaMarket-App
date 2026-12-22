@@ -61,10 +61,10 @@ export function validateListingPricing(price: string, variants: DraftVariant[]):
   const min = PRICING_CONFIG.marketplace.minListingPrice;
   const num = parseFloat(price);
   if (Number.isNaN(num) || num < min) {
-    return `Le prix minimum d’une annonce est de ${min} FCFA.`;
+    return `Le prix minimum d’une annonce est de ${min} F.`;
   }
   if (variants.some((v) => v.price != null && v.price < min)) {
-    return `Chaque option doit être vendue au moins ${min} FCFA.`;
+    return `Chaque option doit être vendue au moins ${min} F.`;
   }
   if (variants.some((v) => (v.stock ?? 0) < 1)) {
     return 'Chaque option doit avoir un stock d’au moins 1.';

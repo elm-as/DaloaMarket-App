@@ -45,7 +45,7 @@ export const PricingPayoutPromoBox: React.FC<PricingPayoutPromoBoxProps> = ({
       <View style={styles.section}>
         <View style={styles.rowBetween}>
           <AppText variant="label" color={colors.text.body}>Prix de vente (FCFA) *</AppText>
-          <AppText variant="caption" color={colors.text.subtle}>Min. 300 FCFA</AppText>
+          <AppText variant="caption" color={colors.text.subtle}>Min. 300 F</AppText>
         </View>
         <View
           style={[
@@ -81,7 +81,7 @@ export const PricingPayoutPromoBox: React.FC<PricingPayoutPromoBoxProps> = ({
             ]}
           >
             <AppText variant="caption" color={colors.status.errorDark}>
-              ⚠️ Le montant minimum pour une annonce est de 300 FCFA.
+              ⚠️ Le montant minimum pour une annonce est de 300 F.
             </AppText>
           </View>
         )}
@@ -104,7 +104,7 @@ export const PricingPayoutPromoBox: React.FC<PricingPayoutPromoBoxProps> = ({
                 color={sellerFee > 0 ? colors.status.errorDark : '#047857'}
                 style={styles.tabular}
               >
-                {sellerFee > 0 ? `-${formatFCFA(sellerFee)}` : '0 FCFA (Offert)'}
+                {sellerFee > 0 ? `-${formatFCFA(sellerFee)}` : '0 F (Offert)'}
               </AppText>
             </View>
             <View style={styles.payoutTotalRow}>

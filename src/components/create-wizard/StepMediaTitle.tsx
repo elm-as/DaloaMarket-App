@@ -3,7 +3,8 @@ import { View, StyleSheet, TextInput, ScrollView } from 'react-native';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { Camera, Trash2 } from 'lucide-react-native';
-import { colors, radii, spacing, typography, AppText, AppPressable, useAccent } from '@daloa/ui';
+import { colors, radii, spacing, typography, AppText, AppPressable, WhatsAppIcon, useAccent } from '@daloa/ui';
+import { openWhatsAppBot } from '../../lib/whatsappBot';
 import { Haptics } from '@daloa/utils';
 
 /**
@@ -68,7 +69,14 @@ export const StepMediaTitle: React.FC<StepMediaTitleProps> = ({
         <AppText variant="overline" color={colors.text.subtle}>{photos.length}/5</AppText>
       </View>
 
-      {/* Photo principale — grande zone */}
+      {photos.length === 0 && (
+        <AppPressable onPress={() => openWhatsAppBot('vendre')} style={styles.botLink} accessibilityLabel="Vendre sur WhatsApp">
+          <WhatsAppIcon size={18} color="#128C4B" />
+          <AppText variant="label" color="#128C4B">Plus simple sur WhatsApp ? Envoyez-nous vos photos</AppText>
+        </AppPressable>
+      )}
+
+      {/* Photo principale : grande zone */}
       {photos.length === 0 ? (
         <AppPressable
           onPress={handlePickPhoto}
@@ -167,6 +175,7 @@ export const StepMediaTitle: React.FC<StepMediaTitleProps> = ({
 };
 
 const styles = StyleSheet.create({
+  botLink: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   container: {
     padding: spacing[4],
     gap: spacing[3],

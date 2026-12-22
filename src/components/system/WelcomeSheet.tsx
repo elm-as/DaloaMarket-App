@@ -19,39 +19,57 @@ export function usePreferredDistrict(): string | null {
   return d;
 }
 
+const FIRST_SHOWN = 18;
+
+interface WelcomeSheetProps {
+  enabled: boolean;
+  onDistrict?: (d: string) => void;
+  /** Rouvert depuis « Livré à » pour changer de quartier sans compte. */
+  open?: boolean;
+  current?: string | null;
+  onClose?: () => void;
+}
+
 /**
  * Bienvenue (maquette Bienvenue) : affichée une seule fois, à la toute
- * première ouverture. Aucun compte demandé : on choisit son quartier et on
- * regarde les annonces.
+ * première ouverture. Aucun compte demandé. Un seul appui sur un quartier
+ * l'enregistre et ouvre les annonces : pas de bouton à valider ensuite.
  */
-export function WelcomeSheet({ enabled, onDistrict }: { enabled: boolean; onDistrict?: (d: string) => void }) {
+export function WelcomeSheet({ enabled, onDistrict, open = false, current = null, onClose }: WelcomeSheetProps) {
   const router = useRouter();
   const screenTop = useScreenTop();
-  const [visible, setVisible] = useState(false);
-  const [district, setDistrict] = useState<string | null>(null);
+  const [firstVisit, setFirstVisit] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const visible = firstVisit || open;
 
   useEffect(() => {
     if (!enabled) {
       // Session retrouvée juste après l'ouverture : un compte existe déjà.
-      setVisible(false);
+      setFirstVisit(false);
       return;
     }
     SecureStorageAdapter.getItem(SEEN_KEY)
       .then((v) => {
-        if (!v) setVisible(true);
+        if (!v) setFirstVisit(true);
       })
       .catch(() => {});
   }, [enabled]);
 
   const close = (target?: string) => {
     void SecureStorageAdapter.setItem(SEEN_KEY, '1');
-    if (district) {
-      void SecureStorageAdapter.setItem(PREFERRED_DISTRICT_KEY, district);
-      onDistrict?.(district);
-    }
-    setVisible(false);
+    setFirstVisit(false);
+    setShowAll(false);
+    onClose?.();
     if (target) router.push(target as any);
   };
+
+  const choose = (d: string) => {
+    void SecureStorageAdapter.setItem(PREFERRED_DISTRICT_KEY, d);
+    onDistrict?.(d);
+    close();
+  };
+
+  const districts = showAll ? DALOA_DISTRICTS : DALOA_DISTRICTS.slice(0, FIRST_SHOWN);
 
   if (!visible) return null;
 
@@ -59,28 +77,32 @@ export function WelcomeSheet({ enabled, onDistrict }: { enabled: boolean; onDist
     <Modal visible animationType="fade" onRequestClose={() => close()}>
       <View style={[styles.container, { paddingTop: screenTop }]}>
         <View style={styles.top}>
-          <AppPressable onPress={() => close()} style={styles.skip} accessibilityLabel="Passer">
-            <AppText variant="label" color={colors.text.muted}>Passer</AppText>
+          <AppPressable onPress={() => close()} style={styles.skip} accessibilityLabel={firstVisit ? 'Passer' : 'Fermer'}>
+            <AppText variant="label" color={colors.text.muted}>{firstVisit ? 'Passer' : 'Fermer'}</AppText>
           </AppPressable>
         </View>
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-          <View style={styles.logo}>
-            <ShoppingBag size={32} color={colors.primary[700]} />
-          </View>
-          <AppText variant="h1" style={styles.title}>Achetez et vendez à Daloa, livré chez vous</AppText>
-          <AppText variant="body" color={colors.text.body}>
-            Payez à la livraison ou par Mobile Money. Pas de compte à créer pour regarder.
-          </AppText>
+          {firstVisit && (
+            <>
+              <View style={styles.logo}>
+                <ShoppingBag size={32} color={colors.primary[700]} />
+              </View>
+              <AppText variant="h1" style={styles.title}>Achetez et vendez à Daloa, livré chez vous</AppText>
+              <AppText variant="body" color={colors.text.body}>
+                Payez par Mobile Money : votre argent est gardé jusqu’à la livraison. Ou en espèces. Pas de compte à créer pour regarder.
+              </AppText>
+            </>
+          )}
 
           <AppText variant="bodyStrong" style={styles.question}>Vous êtes dans quel quartier ?</AppText>
           <View style={styles.chips}>
-            {DALOA_DISTRICTS.slice(0, 18).map((d) => {
-              const on = district === d;
+            {districts.map((d) => {
+              const on = current === d;
               return (
                 <AppPressable
                   key={d}
                   haptic="selection"
-                  onPress={() => setDistrict(on ? null : d)}
+                  onPress={() => choose(d)}
                   style={[styles.chip, on && styles.chipOn]}
                   accessibilityState={{ selected: on }}
                 >
@@ -88,19 +110,23 @@ export function WelcomeSheet({ enabled, onDistrict }: { enabled: boolean; onDist
                 </AppPressable>
               );
             })}
+            {!showAll && (
+              <AppPressable haptic="selection" onPress={() => setShowAll(true)} style={styles.chip} accessibilityLabel="Voir les autres quartiers">
+                <AppText variant="label" color={colors.primary[700]}>Autre quartier</AppText>
+              </AppPressable>
+            )}
           </View>
           <AppText variant="caption" color={colors.text.muted}>
-            On vous montre d'abord ce qui est près de vous. Modifiable à tout moment.
+            Touchez votre quartier pour voir les annonces. Vous pourrez le changer dans « Livré à ».
           </AppText>
         </ScrollView>
-        <View style={styles.footer}>
-          <AppPressable onPress={() => close()} style={styles.cta} accessibilityLabel="Voir les annonces">
-            <AppText variant="bodyStrong" color={colors.text.inverse} style={styles.ctaText}>Voir les annonces</AppText>
-          </AppPressable>
-          <AppPressable onPress={() => close('/auth/login')} style={styles.secondary} accessibilityLabel="J'ai déjà un compte">
-            <AppText variant="label" color={colors.text.DEFAULT}>J'ai déjà un compte</AppText>
-          </AppPressable>
-        </View>
+        {firstVisit && (
+          <View style={styles.footer}>
+            <AppPressable onPress={() => close('/auth/login')} style={styles.secondary} accessibilityLabel="J'ai déjà un compte">
+              <AppText variant="label" color={colors.text.DEFAULT}>J'ai déjà un compte</AppText>
+            </AppPressable>
+          </View>
+        )}
       </View>
     </Modal>
   );
@@ -115,10 +141,8 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, lineHeight: 34, fontFamily: typography.families.extrabold },
   question: { fontSize: 17, marginTop: spacing[4] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
-  chip: { height: 40, paddingHorizontal: 14, borderRadius: 20, justifyContent: 'center', borderWidth: 1, borderColor: colors.border.DEFAULT },
+  chip: { height: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: 'center', borderWidth: 1, borderColor: colors.border.DEFAULT },
   chipOn: { backgroundColor: colors.primary[50], borderColor: colors.primary.DEFAULT },
   footer: { paddingHorizontal: spacing[5], paddingBottom: spacing[6], gap: 6, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  cta: { height: 54, borderRadius: 16, backgroundColor: colors.primary.DEFAULT, alignItems: 'center', justifyContent: 'center' },
-  ctaText: { fontSize: 16, fontFamily: typography.families.bold },
   secondary: { height: 48, alignItems: 'center', justifyContent: 'center' },
 });

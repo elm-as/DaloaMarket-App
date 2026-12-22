@@ -7,6 +7,7 @@ import { Lock, ArrowLeft, LogIn, UserPlus, Home } from 'lucide-react-native';
 import { safeBack } from '../../utils/navigation';
 
 import { lightHero } from './lightHero';
+import { MarketPattern } from './MarketPattern';
 interface AuthGuardViewProps {
   title?: string;
   description?: string;
@@ -24,6 +25,7 @@ export const AuthGuardView: React.FC<AuthGuardViewProps> = ({
 
   return (
     <View style={styles.container}>
+      <MarketPattern />
       {/* Header dégradé */}
       <View style={[[styles.hero, { paddingTop: insets.top + spacing[3] }], lightHero]}>
         <AppPressable

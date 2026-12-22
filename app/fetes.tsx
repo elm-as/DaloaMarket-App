@@ -2,12 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ArrowLeft, Gift } from 'lucide-react-native';
-import { AppPressable, AppText, Button, colors, EmptyState, Skeleton, spacing, typography } from '@daloa/ui';
+import { AppPressable, AppText, Button, colors, EmptyState, spacing, typography } from '@daloa/ui';
 import { useScreenTop } from '../src/hooks/useScreenTop';
 import { safeBack } from '../src/utils/navigation';
 import { festivePhase } from '../src/lib/season';
 import { fetchDailyGifts, readOpenedGifts, saveOpenedGifts, timeToNextGifts, type DailyGift } from '../src/lib/gifts';
 import { GiftBox } from '../src/components/fetes/GiftBox';
+import { GiftBoxLoading } from '../src/components/fetes/GiftBoxLoading';
+import { MarketPattern } from '../src/components/common/MarketPattern';
 
 /**
  * Les cadeaux du jour (même page que /fetes sur le site) : chaque matin,
@@ -45,6 +47,7 @@ export default function FetesScreen() {
 
   return (
     <View style={[styles.root, { paddingTop: top }]}>
+      <MarketPattern />
       <View style={styles.header}>
         <AppPressable onPress={() => safeBack(router, '/(tabs)')} rippleBorderless style={styles.backBtn} accessibilityLabel="Retour">
           <ArrowLeft size={20} color={colors.text.DEFAULT} />
@@ -75,13 +78,16 @@ export default function FetesScreen() {
           {failed ? (
             <AppText variant="body" color={colors.text.body} center>Les paquets n’ont pas pu être chargés. Réessayez plus tard.</AppText>
           ) : !gifts ? (
-            <View style={styles.grid}>
-              {[0, 1, 2, 3].map((i) => (
-                <View key={i} style={styles.col}>
-                  <Skeleton height={200} borderRadius={16} />
-                </View>
-              ))}
-            </View>
+            <>
+              <AppText variant="bodyStrong" center>On prépare les paquets…</AppText>
+              <View style={styles.grid}>
+                {[0, 1, 2, 3].map((i) => (
+                  <View key={i} style={styles.col}>
+                    <GiftBoxLoading index={i} />
+                  </View>
+                ))}
+              </View>
+            </>
           ) : gifts.length === 0 ? (
             <AppText variant="body" color={colors.text.body} center>Pas de paquets aujourd’hui. Revenez demain matin.</AppText>
           ) : (

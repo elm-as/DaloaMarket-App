@@ -44,9 +44,11 @@ export const HomeForYouSection: React.FC<HomeForYouSectionProps> = ({
           <AppText variant="title" style={styles.headingTitle}>
             Pour vous
           </AppText>
-          <AppText variant="caption" color={colors.text.muted} style={styles.headingSub}>
-            {isPersonal ? 'Selon vos consultations récentes' : 'Sélection active à Daloa'}
-          </AppText>
+          {isPersonal ? (
+            <AppText variant="caption" color={colors.text.muted} style={styles.headingSub}>
+              Selon vos consultations récentes
+            </AppText>
+          ) : null}
         </View>
       </View>
 

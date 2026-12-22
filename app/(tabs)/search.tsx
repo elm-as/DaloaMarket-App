@@ -21,6 +21,7 @@ import { OwnerActionSheet } from '../../src/components/listing-detail/OwnerActio
 import { filterAndRankListings } from '../../src/components/search/search-relevance';
 
 import { useScreenTop } from '../../src/hooks/useScreenTop';
+import { MarketPattern } from '../../src/components/common/MarketPattern';
 const EMPTY_FILTERS: SearchFilterValues = {
   category: null, district: null, condition: null, minPrice: '', maxPrice: '',
 };
@@ -216,6 +217,7 @@ export default function SearchScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: screenTop }]}>
+      <MarketPattern />
       {/* 1. Header & Filtres Rapides */}
       <SearchTopBar
         searchQuery={searchQuery}

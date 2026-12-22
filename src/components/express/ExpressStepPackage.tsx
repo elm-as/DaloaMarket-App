@@ -1,120 +1,103 @@
 import React from 'react';
-import { View, TextInput } from 'react-native';
-import { Package, Check, AlertTriangle } from 'lucide-react-native';
-import { colors, typography, AppText, AppPressable, useAccent } from '@daloa/ui';
-import { Haptics } from '@daloa/utils';
-import {
-  PACKAGE_TYPES,
-  expressFormStyles as styles,
-  type ExpressFormState,
-  type ExpressFormHandlers,
-} from './expressForm.types';
+import { View, TextInput, StyleSheet, Switch, Platform } from 'react-native';
+import { colors, typography, AppText, AppPressable } from '@daloa/ui';
+import { PACKAGE_TYPES, expressStyles } from './expressForm.types';
 
 interface StepPackageProps {
-  state: Pick<
-    ExpressFormState,
-    'packageType' | 'packageDescription' | 'isSealed' | 'isFragile'
-  >;
-  handlers: Pick<
-    ExpressFormHandlers,
-    'setPackageType' | 'setPackageDescription' | 'setIsSealed' | 'setIsFragile'
-  >;
+  packageType: string;
+  onType: (id: string) => void;
+  description: string;
+  onDescription: (v: string) => void;
+  isSealed: boolean;
+  onSealed: (v: boolean) => void;
+  isFragile: boolean;
+  onFragile: (v: boolean) => void;
 }
 
-export const ExpressStepPackage: React.FC<StepPackageProps> = ({ state, handlers }) => {
-  const accent = useAccent();
-
-  return (
-    <View style={styles.card}>
-      <View style={styles.cardHeader}>
-        <Package size={16} color={accent.DEFAULT} />
-        <AppText variant="bodyStrong">Le colis</AppText>
-      </View>
-
-      <View style={styles.typesGrid}>
-        {PACKAGE_TYPES.map(({ id, label, icon: IconComponent }) => {
-          const selected = state.packageType === id;
-          return (
-            <AppPressable
-              key={id}
-              haptic="selection"
-              onPress={() => handlers.setPackageType(id)}
-              style={[
-                styles.typeTile,
-                selected
-                  ? { borderColor: accent.DEFAULT, backgroundColor: accent[50] ?? '#FFF7ED' }
-                  : { borderColor: colors.border.DEFAULT, backgroundColor: colors.bg.surface },
-              ]}
+export const ExpressStepPackage: React.FC<StepPackageProps> = ({
+  packageType,
+  onType,
+  description,
+  onDescription,
+  isSealed,
+  onSealed,
+  isFragile,
+  onFragile,
+}) => (
+  <View style={expressStyles.card}>
+    <AppText variant="bodyStrong" style={expressStyles.cardTitle}>Vous envoyez quoi ?</AppText>
+    <View style={styles.types}>
+      {PACKAGE_TYPES.map(({ id, label, icon: Icon }) => {
+        const selected = packageType === id;
+        return (
+          <AppPressable
+            key={id}
+            haptic="selection"
+            onPress={() => onType(id)}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            style={[styles.type, selected && styles.typeOn]}
+          >
+            <Icon size={22} color={selected ? colors.primary[700] : colors.text.body} />
+            <AppText
+              variant="caption"
+              color={selected ? colors.primary[700] : colors.text.body}
+              style={[styles.typeLabel, selected && styles.typeLabelOn]}
             >
-              <IconComponent size={16} color={selected ? accent.DEFAULT : colors.text.muted} />
-              <AppText
-                variant="caption"
-                numberOfLines={1}
-                color={selected ? accent[900] ?? colors.text.DEFAULT : colors.text.body}
-                style={{ fontFamily: selected ? typography.families.bold : typography.families.medium, flexShrink: 1 }}
-              >
-                {label}
-              </AppText>
-            </AppPressable>
-          );
-        })}
-      </View>
-
-      <View style={styles.chipsRow}>
-        <AppPressable
-          haptic="selection"
-          onPress={() => {
-            Haptics.selection();
-            handlers.setIsSealed(!state.isSealed);
-          }}
-          style={[
-            styles.chip,
-            state.isSealed
-              ? { borderColor: '#059669', backgroundColor: '#ECFDF5' }
-              : { borderColor: colors.border.DEFAULT, backgroundColor: colors.bg.surface },
-          ]}
-        >
-          <Check size={14} color={state.isSealed ? '#059669' : colors.text.muted} />
-          <AppText variant="caption" color={state.isSealed ? '#065F46' : colors.text.body} style={{ fontFamily: typography.families.semibold }}>
-            Colis scellé
-          </AppText>
-        </AppPressable>
-
-        <AppPressable
-          haptic="selection"
-          onPress={() => {
-            Haptics.selection();
-            handlers.setIsFragile(!state.isFragile);
-          }}
-          style={[
-            styles.chip,
-            state.isFragile
-              ? { borderColor: '#D97706', backgroundColor: '#FFFBEB' }
-              : { borderColor: colors.border.DEFAULT, backgroundColor: colors.bg.surface },
-          ]}
-        >
-          <AlertTriangle size={14} color={state.isFragile ? '#D97706' : colors.text.muted} />
-          <AppText variant="caption" color={state.isFragile ? '#92400E' : colors.text.body} style={{ fontFamily: typography.families.semibold }}>
-            Fragile
-          </AppText>
-        </AppPressable>
-      </View>
-
-      <View>
-        <AppText variant="caption" style={styles.fieldLabel}>
-          Précision utile (optionnel)
-        </AppText>
-        <TextInput
-          placeholder="Ex : Enveloppe A4, sac repas..."
-          placeholderTextColor={colors.text.subtle}
-          value={state.packageDescription}
-          onChangeText={handlers.setPackageDescription}
-          style={styles.input}
-        />
-        <AppText variant="caption" color={colors.text.subtle} style={{ fontSize: 11, marginTop: 4 }}>
-          Par sécurité, ne mentionnez ni marque ni valeur du contenu.
-        </AppText>
-      </View>
+              {label}
+            </AppText>
+          </AppPressable>
+        );
+      })}
     </View>
-  );
-};
+
+    <TextInput
+      value={description}
+      onChangeText={onDescription}
+      placeholder="Précision : sac noir, enveloppe A4"
+      placeholderTextColor={colors.text.subtle}
+      accessibilityLabel="Précision pour le livreur"
+      maxLength={140}
+      style={[expressStyles.input, styles.precision]}
+    />
+    <AppText variant="caption" color={colors.text.muted} style={styles.hint}>N’écrivez ni la marque ni la valeur.</AppText>
+
+    {[
+      { label: 'Le colis est bien fermé', value: isSealed, onChange: onSealed },
+      { label: 'C’est fragile', value: isFragile, onChange: onFragile },
+    ].map((o, i) => (
+      <View key={o.label} style={[expressStyles.optionRow, i > 0 && expressStyles.separator]}>
+        <AppText variant="body">{o.label}</AppText>
+        <Switch
+          value={o.value}
+          onValueChange={o.onChange}
+          accessibilityLabel={o.label}
+          trackColor={{ true: colors.primary.DEFAULT, false: colors.border.strong }}
+          thumbColor={colors.bg.surface}
+          // Dans un navigateur, le rond actif est vert par défaut.
+          {...(Platform.OS === 'web' ? ({ activeThumbColor: colors.bg.surface } as object) : null)}
+        />
+      </View>
+    ))}
+  </View>
+);
+
+const styles = StyleSheet.create({
+  types: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  type: {
+    flex: 1,
+    height: 76,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border.DEFAULT,
+    backgroundColor: colors.bg.surface,
+  },
+  typeOn: { borderColor: colors.primary.DEFAULT, backgroundColor: colors.primary[50] },
+  typeLabel: { fontSize: 13, fontFamily: typography.families.medium },
+  typeLabelOn: { fontFamily: typography.families.bold },
+  precision: { marginTop: 12 },
+  hint: { fontSize: 13, marginTop: 6, marginBottom: 4 },
+});

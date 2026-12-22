@@ -4,6 +4,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/context/AuthContext';
 import { signInWithGoogle } from '../../src/lib/googleAuth';
+import { AppleLoginButton } from '../../src/components/auth/AppleLoginButton';
 import { supabase } from '@daloa/api';
 import { colors, radii, spacing, AppText, AppPressable, Button, Input, KeyboardScreen, useAccent, GoogleIcon, typography } from '@daloa/ui';
 import { Mail, Lock, ArrowLeft, LogIn, Sparkles, UserPlus, ShieldCheck, Truck } from 'lucide-react-native';
@@ -137,6 +138,8 @@ export default function LoginScreen() {
               {isGoogleLoading ? 'Connexion Google…' : 'Continuer avec Google'}
             </AppText>
           </AppPressable>
+
+          <AppleLoginButton onSuccess={leaveAfterLogin} onError={setErrorMsg} />
 
           {/* Séparateur */}
           <View style={styles.dividerRow}>

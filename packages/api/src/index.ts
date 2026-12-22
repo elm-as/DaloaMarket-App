@@ -16,6 +16,7 @@ export * from './services/deliveryTrackingService';
 export * from './services/paymentService';
 export * from './services/quoteService';
 export * from './services/chatService';
+export * from './services/userBlocksService';
 export * from './services/notificationsService';
 export * from './services/payoutService';
 export * from './services/affiliationsService';

@@ -83,10 +83,12 @@ const ListingCardComponent: React.FC<ListingCardProps> = ({
         minPrice: min,
         maxPrice: max,
         hasRange,
-        label: hasRange ? `${formatFCFA(min)} - ${formatFCFA(max)}` : formatFCFA(min),
+        label: hasRange ? `Dès ${formatFCFA(min)}` : formatFCFA(min),
       };
     }
-    return getListingPriceRange(listing.price, listing.variants);
+    const range = getListingPriceRange(listing.price, listing.variants);
+    // Comme sur le site : « Dès 5 000 F » plutôt qu'une fourchette trop longue pour la carte.
+    return range.hasRange ? { ...range, label: `Dès ${formatFCFA(range.minPrice)}` } : range;
   }, [listing.price, listing.variants, listing.minPrice, listing.maxPrice]);
 
   const firstPhoto =
@@ -203,9 +205,9 @@ const ListingCardComponent: React.FC<ListingCardProps> = ({
         {/* Prix & Réduction */}
         <View style={styles.priceRow}>
           <AppText
-            variant={priceInfo.hasRange ? 'label' : 'title'}
-            color={accent[600]}
-            style={[styles.priceText, priceInfo.hasRange && styles.priceRangeText]}
+            variant="title"
+            color={accent[700]}
+            style={styles.priceText}
             numberOfLines={1}
           >
             {priceInfo.label}
@@ -321,15 +323,12 @@ const ListingCardComponent: React.FC<ListingCardProps> = ({
                 haptic="light"
                 onPress={handleAdd}
                 rippleColor="rgba(255,255,255,0.24)"
-                style={[styles.addToCartBtn, listing.hasVariants
-                  ? { backgroundColor: colors.grey[100], borderWidth: 1, borderColor: colors.border.DEFAULT }
-                  : { backgroundColor: accent.DEFAULT }
-                ]}
+                style={[styles.addToCartBtn, { backgroundColor: accent[50] }]}
                 accessibilityRole="button"
                 accessibilityLabel={listing.hasVariants ? 'Voir les options' : 'Ajouter au panier'}
               >
-                <ShoppingCart size={13} color={listing.hasVariants ? colors.grey[700] : colors.text.inverse} strokeWidth={2} />
-                <AppText variant="label" color={listing.hasVariants ? colors.grey[700] : colors.text.inverse}>
+                <ShoppingCart size={13} color={accent[700]} strokeWidth={2} />
+                <AppText variant="label" color={accent[700]}>
                   {listing.hasVariants ? 'Options' : 'Ajouter'}
                 </AppText>
               </AppPressable>

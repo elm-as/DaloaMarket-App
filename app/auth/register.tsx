@@ -4,6 +4,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/context/AuthContext';
 import { signInWithGoogle } from '../../src/lib/googleAuth';
+import { AppleLoginButton } from '../../src/components/auth/AppleLoginButton';
 import { supabase, getPendingReferralCode, storeReferralCode } from '@daloa/api';
 import { colors, radii, spacing, AppText, AppPressable, Button, Input, KeyboardScreen, useAccent, GoogleIcon, typography } from '@daloa/ui';
 import { DALOA_DISTRICTS } from '@daloa/config';
@@ -156,6 +157,8 @@ export default function RegisterScreen() {
               {isGoogleLoading ? 'Inscription Google…' : 'Continuer avec Google'}
             </AppText>
           </AppPressable>
+
+          <AppleLoginButton beforeSignIn={memoriserLeCode} onSuccess={leaveAfterSignup} onError={setErrorMsg} />
 
           {/* Séparateur */}
           <View style={styles.dividerRow}>

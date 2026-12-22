@@ -15,6 +15,7 @@ import { ProfileProBanner } from '../../src/components/profile/ProfileProBanner'
 import { ProfileMenuSections } from '../../src/components/profile/ProfileMenuSections';
 import { CodPausedSheet, useCodPaused } from '../../src/components/system/CodPausedSheet';
 import { CodPausedBanner } from '../../src/components/profile/CodPausedBanner';
+import { MarketPattern } from '../../src/components/common/MarketPattern';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -179,6 +180,7 @@ export default function ProfileScreen() {
 
   return (
     <View style={styles.container}>
+      <MarketPattern />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}

@@ -15,6 +15,8 @@ interface ChatRoomHeaderProps {
   listingPhoto?: string | null;
   listingPrice?: string | null;
   accent: Record<string | number, string> & { DEFAULT: string };
+  /** Menu de la personne (signaler, bloquer). */
+  menu?: React.ReactNode;
 }
 
 /**
@@ -29,6 +31,7 @@ export const ChatRoomHeader: React.FC<ChatRoomHeaderProps> = ({
   listingPhoto,
   listingPrice,
   accent,
+  menu,
 }) => {
   const router = useRouter();
   const price = listingPrice ? parseFloat(listingPrice) : NaN;
@@ -46,6 +49,7 @@ export const ChatRoomHeader: React.FC<ChatRoomHeaderProps> = ({
             {partnerName || 'Discussion'}
           </AppText>
         </View>
+        {menu}
       </View>
 
       {listingTitle ? (

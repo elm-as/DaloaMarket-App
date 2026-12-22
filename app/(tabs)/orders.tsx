@@ -11,6 +11,7 @@ import { LiveOrderCard, PastOrderCard, isOrderLive } from '../../src/components/
 import { safeBack } from '../../src/utils/navigation';
 
 import { useScreenTop } from '../../src/hooks/useScreenTop';
+import { MarketPattern } from '../../src/components/common/MarketPattern';
 /**
  * Mes commandes (maquette Commandes) : achats ou ventes, puis « En cours »
  * en premier avec une phrase d'état et une barre, et « Terminées » dessous.
@@ -41,6 +42,7 @@ export default function OrdersScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: screenTop }]}>
+      <MarketPattern />
       <View style={styles.header}>
         <AppPressable onPress={() => safeBack(router, '/(tabs)')} style={styles.backBtn} accessibilityLabel="Retour">
           <ArrowLeft size={20} color={colors.text.DEFAULT} />

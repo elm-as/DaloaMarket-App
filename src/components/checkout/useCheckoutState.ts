@@ -130,7 +130,8 @@ export function useCheckoutState(params: UseCheckoutStateParams) {
     if (onlineDisabled) {
       return (deliveryMode === 'pickup' || isDigital) && isPickupAllowed ? 'cash_at_shop' : 'cod';
     }
-    return (phase.phaseConfig?.default_payment_method === 'cod' || phase.isPhase0) && isCodAllowed ? 'cod' : 'online';
+    // Paiement en ligne recommandé et présélectionné, sauf si l'administration demande les espèces.
+    return phase.phaseConfig?.default_payment_method === 'cod' && isCodAllowed ? 'cod' : 'online';
   });
 
   useEffect(() => {

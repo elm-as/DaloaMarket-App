@@ -21,14 +21,22 @@ import {
   Wallet,
   Zap,
 } from 'lucide-react-native';
-import { colors, spacing, typography, AppText, AppPressable } from '@daloa/ui';
+import { colors, spacing, typography, AppText, AppPressable, WhatsAppIcon } from '@daloa/ui';
+import { openWhatsAppBot } from '../../lib/whatsappBot';
 
-type Row = {
+export type Row = {
   label: string;
   value?: string;
   icon: React.ComponentType<any>;
   onPress: () => void;
   danger?: boolean;
+};
+
+/** Le robot : même entrée pour les visiteurs et les comptes connectés. */
+export const BOT_ROW: Row = {
+  label: 'Acheter et vendre sur WhatsApp',
+  icon: ({ size }) => <WhatsAppIcon size={size} color="#128C4B" />,
+  onPress: () => openWhatsAppBot(),
 };
 
 interface ProfileMenuSectionsProps {
@@ -87,6 +95,7 @@ export const ProfileMenuSections: React.FC<ProfileMenuSectionsProps> = (p) => {
   ];
 
   const help: Row[] = [
+    BOT_ROW,
     { label: 'Aide et support', icon: HelpCircle, onPress: p.onOpenHelp },
     { label: 'Questions fréquentes', icon: MessageCircleQuestion, onPress: p.onOpenFaq },
     { label: 'Paiement protégé et litiges', icon: Shield, onPress: p.onOpenDisputes },

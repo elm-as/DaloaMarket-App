@@ -1,289 +1,367 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { View, ScrollView, StyleSheet } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { View, ScrollView, StyleSheet, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowLeft, ArrowRight } from 'lucide-react-native';
-import {
-  colors,
-  radii,
-  spacing,
-  AppText,
-  AppPressable,
-  Button,
-  showAlert,
-  typography,
-} from '@daloa/ui';
+import { ArrowLeft } from 'lucide-react-native';
+import { colors, spacing, typography, AppText, AppPressable, Button } from '@daloa/ui';
 import { Haptics, formatFCFA } from '@daloa/utils';
 import { ExpressDeliveryResult } from '@daloa/types';
 import { expressDeliveryService } from '@daloa/api';
+import { PRICING_CONFIG } from '@daloa/config';
 import { useAuth } from '../../src/context/AuthContext';
+import { useScreenTop } from '../../src/hooks/useScreenTop';
+import { usePreferredDistrict } from '../../src/components/system/WelcomeSheet';
+import { safeBack } from '../../src/utils/navigation';
 import { ExpressSuccessView } from '../../src/components/express/ExpressSuccessView';
-import { PACKAGE_TYPES } from '../../src/components/express/expressForm.types';
 import { ExpressStepRoute } from '../../src/components/express/ExpressStepRoute';
 import { ExpressStepPackage } from '../../src/components/express/ExpressStepPackage';
-import { ExpressStepPayment } from '../../src/components/express/ExpressStepPayment';
-import { DistrictPickerModal } from '../../src/components/express/DistrictPickerModal';
+import { DistrictPickerModal, EXPRESS_DISTRICTS } from '../../src/components/express/DistrictPickerModal';
+import {
+  cleanIvorianPhone,
+  expressStyles,
+  type ExpressPayer,
+  type ExpressStop,
+} from '../../src/components/express/expressForm.types';
+import { MarketPattern } from '../../src/components/common/MarketPattern';
+
+type FieldErrors = Partial<Record<'from' | 'to' | 'senderPhone' | 'recipientPhone', string>>;
+
+const PAYERS: { id: ExpressPayer; label: string; hint: string }[] = [
+  { id: 'sender', label: 'Moi', hint: 'En espèces, au départ' },
+  { id: 'recipient', label: 'La personne qui reçoit', hint: 'En espèces, à l’arrivée' },
+];
+
+const EMPTY_DRAFT = {
+  from: { district: '', landmark: '' } as ExpressStop,
+  to: { district: '', landmark: '' } as ExpressStop,
+  senderPhone: '',
+  recipientPhone: '',
+  recipientName: '',
+  packageType: 'parcel',
+  description: '',
+  isSealed: true,
+  isFragile: false,
+  payer: 'sender' as ExpressPayer,
+};
+/** La saisie reste en mémoire le temps de se connecter, puis s'efface une fois la demande envoyée. */
+let savedDraft = EMPTY_DRAFT;
 
 export default function ExpressDeliveryScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const screenTop = useScreenTop();
   const { user } = useAuth();
+  const guestDistrict = usePreferredDistrict();
+  const scrollRef = useRef<ScrollView>(null);
+  const contactsY = useRef(0);
 
-  const [packageType, setPackageType] = useState('parcel');
-  const [packageDescription, setPackageDescription] = useState('');
-  const [isSealed, setIsSealed] = useState(true);
-  const [isFragile, setIsFragile] = useState(false);
+  const [from, setFrom] = useState<ExpressStop>(savedDraft.from);
+  const [to, setTo] = useState<ExpressStop>(savedDraft.to);
+  const [senderPhone, setSenderPhone] = useState(savedDraft.senderPhone);
+  const [recipientPhone, setRecipientPhone] = useState(savedDraft.recipientPhone);
+  const [recipientName, setRecipientName] = useState(savedDraft.recipientName);
+  const [packageType, setPackageType] = useState(savedDraft.packageType);
+  const [description, setDescription] = useState(savedDraft.description);
+  const [isSealed, setIsSealed] = useState(savedDraft.isSealed);
+  const [isFragile, setIsFragile] = useState(savedDraft.isFragile);
+  const [payer, setPayer] = useState<ExpressPayer>(savedDraft.payer);
 
-  const [pickupDistrict, setPickupDistrict] = useState<string>(user?.district || 'Commerce');
-  const [pickupAddress, setPickupAddress] = useState('');
-  const [senderPhone, setSenderPhone] = useState<string>(user?.phone || '');
-
-  const [dropoffDistrict, setDropoffDistrict] = useState('Lobia');
-  const [dropoffAddress, setDropoffAddress] = useState('');
-  const [recipientName, setRecipientName] = useState('');
-  const [recipientPhone, setRecipientPhone] = useState('');
-
-  const [payerRole, setPayerRole] = useState<'sender' | 'recipient'>('sender');
-  const [districtPickerTarget, setDistrictPickerTarget] = useState<'pickup' | 'dropoff' | null>(null);
+  const [picking, setPicking] = useState<'from' | 'to' | null>(null);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [createdRun, setCreatedRun] = useState<ExpressDeliveryResult | null>(null);
+  const [created, setCreated] = useState<ExpressDeliveryResult | null>(null);
 
   useEffect(() => {
-    if (user?.district) {
-      setPickupDistrict((prev: string) => (prev === 'Commerce' ? user.district || prev : prev));
-    }
-    if (user?.phone) {
-      setSenderPhone((prev: string) => (prev ? prev : user.phone || ''));
-    }
-  }, [user?.district, user?.phone]);
+    savedDraft = created
+      ? EMPTY_DRAFT
+      : { from, to, senderPhone, recipientPhone, recipientName, packageType, description, isSealed, isFragile, payer };
+  }, [created, from, to, senderPhone, recipientPhone, recipientName, packageType, description, isSealed, isFragile, payer]);
 
-  const quote = useMemo(
-    () => expressDeliveryService.estimateExpressDelivery({ pickupDistrict, dropoffDistrict }),
-    [pickupDistrict, dropoffDistrict],
-  );
+  const clear = (key: keyof FieldErrors) => setErrors((e) => ({ ...e, [key]: undefined }));
 
-  // Le livreur rejoint le point de départ puis roule en ville (environ 3 min par km à moto).
-  const courseMinutes = Math.max(15, Math.round((10 + quote.distanceKm * 3) / 5) * 5);
+  // On part de ce qu'on sait déjà : son quartier et son numéro.
+  const myDistrict: string | null = user?.district || guestDistrict;
+  useEffect(() => {
+    if (!myDistrict || !EXPRESS_DISTRICTS.includes(myDistrict)) return;
+    setFrom((s) => (s.district ? s : { ...s, district: myDistrict }));
+  }, [myDistrict]);
+  useEffect(() => {
+    if (user?.phone) setSenderPhone((p) => p || user.phone || '');
+  }, [user?.phone]);
 
-  const packageTypeLabel = useMemo(
-    () => PACKAGE_TYPES.find((pt) => pt.id === packageType)?.label || 'Colis standard',
-    [packageType],
-  );
+  const quote = useMemo(() => {
+    if (!from.district || !to.district) return null;
+    const { deliveryFee, distanceKm } = expressDeliveryService.estimateExpressDelivery({
+      pickupDistrict: from.district,
+      dropoffDistrict: to.district,
+    });
+    // Le livreur rejoint le départ puis roule en ville (environ 3 min par km à moto).
+    return { fee: deliveryFee, minutes: Math.max(15, Math.round((10 + distanceKm * 3) / 5) * 5) };
+  }, [from.district, to.district]);
 
   const handleSubmit = async () => {
+    if (isSubmitting) return;
+    setSubmitError('');
+    const mine = cleanIvorianPhone(senderPhone);
+    const theirs = cleanIvorianPhone(recipientPhone);
+    setErrors({
+      from: from.district ? undefined : 'Choisissez le quartier de départ.',
+      to: to.district ? undefined : 'Choisissez le quartier d’arrivée.',
+      senderPhone: mine ? undefined : 'Écrivez votre numéro à 10 chiffres.',
+      recipientPhone: theirs ? undefined : 'Écrivez son numéro à 10 chiffres.',
+    });
+    if (!from.district || !to.district) {
+      scrollRef.current?.scrollTo({ y: 0, animated: true });
+      return;
+    }
+    if (!mine || !theirs) {
+      scrollRef.current?.scrollTo({ y: Math.max(0, contactsY.current - 12), animated: true });
+      return;
+    }
+    // Le compte n'est demandé qu'ici ; la saisie est gardée (savedDraft).
     if (!user) {
-      showAlert('Connexion requise', 'Connectez-vous pour commander un coursier express.');
-      router.push('/login' as any);
-      return;
-    }
-    if (!senderPhone.trim()) {
-      showAlert('Téléphone manquant', "Veuillez renseigner le téléphone de l'expéditeur.");
-      return;
-    }
-    if (!recipientPhone.trim()) {
-      showAlert('Destinataire manquant', 'Veuillez renseigner le téléphone du destinataire.');
+      router.push('/auth/login' as any);
       return;
     }
 
     try {
       setIsSubmitting(true);
-      Haptics.mediumImpact();
-
-      const discreteDescription = [
-        isSealed ? '[Scellé]' : null,
-        isFragile ? '[Fragile]' : null,
-        packageDescription.trim() || null,
-      ]
-        .filter(Boolean)
-        .join(' ') || 'Colis scellé standard';
-
       const res = await expressDeliveryService.createExpressRun({
-        pickupDistrict,
-        pickupAddress: pickupAddress.trim() || 'Centre',
-        dropoffDistrict,
-        dropoffAddress: dropoffAddress.trim() || 'Centre',
+        pickupDistrict: from.district,
+        pickupAddress: from.landmark.trim() || 'Appeler pour le repère',
+        dropoffDistrict: to.district,
+        dropoffAddress: to.landmark.trim() || 'Appeler pour le repère',
         packageType,
-        packageDescription: discreteDescription,
+        packageDescription:
+          [isSealed ? '[Scellé]' : null, isFragile ? '[Fragile]' : null, description.trim() || null]
+            .filter(Boolean)
+            .join(' ') || 'Colis',
         senderName: user.full_name || 'Expéditeur',
-        senderPhone: senderPhone.trim(),
+        senderPhone: mine,
         recipientName: recipientName.trim() || 'Destinataire',
-        recipientPhone: recipientPhone.trim(),
-        payerRole,
-        paymentMethod: payerRole === 'recipient' ? 'cod' : 'cash',
+        recipientPhone: theirs,
+        payerRole: payer,
+        paymentMethod: payer === 'recipient' ? 'cod' : 'cash',
       });
-
       if (!res.success) {
-        throw new Error(res.error || 'Erreur lors de la réservation.');
+        setSubmitError(
+          res.reason === 'unauthenticated'
+            ? 'Votre session a expiré. Reconnectez-vous et réessayez.'
+            : 'La demande n’est pas partie. Vérifiez votre connexion et réessayez.'
+        );
+        return;
       }
-
       Haptics.success();
-      setCreatedRun(res);
-    } catch (err: any) {
-      showAlert('Erreur', err.message || 'Impossible de réserver votre coursier.');
+      setCreated(res);
+    } catch {
+      setSubmitError('La demande n’est pas partie. Vérifiez votre connexion et réessayez.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  if (createdRun) {
+  if (created) {
     return (
-      <ScrollView
-        style={[styles.container, { paddingTop: Math.max(insets.top, 12) }]}
-        contentContainerStyle={{ paddingBottom: insets.bottom + spacing[4] }}
-      >
+      <View style={[styles.container, { paddingTop: screenTop }]}>
+        <MarketPattern />
+      <ScrollView style={styles.flex} contentContainerStyle={{ paddingBottom: insets.bottom + spacing[6] }}>
         <ExpressSuccessView
-          orderId={createdRun.orderId!}
-          assignmentId={createdRun.assignmentId}
-          deliveryFee={createdRun.deliveryFee!}
-          pickupOtp={createdRun.pickupOtp!}
-          deliveryOtp={createdRun.deliveryOtp!}
-          recipientName={recipientName || 'Destinataire'}
+          orderId={created.orderId!}
+          deliveryFee={created.deliveryFee!}
+          pickupOtp={created.pickupOtp!}
+          deliveryOtp={created.deliveryOtp!}
+          recipientName={recipientName.trim()}
           recipientPhone={recipientPhone}
-          senderName={user?.full_name || 'Expéditeur'}
-          packageDescription={packageDescription}
-          packageTypeLabel={packageTypeLabel}
-          payerRole={payerRole}
-          pickupDistrict={pickupDistrict}
-          dropoffDistrict={dropoffDistrict}
+          senderName={user?.full_name || ''}
+          payerRole={payer}
+          pickupDistrict={from.district}
+          dropoffDistrict={to.district}
         />
       </ScrollView>
+      </View>
     );
   }
 
-  return (
-    <View style={[styles.container, { paddingTop: Math.max(insets.top, 12) }]}>
-      <View style={styles.header}>
-        <AppPressable
-          haptic="light"
-          onPress={() => router.back()}
-          style={styles.backBtn}
-          accessibilityLabel="Retour"
-        >
-          <ArrowLeft size={20} color={colors.text.body} />
-        </AppPressable>
-        <View style={styles.headerTitleBox}>
-          <AppText variant="title">Envoyer un colis</AppText>
-          <AppText variant="caption" color={colors.text.muted}>
-            Un livreur le récupère et le livre dans Daloa
-          </AppText>
-        </View>
-      </View>
+  const phoneField = (
+    label: string,
+    value: string,
+    onChange: (v: string) => void,
+    placeholder: string,
+    key: 'senderPhone' | 'recipientPhone'
+  ) => (
+    <View>
+      <AppText variant="bodyStrong" style={styles.label}>{label}</AppText>
+      <TextInput
+        value={value}
+        onChangeText={(v) => {
+          onChange(v);
+          clear(key);
+        }}
+        placeholder={placeholder}
+        placeholderTextColor={colors.text.subtle}
+        keyboardType="phone-pad"
+        accessibilityLabel={`Numéro : ${label}`}
+        style={[expressStyles.input, styles.tabular, errors[key] ? expressStyles.inputError : null]}
+      />
+      {errors[key] ? (
+        <AppText variant="caption" color={colors.status.errorDark} style={styles.hint}>{errors[key]}</AppText>
+      ) : null}
+    </View>
+  );
 
-      <View style={styles.liveQuoteBar}>
-        <View style={styles.liveRouteRow}>
-          <AppText variant="caption" color={colors.text.DEFAULT} numberOfLines={1} style={styles.routeLabel}>
-            {pickupDistrict}
-          </AppText>
-          <ArrowRight size={13} color={colors.primary[700]} />
-          <AppText variant="caption" color={colors.text.DEFAULT} numberOfLines={1} style={styles.routeLabel}>
-            {dropoffDistrict}
-          </AppText>
-          <AppText variant="caption" color={colors.text.muted} style={styles.tabular}>
-            · environ {courseMinutes} min
-          </AppText>
-        </View>
-        <AppText variant="bodyStrong" color={colors.primary[700]} style={styles.tabular}>
-          {formatFCFA(quote.deliveryFee)}
-        </AppText>
+  return (
+    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <MarketPattern />
+      <View style={[styles.header, { paddingTop: screenTop }]}>
+        <AppPressable onPress={() => safeBack(router, '/(tabs)')} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Retour">
+          <ArrowLeft size={22} color={colors.text.DEFAULT} />
+        </AppPressable>
+        <AppText variant="h2" style={styles.title}>Envoyer un colis</AppText>
       </View>
 
       <ScrollView
-        style={styles.scroll}
+        ref={scrollRef}
+        style={styles.flex}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ padding: spacing[3], gap: spacing[3], paddingBottom: spacing[6] }}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.content}
       >
         <ExpressStepRoute
-          state={{
-            pickupDistrict,
-            pickupAddress,
-            senderPhone,
-            dropoffDistrict,
-            dropoffAddress,
-            recipientName,
-            recipientPhone,
+          from={from}
+          to={to}
+          onFrom={setFrom}
+          onTo={setTo}
+          onPick={setPicking}
+          onSwap={() => {
+            setFrom(to);
+            setTo(from);
+            setErrors((e) => ({ ...e, from: undefined, to: undefined }));
           }}
-          handlers={{
-            onOpenPickupDistrictPicker: () => setDistrictPickerTarget('pickup'),
-            setPickupAddress,
-            setSenderPhone,
-            onOpenDropoffDistrictPicker: () => setDistrictPickerTarget('dropoff'),
-            setDropoffAddress,
-            setRecipientName,
-            setRecipientPhone,
-          }}
+          fromError={errors.from}
+          toError={errors.to}
         />
+
+        <View
+          style={[expressStyles.card, styles.contacts]}
+          onLayout={(e) => {
+            contactsY.current = e.nativeEvent.layout.y;
+          }}
+        >
+          <AppText variant="bodyStrong" style={expressStyles.cardTitle}>Qui le livreur appelle ?</AppText>
+          {phoneField('Vous', senderPhone, setSenderPhone, '07 00 00 00 00', 'senderPhone')}
+          {phoneField('La personne qui reçoit', recipientPhone, setRecipientPhone, '05 00 00 00 00', 'recipientPhone')}
+          <View>
+            <AppText variant="bodyStrong" style={styles.label}>
+              Son nom <AppText variant="body" color={colors.text.muted}>(facultatif)</AppText>
+            </AppText>
+            <TextInput
+              value={recipientName}
+              onChangeText={setRecipientName}
+              placeholder="Koffi Aya"
+              placeholderTextColor={colors.text.subtle}
+              accessibilityLabel="Nom de la personne qui reçoit"
+              maxLength={80}
+              style={expressStyles.input}
+            />
+          </View>
+        </View>
 
         <ExpressStepPackage
-          state={{ packageType, packageDescription, isSealed, isFragile }}
-          handlers={{ setPackageType, setPackageDescription, setIsSealed, setIsFragile }}
+          packageType={packageType}
+          onType={setPackageType}
+          description={description}
+          onDescription={setDescription}
+          isSealed={isSealed}
+          onSealed={setIsSealed}
+          isFragile={isFragile}
+          onFragile={setIsFragile}
         />
 
-        <ExpressStepPayment payerRole={payerRole} onSelectPayer={setPayerRole} />
+        <View style={expressStyles.card}>
+          <AppText variant="bodyStrong" style={expressStyles.cardTitle}>Qui paie le livreur ?</AppText>
+          {PAYERS.map((p, i) => (
+            <AppPressable
+              key={p.id}
+              haptic="selection"
+              onPress={() => setPayer(p.id)}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: payer === p.id }}
+              style={[expressStyles.optionRow, styles.payer, i > 0 && expressStyles.separator]}
+            >
+              <View style={styles.flex}>
+                <AppText variant="bodyStrong">{p.label}</AppText>
+                <AppText variant="caption" color={colors.text.muted} style={styles.hintText}>{p.hint}</AppText>
+              </View>
+              <View style={[styles.radio, payer === p.id && styles.radioOn]}>
+                {payer === p.id ? <View style={styles.radioDot} /> : null}
+              </View>
+            </AppPressable>
+          ))}
+        </View>
       </ScrollView>
 
-      <View style={[styles.footerCta, { paddingBottom: Math.max(insets.bottom, spacing[3]) }]}>
+      {/* Le prix n'apparaît qu'ici, à côté du bouton. */}
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing[3]) }]}>
         <View style={styles.footerLine}>
-          <AppText variant="body" color={colors.text.body}>Course · environ {courseMinutes} min</AppText>
-          <AppText variant="bodyStrong" style={styles.tabular}>{formatFCFA(quote.deliveryFee)}</AppText>
+          <AppText variant="h2" style={styles.price}>
+            {quote ? formatFCFA(quote.fee) : `Dès ${formatFCFA(PRICING_CONFIG.delivery.baseFee)}`}
+          </AppText>
+          <AppText variant="caption" color={colors.text.muted} style={styles.hintText}>
+            {quote ? `Livré en ${quote.minutes} min environ` : 'Choisissez les deux quartiers'}
+          </AppText>
         </View>
-        <Button
-          variant="market"
-          size="lg"
-          title="Trouver un livreur"
-          onPress={handleSubmit}
-          loading={isSubmitting}
-        />
+        {submitError ? (
+          <AppText variant="caption" color={colors.status.errorDark} style={styles.submitError}>{submitError}</AppText>
+        ) : null}
+        <Button variant="market" size="lg" title="Trouver un livreur" onPress={handleSubmit} loading={isSubmitting} fullWidth style={styles.cta} />
       </View>
 
       <DistrictPickerModal
-        visible={districtPickerTarget !== null}
-        selectedDistrict={districtPickerTarget === 'pickup' ? pickupDistrict : dropoffDistrict}
-        onSelect={(item) => {
-          if (districtPickerTarget === 'pickup') setPickupDistrict(item);
-          if (districtPickerTarget === 'dropoff') setDropoffDistrict(item);
-          setDistrictPickerTarget(null);
+        visible={picking !== null}
+        title={picking === 'from' ? 'On récupère où ?' : 'On livre où ?'}
+        selectedDistrict={picking === 'from' ? from.district : to.district}
+        onSelect={(district) => {
+          if (picking === 'from') {
+            setFrom((s) => ({ ...s, district }));
+            clear('from');
+          } else {
+            setTo((s) => ({ ...s, district }));
+            clear('to');
+          }
+          setPicking(null);
         }}
-        onClose={() => setDistrictPickerTarget(null)}
+        onClose={() => setPicking(null)}
       />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  footerLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing[2] },
   container: { flex: 1, backgroundColor: colors.bg.DEFAULT },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[2],
-    paddingHorizontal: spacing[3],
-    paddingVertical: spacing[2],
-    backgroundColor: colors.bg.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border.subtle,
-  },
-  backBtn: { padding: spacing[2], borderRadius: radii.full },
-  headerTitleBox: { flex: 1 },
-  liveQuoteBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing[2],
-    backgroundColor: colors.primary[50],
-    borderBottomWidth: 1,
-    borderBottomColor: colors.primary[100],
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[2] + 2,
-  },
-  liveRouteRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 5 },
-  routeLabel: { fontFamily: typography.families.bold, flexShrink: 1 },
+  flex: { flex: 1 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: spacing[2], paddingBottom: spacing[2] },
+  backBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 22, fontFamily: typography.families.extrabold },
+  content: { paddingHorizontal: spacing[4], paddingTop: 4, paddingBottom: spacing[6], gap: spacing[3] },
+  contacts: { gap: 14 },
+  label: { fontSize: 15, marginBottom: 6 },
   tabular: { fontVariant: ['tabular-nums'] },
-  scroll: { flex: 1 },
-  footerCta: {
+  hint: { fontSize: 13, marginTop: 4 },
+  hintText: { fontSize: 13 },
+  payer: { minHeight: 60 },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.border.strong, alignItems: 'center', justifyContent: 'center' },
+  radioOn: { borderColor: colors.primary.DEFAULT },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary.DEFAULT },
+  footer: {
     backgroundColor: colors.bg.surface,
     borderTopWidth: 1,
-    borderTopColor: colors.border.subtle,
-    paddingHorizontal: spacing[3],
-    paddingTop: spacing[2] + 2,
+    borderTopColor: colors.border.DEFAULT,
+    paddingHorizontal: spacing[4],
+    paddingTop: spacing[3],
   },
+  footerLine: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: spacing[2] },
+  price: { fontSize: 22, fontFamily: typography.families.extrabold, fontVariant: ['tabular-nums'] },
+  submitError: { fontSize: 13, marginTop: 6 },
+  cta: { marginTop: 10, minHeight: 54 },
 });

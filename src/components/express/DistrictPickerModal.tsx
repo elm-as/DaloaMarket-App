@@ -1,90 +1,62 @@
 import React from 'react';
-import { View, StyleSheet, Modal, FlatList } from 'react-native';
-import { Check } from 'lucide-react-native';
-import { colors, radii, spacing, AppText, AppPressable, Button, useAccent } from '@daloa/ui';
-import { DALOA_DISTRICTS } from '@daloa/config';
+import { View, StyleSheet } from 'react-native';
+import { colors, typography, AppText, AppPressable, BottomSheet } from '@daloa/ui';
+import { DALOA_DISTRICTS, DALOA_DISTRICT_COORDINATES } from '@daloa/config';
+
+export const EXPRESS_DISTRICTS: string[] = [
+  ...new Set<string>([...DALOA_DISTRICTS, ...Object.keys(DALOA_DISTRICT_COORDINATES)]),
+].sort((a, b) => a.localeCompare(b, 'fr'));
 
 export interface DistrictPickerModalProps {
   visible: boolean;
+  title: string;
   selectedDistrict: string;
   onSelect: (district: string) => void;
   onClose: () => void;
 }
 
+/** Choix du quartier : un seul appui choisit et ferme. */
 export const DistrictPickerModal: React.FC<DistrictPickerModalProps> = ({
   visible,
+  title,
   selectedDistrict,
   onSelect,
   onClose,
-}) => {
-  const accent = useAccent();
-
-  return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-    >
-      <View style={styles.modalBackdrop}>
-        <View style={styles.modalSheet}>
-          <AppText variant="title" style={styles.modalTitle}>
-            Sélectionnez un quartier
-          </AppText>
-          <FlatList
-            data={DALOA_DISTRICTS}
-            keyExtractor={(item) => item}
-            renderItem={({ item }) => {
-              const isSelected = selectedDistrict === item;
-              return (
-                <AppPressable
-                  onPress={() => onSelect(item)}
-                  style={styles.modalItem}
-                >
-                  <AppText variant="body">{item}</AppText>
-                  {isSelected && <Check size={18} color={accent.DEFAULT} />}
-                </AppPressable>
-              );
-            }}
-          />
-          <Button
-            variant="outline"
-            size="md"
-            title="Fermer"
-            onPress={onClose}
-            style={styles.modalCloseBtn}
-          />
-        </View>
-      </View>
-    </Modal>
-  );
-};
+}) => (
+  <BottomSheet visible={visible} onClose={onClose} title={title}>
+    <View style={styles.list}>
+      {EXPRESS_DISTRICTS.map((d) => {
+        const on = d === selectedDistrict;
+        return (
+          <AppPressable
+            key={d}
+            haptic="selection"
+            onPress={() => onSelect(d)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: on }}
+            style={[styles.chip, on && styles.chipOn]}
+          >
+            <AppText variant="body" color={on ? colors.primary[700] : colors.text.DEFAULT} style={on ? styles.bold : undefined}>
+              {d}
+            </AppText>
+          </AppPressable>
+        );
+      })}
+    </View>
+  </BottomSheet>
+);
 
 const styles = StyleSheet.create({
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
-    justifyContent: 'flex-end',
-  },
-  modalSheet: {
+  list: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingBottom: 8 },
+  chip: {
+    height: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: colors.border.DEFAULT,
     backgroundColor: colors.bg.surface,
-    borderTopLeftRadius: radii['2xl'],
-    borderTopRightRadius: radii['2xl'],
-    padding: spacing[4],
-    maxHeight: '75%',
   },
-  modalTitle: {
-    marginBottom: spacing[3],
-  },
-  modalItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: spacing[3],
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border.subtle,
-  },
-  modalCloseBtn: {
-    marginTop: spacing[3],
-  },
+  chipOn: { borderColor: colors.primary.DEFAULT, backgroundColor: colors.primary[50] },
+  bold: { fontFamily: typography.families.bold },
 });

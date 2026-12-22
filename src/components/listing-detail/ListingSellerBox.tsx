@@ -135,16 +135,16 @@ export const ListingSellerBox: React.FC<ListingSellerBoxProps> = ({ seller, isPr
         <Button
           title="Message"
           variant="outline"
-          size="sm"
+          size="md"
           leftIcon={<MessageCircle size={14} color={colors.text.DEFAULT} />}
           onPress={handleMessage}
           style={styles.ctaFlex}
         />
         <Button
           title="WhatsApp"
-          variant="whatsapp"
-          size="sm"
-          leftIcon={<WhatsAppIcon size={16} color={colors.text.inverse} />}
+          variant="outline"
+          size="md"
+          leftIcon={<WhatsAppIcon size={18} color="#128C4B" />}
           onPress={handleWhatsApp}
           style={styles.ctaFlex}
         />

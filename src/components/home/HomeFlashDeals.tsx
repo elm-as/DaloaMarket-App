@@ -38,6 +38,7 @@ export const HomeFlashDeals: React.FC = () => {
 
   return (
     <View style={styles.container}>
+      <AppText variant="title" style={styles.heading}>Promotions et articles en vedette</AppText>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -72,13 +73,13 @@ export const HomeFlashDeals: React.FC = () => {
 
                 {discountPercent ? (
                   <View style={styles.discountBadge}>
-                    <AppText variant="caption" color="#065F46" style={styles.discountText}>
+                    <AppText variant="caption" color="#FFFFFF" style={styles.discountText}>
                       -{discountPercent}%
                     </AppText>
                   </View>
                 ) : (
                   <View style={styles.featuredBadge}>
-                    <AppText variant="caption" color="#FFFFFF" style={styles.featuredText}>
+                    <AppText variant="caption" color={colors.text.DEFAULT} style={styles.featuredText}>
                       Vedette
                     </AppText>
                   </View>
@@ -91,7 +92,7 @@ export const HomeFlashDeals: React.FC = () => {
                 </AppText>
 
                 <View style={styles.priceRow}>
-                  <AppText variant="label" color={colors.text.DEFAULT} style={styles.salePrice}>
+                  <AppText variant="label" color={colors.primary[700]} style={styles.salePrice}>
                     {formatFCFA(item.price)}
                   </AppText>
                   {hasDiscount ? (
@@ -118,6 +119,7 @@ export const HomeFlashDeals: React.FC = () => {
 
 const styles = StyleSheet.create({
   container: { marginTop: spacing[2], marginBottom: spacing[1] },
+  heading: { fontSize: 18, fontFamily: typography.families.extrabold, paddingHorizontal: spacing[3], marginBottom: spacing[2] },
   scrollContent: { paddingHorizontal: spacing[3], gap: 10, paddingBottom: 4 },
   dealCard: {
     width: 144,
@@ -132,29 +134,27 @@ const styles = StyleSheet.create({
   discountBadge: {
     position: 'absolute',
     top: 6,
-    right: 6,
-    backgroundColor: '#ECFDF5',
-    borderWidth: 1,
-    borderColor: '#A7F3D0',
-    paddingHorizontal: 6,
+    left: 6,
+    backgroundColor: colors.status.error,
+    paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: radii.sm,
+    borderRadius: radii.full,
   },
   discountText: { fontSize: 10, fontFamily: typography.families.bold, fontVariant: ['tabular-nums'] },
   featuredBadge: {
     position: 'absolute',
     top: 6,
     left: 6,
-    backgroundColor: 'rgba(17, 24, 39, 0.82)',
-    paddingHorizontal: 6,
+    backgroundColor: colors.bg.surface,
+    paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: radii.sm,
+    borderRadius: radii.full,
   },
-  featuredText: { fontSize: 9, fontFamily: typography.families.bold, letterSpacing: 0.3 },
+  featuredText: { fontSize: 11, fontFamily: typography.families.semibold },
   cardInfo: { padding: 8, gap: 3 },
   cardTitle: { fontSize: 12, lineHeight: 16, fontFamily: typography.families.semibold },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  salePrice: { fontVariant: ['tabular-nums'], fontSize: 13, fontFamily: typography.families.bold },
+  salePrice: { fontVariant: ['tabular-nums'], fontSize: 15, fontFamily: typography.families.extrabold },
   originalPrice: { textDecorationLine: 'line-through', fontVariant: ['tabular-nums'], fontSize: 10 },
   districtRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 1 },
   districtText: { fontSize: 10 },

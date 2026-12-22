@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ShoppingCart, Minus, Plus, Trash2, Lock, CreditCard, Edit3, Check } from 'lucide-react-native';
+import { ShoppingCart, Minus, Plus, Trash2, Lock, Edit3, Check } from 'lucide-react-native';
 import { colors, radii, spacing, AppText, AppPressable, useAccent } from '@daloa/ui';
 
 interface ListingStickyFooterProps {
@@ -109,7 +109,7 @@ export const ListingStickyFooter: React.FC<ListingStickyFooterProps> = ({
 
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, spacing[3]) }]}>
-      {/* Ligne 1 : stepper ou bouton options / Ajouter au panier */}
+      {/* Une seule ligne, comme sur le site */}
       <View style={styles.row}>
         {hasVariants ? (
           cartQty > 0 ? (
@@ -147,12 +147,11 @@ export const ListingStickyFooter: React.FC<ListingStickyFooterProps> = ({
             <AppPressable
               haptic="light"
               onPress={onOpenOptions || onAddToCart}
-              style={[styles.addBtn, { backgroundColor: accent[50], borderColor: accent[300], borderWidth: 1.5 }]}
+              style={[styles.addBtn, { backgroundColor: accent[50] }]}
               accessibilityRole="button"
               accessibilityLabel="Choisir les options du produit"
             >
-              <ShoppingCart size={16} color={accent[700]} strokeWidth={2} />
-              <AppText variant="label" color={accent[700]}>Choisir les options</AppText>
+              <AppText variant="bodyStrong" color={accent[700]}>Choisir les options</AppText>
             </AppPressable>
           )
         ) : cartQty > 0 ? (
@@ -200,32 +199,26 @@ export const ListingStickyFooter: React.FC<ListingStickyFooterProps> = ({
           <AppPressable
             haptic="light"
             onPress={onAddToCart}
-            style={[styles.addBtn, { backgroundColor: accent[50], borderColor: accent[300], borderWidth: 1.5 }]}
+            style={[styles.addBtn, { backgroundColor: accent[50] }]}
             accessibilityRole="button"
             accessibilityLabel="Ajouter au panier"
           >
-            <ShoppingCart size={16} color={accent[700]} strokeWidth={2} />
-            <AppText variant="label" color={accent[700]}>Ajouter au panier</AppText>
+            <AppText variant="bodyStrong" color={accent[700]}>Ajouter au panier</AppText>
+          </AppPressable>
+        )}
+
+        {/* Une seule action pleine : Acheter, ou « Voir le panier » une fois l'article ajouté. */}
+        {cartQty === 0 && (
+          <AppPressable
+            haptic="success"
+            onPress={onBuyNow}
+            style={[styles.buyBtn, { backgroundColor: accent.DEFAULT }]}
+            accessibilityLabel="Acheter maintenant"
+          >
+            <AppText variant="bodyStrong" color={colors.text.inverse}>Acheter</AppText>
           </AppPressable>
         )}
       </View>
-
-      {/* Ligne 2 : Commander directement */}
-      <AppPressable
-        haptic="success"
-        onPress={onBuyNow}
-        style={[
-          styles.buyBtn,
-          cartQty === 0
-            ? { backgroundColor: accent.DEFAULT, borderColor: accent.DEFAULT }
-            : { borderColor: accent[300], backgroundColor: colors.bg.surface },
-        ]}
-        accessibilityLabel="Acheter maintenant"
-      >
-        <CreditCard size={15} color={cartQty === 0 ? colors.text.inverse : accent[700]} strokeWidth={2} />
-        <AppText variant="label" color={cartQty === 0 ? colors.text.inverse : accent[700]}>Acheter maintenant</AppText>
-        <Lock size={13} color={cartQty === 0 ? colors.text.inverse : (accent[500] ?? accent[400])} />
-      </AppPressable>
     </View>
   );
 };
@@ -245,17 +238,17 @@ const styles = StyleSheet.create({
     gap: spacing[2],
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing[2] },
-  unavailableRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[2], height: 48 },
+  unavailableRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[2], height: 54 },
   unavailableBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    paddingHorizontal: spacing[3], height: 48, borderRadius: radii.xl, backgroundColor: colors.bg.subtle,
+    paddingHorizontal: spacing[3], height: 54, borderRadius: radii.xl, backgroundColor: colors.bg.subtle,
   },
   browseOtherBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 8, height: 48, borderRadius: radii.xl,
+    gap: 8, height: 54, borderRadius: radii.xl,
   },
   stepper: {
-    flexDirection: 'row', alignItems: 'center', height: 48,
+    flexDirection: 'row', alignItems: 'center', height: 54,
     borderRadius: radii.xl, borderWidth: 1, paddingHorizontal: 4, gap: 2,
   },
   stepBtn: {
@@ -266,29 +259,28 @@ const styles = StyleSheet.create({
   inCartLabel: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
   viewCartBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    height: 48, borderRadius: radii.xl, gap: 7,
+    height: 54, borderRadius: radii.xl, gap: 7,
   },
   addBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    height: 48, borderRadius: radii.xl, gap: 7, overflow: 'hidden',
+    height: 54, borderRadius: radii.xl, gap: 7, overflow: 'hidden',
   },
   buyBtn: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    height: 46, borderRadius: radii.xl, borderWidth: 1.5, gap: 8,
-    overflow: 'hidden', paddingHorizontal: spacing[3],
+    flex: 1, alignItems: 'center', justifyContent: 'center',
+    height: 54, borderRadius: radii.xl,
   },
   ownerActionsRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[2] },
   ownerManageBtn: {
-    flex: 1, height: 48, borderRadius: radii.xl, borderWidth: 1,
+    flex: 1, height: 54, borderRadius: radii.xl, borderWidth: 1,
     alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg.surface,
   },
   ownerEditBtn: {
-    flex: 1.2, height: 48, borderRadius: radii.xl, flexDirection: 'row',
+    flex: 1.2, height: 54, borderRadius: radii.xl, flexDirection: 'row',
     alignItems: 'center', justifyContent: 'center', gap: 8,
   },
   variantFooterBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    height: 48, borderRadius: radii.xl, borderWidth: 1.5, paddingHorizontal: spacing[3], overflow: 'hidden',
+    height: 54, borderRadius: radii.xl, borderWidth: 1.5, paddingHorizontal: spacing[3], overflow: 'hidden',
   },
   variantFooterLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   variantFooterPill: {

@@ -3,7 +3,7 @@ import { View, StyleSheet, Image } from 'react-native';
 import { colors, radii, spacing, AppText, AppPressable, useAccent, typography } from '@daloa/ui';
 import { PRICING_CONFIG } from '@daloa/config';
 import { formatFCFA } from '@daloa/utils';
-import { CreditCard, Banknote, Store, Truck, Check } from 'lucide-react-native';
+import { CreditCard, Banknote, ShieldCheck, Store, Truck, Check } from 'lucide-react-native';
 import { CodPausedSheet } from '../system/CodPausedSheet';
 
 export type PaymentMode = 'online' | 'cod' | 'cash_at_shop';
@@ -69,78 +69,6 @@ export function PaymentMethodSelector({
       <AppText variant="bodyStrong">Paiement</AppText>
 
       <View style={styles.modesContainer}>
-        {deliveryMode === 'delivery' && (
-          isCodBlocked ? (
-            <AppPressable onPress={() => setShowPause(true)} style={[styles.modeCard, styles.disabledModeCard]} accessibilityLabel="Paiement à la livraison en pause, voir pourquoi">
-              <View style={styles.cardHeader}>
-                <View style={[styles.iconBox, { backgroundColor: '#FEE2E2' }]}>
-                  <Banknote size={16} color={colors.status.errorDark} />
-                </View>
-                <View style={styles.flex1}>
-                  <View style={styles.badgeRow}>
-                    <AppText variant="bodyStrong" color={colors.text.muted}>
-                      Paiement à la livraison
-                    </AppText>
-                    <View style={[styles.recBadge, { backgroundColor: '#FEE2E2' }]}>
-                      <AppText variant="overline" color={colors.status.errorDark}>EN PAUSE</AppText>
-                    </View>
-                  </View>
-                  <AppText variant="caption" color={colors.status.errorDark} style={styles.descText}>
-                    {codBlockedNotice || 'En pause sur votre compte. Touchez pour savoir pourquoi.'}
-                  </AppText>
-                </View>
-              </View>
-            </AppPressable>
-          ) : isCodAllowed ? (
-            <AppPressable
-              haptic="selection"
-              onPress={() => onPaymentModeChange('cod')}
-              style={[styles.modeCard, paymentMode === 'cod' && { borderColor: accent.DEFAULT, backgroundColor: accent[50] }]}
-            >
-              <View style={styles.cardHeader}>
-                <View style={[styles.iconBox, { backgroundColor: colors.status.successLight }]}>
-                  <Banknote size={16} color={colors.status.successDark} />
-                </View>
-                <View style={styles.flex1}>
-                  <View style={styles.badgeRow}>
-                    <AppText variant="bodyStrong">Espèces à la livraison</AppText>
-                    <AppText variant="caption" color={colors.status.successDark} style={styles.bold}>Le plus simple</AppText>
-                  </View>
-                  <AppText variant="caption" color={colors.text.muted} style={styles.descText}>
-                    Payez quand le colis est devant vous, sans frais en ligne
-                  </AppText>
-                </View>
-                <View style={[styles.radioCircle, paymentMode === 'cod' && { borderColor: accent.DEFAULT, backgroundColor: accent.DEFAULT }]}>
-                  {paymentMode === 'cod' && <View style={styles.radioDot} />}
-                </View>
-              </View>
-            </AppPressable>
-          ) : null
-        )}
-
-        {deliveryMode === 'pickup' && (
-          <AppPressable
-            haptic="selection"
-            onPress={() => onPaymentModeChange('cash_at_shop')}
-            style={[styles.modeCard, paymentMode === 'cash_at_shop' && { borderColor: accent.DEFAULT, backgroundColor: accent[50] }]}
-          >
-            <View style={styles.cardHeader}>
-              <View style={[styles.iconBox, { backgroundColor: '#FEF3C7' }]}>
-                <Store size={16} color="#B45309" />
-              </View>
-              <View style={styles.flex1}>
-                <AppText variant="bodyStrong">Espèces en boutique</AppText>
-                <AppText variant="caption" color={colors.text.muted} style={styles.descText}>
-                  Payez au retrait, sans frais en ligne
-                </AppText>
-              </View>
-              <View style={[styles.radioCircle, paymentMode === 'cash_at_shop' && { borderColor: accent.DEFAULT, backgroundColor: accent.DEFAULT }]}>
-                {paymentMode === 'cash_at_shop' && <View style={styles.radioDot} />}
-              </View>
-            </View>
-          </AppPressable>
-        )}
-
         <AppPressable
           haptic={onlineDisabled ? 'none' : 'selection'}
           onPress={() => {
@@ -160,11 +88,16 @@ export function PaymentMethodSelector({
             <View style={styles.flex1}>
               <View style={styles.badgeRow}>
                 <AppText variant="bodyStrong" color={onlineDisabled ? colors.text.muted : colors.text.DEFAULT}>
-                  Mobile Money en ligne
+                  Mobile Money
                 </AppText>
                 {onlineDisabled && (
                   <View style={[styles.recBadge, { backgroundColor: '#FEE2E2' }]}>
                     <AppText variant="overline" color="#B91C1C">INDISPONIBLE</AppText>
+                  </View>
+                )}
+                {!onlineDisabled && (
+                  <View style={styles.recBadge}>
+                    <AppText variant="caption" color={colors.status.successDark} style={styles.bold}>Recommandé</AppText>
                   </View>
                 )}
               </View>
@@ -173,6 +106,11 @@ export function PaymentMethodSelector({
                   ? (onlineNotice || 'Paiement en ligne temporairement suspendu')
                   : `Wave, Orange, MTN, Moov · ${onlineFeeText}`}
               </AppText>
+              {!onlineDisabled && (
+                <AppText variant="caption" color={colors.status.successDark} style={[styles.descText, styles.bold]}>
+                  {deliveryMode === 'pickup' ? 'Argent gardé jusqu’au retrait' : 'Argent gardé jusqu’à la livraison'}
+                </AppText>
+              )}
             </View>
             <View
               style={[
@@ -216,7 +154,87 @@ export function PaymentMethodSelector({
             </View>
           )}
         </AppPressable>
+
+        {deliveryMode === 'delivery' && (
+          isCodBlocked ? (
+            <AppPressable onPress={() => setShowPause(true)} style={[styles.modeCard, styles.disabledModeCard]} accessibilityLabel="Paiement à la livraison en pause, voir pourquoi">
+              <View style={styles.cardHeader}>
+                <View style={[styles.iconBox, { backgroundColor: '#FEE2E2' }]}>
+                  <Banknote size={16} color={colors.status.errorDark} />
+                </View>
+                <View style={styles.flex1}>
+                  <View style={styles.badgeRow}>
+                    <AppText variant="bodyStrong" color={colors.text.muted}>
+                      Paiement à la livraison
+                    </AppText>
+                    <View style={[styles.recBadge, { backgroundColor: '#FEE2E2' }]}>
+                      <AppText variant="overline" color={colors.status.errorDark}>EN PAUSE</AppText>
+                    </View>
+                  </View>
+                  <AppText variant="caption" color={colors.status.errorDark} style={styles.descText}>
+                    {codBlockedNotice || 'En pause sur votre compte. Touchez pour savoir pourquoi.'}
+                  </AppText>
+                </View>
+              </View>
+            </AppPressable>
+          ) : isCodAllowed ? (
+            <AppPressable
+              haptic="selection"
+              onPress={() => onPaymentModeChange('cod')}
+              style={[styles.modeCard, paymentMode === 'cod' && { borderColor: accent.DEFAULT, backgroundColor: accent[50] }]}
+            >
+              <View style={styles.cardHeader}>
+                <View style={[styles.iconBox, { backgroundColor: colors.status.successLight }]}>
+                  <Banknote size={16} color={colors.status.successDark} />
+                </View>
+                <View style={styles.flex1}>
+                  <AppText variant="bodyStrong">Paiement à la livraison</AppText>
+                  <AppText variant="caption" color={colors.text.muted} style={styles.descText}>
+                    Espèces au livreur, montant exact à prévoir. Aucun frais en plus
+                  </AppText>
+                </View>
+                <View style={[styles.radioCircle, paymentMode === 'cod' && { borderColor: accent.DEFAULT, backgroundColor: accent.DEFAULT }]}>
+                  {paymentMode === 'cod' && <View style={styles.radioDot} />}
+                </View>
+              </View>
+            </AppPressable>
+          ) : null
+        )}
+
+        {deliveryMode === 'pickup' && (
+          <AppPressable
+            haptic="selection"
+            onPress={() => onPaymentModeChange('cash_at_shop')}
+            style={[styles.modeCard, paymentMode === 'cash_at_shop' && { borderColor: accent.DEFAULT, backgroundColor: accent[50] }]}
+          >
+            <View style={styles.cardHeader}>
+              <View style={[styles.iconBox, { backgroundColor: '#FEF3C7' }]}>
+                <Store size={16} color="#B45309" />
+              </View>
+              <View style={styles.flex1}>
+                <AppText variant="bodyStrong">Espèces au magasin</AppText>
+                <AppText variant="caption" color={colors.text.muted} style={styles.descText}>
+                  Vous payez le vendeur sur place. Aucun frais en plus
+                </AppText>
+              </View>
+              <View style={[styles.radioCircle, paymentMode === 'cash_at_shop' && { borderColor: accent.DEFAULT, backgroundColor: accent.DEFAULT }]}>
+                {paymentMode === 'cash_at_shop' && <View style={styles.radioDot} />}
+              </View>
+            </View>
+          </AppPressable>
+        )}
       </View>
+
+      {paymentMode === 'online' && !onlineDisabled && (
+        <View style={styles.noticeCard}>
+          <View style={styles.noticeRow}>
+            <ShieldCheck size={15} color={colors.status.successDark} />
+            <AppText variant="caption" color={colors.text.body} style={styles.flex1}>
+              {`Le vendeur n’est payé qu’après ${deliveryMode === 'pickup' ? 'le retrait' : 'la livraison'}. En cas de problème, vous pouvez ouvrir un litige.`}
+            </AppText>
+          </View>
+        </View>
+      )}
 
       {paymentMode === 'cod' && (
         <View style={styles.noticeCard}>

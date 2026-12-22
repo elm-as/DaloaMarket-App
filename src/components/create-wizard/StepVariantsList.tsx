@@ -46,7 +46,7 @@ export const StepVariantsList: React.FC<StepVariantsListProps> = ({
               </AppText>
             </View>
             <AppText variant="caption" color={colors.text.muted} style={styles.priceText}>
-              {v.price ? formatFCFA(v.price) : `${basePrice || '0'} FCFA (base)`}
+              {v.price ? formatFCFA(v.price) : `${basePrice || '0'} F (base)`}
             </AppText>
           </View>
 

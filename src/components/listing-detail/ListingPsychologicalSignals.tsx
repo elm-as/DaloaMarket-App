@@ -65,7 +65,7 @@ export const ListingPsychologicalSignals: React.FC<ListingPsychologicalSignalsPr
         </Line>
         <Line icon={<ShieldCheck size={18} color={colors.status.successDark} />}>
           <AppText variant="body" color={colors.text.body}>
-            Payez à la livraison, ou par Mobile Money
+            Mobile Money : argent gardé jusqu’à la livraison. Ou espèces au livreur.
           </AppText>
         </Line>
         <Line icon={<PackageCheck size={18} color={colors.secondary.DEFAULT} />}>

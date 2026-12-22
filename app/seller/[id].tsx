@@ -9,14 +9,17 @@ import {
   colors, spacing, typography, Avatar, Button,
   EmptyState, AppText, AppPressable, useAccent, WhatsAppIcon,
 } from '@daloa/ui';
-import { ArrowLeft, Share2, Store, AlertCircle, BellPlus, BellRing } from 'lucide-react-native';
+import { ArrowLeft, Share2, Store, AlertCircle, BellPlus, BellRing, MessageCircle } from 'lucide-react-native';
 import { MARKET_CATEGORIES } from '@daloa/config';
 import { ListingCard } from '../../src/components/ListingCard';
 import { useAuth } from '../../src/context/AuthContext';
 import { userBehaviorService } from '../../src/services/userBehaviorService';
 import { formatWhatsAppPhone, formatShopWhatsAppShareMessage, buildWhatsAppLink, Haptics } from '@daloa/utils';
 
+import { PersonMenu } from '../../src/components/common/PersonMenu';
+import { useUserBlock } from '../../src/hooks/useUserBlock';
 import { useScreenTop } from '../../src/hooks/useScreenTop';
+import { MarketPattern } from '../../src/components/common/MarketPattern';
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default function SellerShopScreen() {
@@ -37,6 +40,7 @@ export default function SellerShopScreen() {
   const follow = useShopFollow(user?.id, seller?.id);
   const { data: publicStats } = useSellerPublicStats(seller?.id);
   const isOwnShop = !!user?.id && user.id === seller?.id;
+  const { isBlocked, setBlocked } = useUserBlock(user?.id, seller?.id);
   const listings = listingsData?.data || [];
   const [category, setCategory] = useState<string | null>(null);
   const shopCategories = useMemo(
@@ -150,6 +154,28 @@ export default function SellerShopScreen() {
     follow.toggle.mutate(!follow.isFollowing);
   };
 
+  // Comme sur le site : la conversation est rattachée au premier article de la boutique.
+  const handleMessage = () => {
+    const item = listings[0];
+    if (!seller?.id || !item) return;
+    if (!user) {
+      router.push({ pathname: '/auth/login', params: { returnTo: `/seller/${seller.id}` } } as any);
+      return;
+    }
+    userBehaviorService.trackInteraction({ type: 'contact', channel: 'message', source: 'shop' }, user.id);
+    router.push({
+      pathname: '/chat/[id]',
+      params: {
+        id: seller.id,
+        partnerName: seller.shop_name || seller.full_name || '',
+        listingId: item.id,
+        listingTitle: item.title,
+        listingPhoto: item.photos?.[0] || '',
+        listingPrice: String(item.price),
+      },
+    } as any);
+  };
+
   const handleWhatsApp = () => {
     Haptics.lightImpact();
     const link = buildWhatsAppLink(
@@ -206,6 +232,7 @@ export default function SellerShopScreen() {
 
   return (
     <View style={styles.container}>
+      <MarketPattern />
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={[styles.banner, { backgroundColor: colors.primary[100] }]}>
           {seller.shop_banner_url ? (
@@ -215,9 +242,20 @@ export default function SellerShopScreen() {
             <AppPressable onPress={() => router.back()} style={styles.controlBtn} accessibilityLabel="Retour">
               <ArrowLeft size={20} color={colors.text.DEFAULT} />
             </AppPressable>
-            <AppPressable onPress={handleShareShop} style={styles.controlBtn} accessibilityLabel="Partager la boutique">
+            <AppPressable onPress={handleShareShop} style={[styles.controlBtn, styles.pushRight]} accessibilityLabel="Partager la boutique">
               <Share2 size={18} color={colors.text.DEFAULT} />
             </AppPressable>
+            {!isOwnShop && (
+              <PersonMenu
+                userId={user?.id}
+                personId={seller.id}
+                personName={name}
+                returnTo={`/seller/${seller.id}`}
+                isBlocked={isBlocked}
+                setBlocked={setBlocked}
+                style={styles.controlBtn}
+              />
+            )}
           </View>
         </View>
 
@@ -275,16 +313,31 @@ export default function SellerShopScreen() {
                 style={styles.flex1}
               />
             )}
-            {seller.phone && !isOwnShop ? (
-              <Button
-                title="Message"
-                variant="whatsapp"
-                size="lg"
-                leftIcon={<WhatsAppIcon size={18} color={colors.text.inverse} />}
-                onPress={handleWhatsApp}
-              />
-            ) : null}
           </View>
+          {!isOwnShop && (listings.length > 0 || seller.phone) ? (
+            <View style={styles.ctaRow}>
+              {listings.length > 0 ? (
+                <Button
+                  title="Message"
+                  variant="outline"
+                  size="md"
+                  leftIcon={<MessageCircle size={16} color={colors.text.DEFAULT} />}
+                  onPress={handleMessage}
+                  style={styles.flex1}
+                />
+              ) : null}
+              {seller.phone ? (
+                <Button
+                  title="WhatsApp"
+                  variant="outline"
+                  size="md"
+                  leftIcon={<WhatsAppIcon size={18} color="#128C4B" />}
+                  onPress={handleWhatsApp}
+                  style={styles.flex1}
+                />
+              ) : null}
+            </View>
+          ) : null}
           {!isOwnShop && (
             <AppText variant="caption" color={colors.text.muted} style={styles.followHint}>
               {follow.isFollowing
@@ -341,7 +394,8 @@ const styles = StyleSheet.create({
   topSpace: { marginTop: spacing[3] },
   subText: { marginTop: spacing[1], maxWidth: 280 },
   banner: { height: 150, overflow: 'hidden' },
-  bannerControls: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: spacing[4] },
+  bannerControls: { flexDirection: 'row', gap: 8, paddingHorizontal: spacing[4] },
+  pushRight: { marginLeft: 'auto' },
   controlBtn: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.bg.surface, alignItems: 'center', justifyContent: 'center' },
   body: { paddingHorizontal: spacing[4], marginTop: -36, gap: 14 },
   avatarRing: { alignSelf: 'flex-start', borderWidth: 4, borderColor: colors.bg.surface, borderRadius: 40, backgroundColor: colors.bg.surface },

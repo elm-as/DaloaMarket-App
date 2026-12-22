@@ -137,7 +137,7 @@ export function CheckoutStepPayment({
             style={[styles.boldNum, styles.breakAmount]}
             numberOfLines={1}
           >
-            {deliveryMode === 'pickup' ? '0 FCFA' : formatFCFA(deliveryFee)}
+            {deliveryMode === 'pickup' ? '0 F' : formatFCFA(deliveryFee)}
           </AppText>
         </View>
 
@@ -152,7 +152,7 @@ export function CheckoutStepPayment({
               style={[styles.boldNum, styles.breakAmount]}
               numberOfLines={1}
             >
-              {isCashPayment ? '0 FCFA' : formatFCFA(buyerServiceFee)}
+              {isCashPayment ? '0 F' : formatFCFA(buyerServiceFee)}
             </AppText>
           </View>
         )}

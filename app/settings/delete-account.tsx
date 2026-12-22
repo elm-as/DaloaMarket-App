@@ -6,7 +6,6 @@ import { authService } from '@daloa/api';
 import { colors, radii, spacing, typography, Button, AppText, AppPressable, showAlert } from '@daloa/ui';
 import { AlertTriangle, Trash2, ArrowLeft } from 'lucide-react-native';
 import { Haptics } from '@daloa/utils';
-import { useAuth } from '../../src/context/AuthContext';
 
 import { lightHero } from '../../src/components/common/lightHero';
 const CONFIRM_WORD = 'SUPPRIMER';
@@ -22,7 +21,6 @@ const CONSEQUENCES = [
 export default function DeleteAccountScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { logout } = useAuth();
   const [confirmText, setConfirmText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -34,19 +32,19 @@ export default function DeleteAccountScreen() {
     const performDelete = async () => {
       try {
         setIsDeleting(true);
-        await authService.deleteAccount();
+        const result = await authService.deleteAccount();
         Haptics.warning();
         showAlert(
-          'Compte supprimé',
-          'Vos données personnelles ont été effacées et votre accès révoqué.',
+          result === 'deleted' ? 'Compte supprimé' : 'Demande enregistrée',
+          result === 'deleted'
+            ? 'Vos données personnelles ont été effacées et votre accès révoqué.'
+            : 'La suppression n’a pas pu se faire tout de suite. Notre équipe la termine sous 7 jours.',
           [{ text: 'OK', onPress: () => router.replace('/(tabs)' as any) }]
         );
-      } catch (err: any) {
-        await logout().catch(() => {});
+      } catch {
         showAlert(
-          'Demande enregistrée',
-          'Votre compte sera supprimé sous peu. Vous êtes déconnecté.',
-          [{ text: 'OK', onPress: () => router.replace('/(tabs)' as any) }]
+          'Compte non supprimé',
+          'Vérifiez votre connexion et réessayez. Si ça continue, écrivez-nous depuis Aide et support.'
         );
       } finally {
         setIsDeleting(false);

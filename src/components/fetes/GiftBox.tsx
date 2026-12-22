@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Share, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
+import { Gift } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { AppPressable, AppText, colors, spacing, typography } from '@daloa/ui';
@@ -97,7 +98,11 @@ export function GiftBox({
         ]}
       >
         <AppPressable onPress={() => router.push(`/listing/${gift.id}` as any)} style={styles.photoWrap} accessibilityLabel={`Voir ${gift.title}`}>
-          {gift.photo ? <Image source={{ uri: gift.photo }} style={styles.photo} contentFit="cover" /> : null}
+          {/* Dessous tant que la photo n'est pas arrivée : jamais un carré vide. */}
+          <View style={styles.photoWait}>
+            <Gift size={36} color={colors.primary.DEFAULT} />
+          </View>
+          {gift.photo ? <Image source={{ uri: gift.photo }} style={styles.photo} contentFit="cover" transition={200} /> : null}
           <View style={styles.hintPill}>
             <AppText variant="caption" color={colors.primary[700]} style={styles.bold}>🎁 {hint}</AppText>
           </View>
@@ -185,7 +190,8 @@ const styles = StyleSheet.create({
   },
   bold: { fontFamily: typography.families.bold },
   card: { borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: colors.bg.surface, overflow: 'hidden' },
-  photoWrap: { flex: 1, backgroundColor: colors.bg.subtle },
+  photoWrap: { flex: 1, backgroundColor: colors.primary[50] },
+  photoWait: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
   photo: { width: '100%', height: '100%' },
   hintPill: { position: 'absolute', left: 8, top: 8, backgroundColor: '#FFFFFF', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   cardBody: { padding: spacing[2], gap: 4 },

@@ -17,6 +17,16 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.daloamarket.app",
+      "buildNumber": "1",
+      "icon": "./assets/icon-ios.png",
+      "usesAppleSignIn": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDevelopmentRegion": "fr",
+        "CFBundleAllowMixedLocalizations": true,
+        "NSLocationWhenInUseUsageDescription": "DaloaMarket utilise votre position pour placer votre boutique ou votre adresse de livraison sur la carte.",
+        "LSApplicationQueriesSchemes": ["whatsapp"]
+      },
       "associatedDomains": [
         "applinks:daloamarket.com",
         "applinks:www.daloamarket.com"
@@ -341,17 +351,26 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "DaloaMarket a besoin d'accéder à vos photos pour publier des annonces."
+          "photosPermission": "DaloaMarket ouvre vos photos pour les ajouter à vos annonces, votre boutique ou votre profil.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ],
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "DaloaMarket utilise votre position pour localiser votre boutique à Daloa."
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "locationWhenInUsePermission": "DaloaMarket utilise votre position pour placer votre boutique ou votre adresse de livraison sur la carte."
         }
       ],
       [
@@ -361,6 +380,7 @@
           "color": "#FF9800"
         }
       ],
+      "expo-apple-authentication",
       "expo-font",
       "expo-web-browser",
       [

@@ -2,320 +2,65 @@ import React from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radii, spacing, AppText, AppPressable, Button, Avatar, useAccent, typography } from '@daloa/ui';
-import {
-  User,
-  LogIn,
-  UserPlus,
-  Heart,
-  Package,
-  Store,
-  HelpCircle,
-  FileText,
-  Shield,
-  ChevronRight,
-  ShieldCheck,
-  Truck,
-} from 'lucide-react-native';
+import { FileText, Heart, HelpCircle, Info, MessageCircleQuestion, Package, Shield, Tag } from 'lucide-react-native';
+import { colors, spacing, AppText, Button } from '@daloa/ui';
 import { useFavorites } from '../../context/FavoritesContext';
+import { BOT_ROW, Group } from './ProfileMenuSections';
+import { MarketPattern } from '../common/MarketPattern';
 
-import { lightHero } from '../common/lightHero';
-interface MenuItemProps {
-  icon: React.ReactNode;
-  tint: string;
-  label: string;
-  sublabel?: string;
-  badgeCount?: number;
-  onPress: () => void;
-}
-
-function MenuItem({ icon, tint, label, sublabel, badgeCount, onPress }: MenuItemProps) {
-  return (
-    <AppPressable
-      onPress={onPress}
-      style={styles.menuItem}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-    >
-      <View style={[styles.menuIconCircle, { backgroundColor: tint }]}>{icon}</View>
-      <View style={styles.menuTexts}>
-        <AppText variant="bodyStrong" color={colors.text.body}>
-          {label}
-        </AppText>
-        {sublabel && (
-          <AppText variant="caption" color={colors.text.subtle}>
-            {sublabel}
-          </AppText>
-        )}
-      </View>
-      {badgeCount != null && badgeCount > 0 ? (
-        <View style={styles.menuBadge}>
-          <AppText variant="caption" color={colors.text.inverse} style={styles.badgeTxt}>
-            {badgeCount}
-          </AppText>
-        </View>
-      ) : (
-        <ChevronRight size={16} color={colors.text.subtle} />
-      )}
-    </AppPressable>
-  );
-}
-
+/** Onglet Moi sans compte : se connecter, puis les mêmes listes que le profil connecté. */
 export const ProfileGuestView: React.FC = () => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const accent = useAccent();
   const { favoriteIds } = useFavorites();
+  const go = (path: string) => () => router.push(path as any);
 
   return (
     <View style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        {/* ── 1. Hero Dégradé identique au profil connecté ── */}
-        <View style={[[styles.hero, { paddingTop: insets.top + spacing[4] }], lightHero]}>
-          <View style={styles.avatarBorder}>
-            <Avatar name="Invité" size={64} />
-          </View>
-          <View style={styles.heroInfo}>
-            <AppText variant="h2" color={colors.text.DEFAULT} numberOfLines={1}>
-              Bienvenue sur DaloaMarket
-            </AppText>
-            <AppText variant="caption" color={colors.text.muted}>
-              Connectez-vous pour accéder à toutes les fonctionnalités
-            </AppText>
-          </View>
-        </View>
-
-        {/* ── 2. Carte d'action : Connexion & Inscription ── */}
-        <View style={styles.authCard}>
-          <View style={styles.btnRow}>
-            <Button
-              title="Se connecter"
-              variant="market"
-              size="md"
-              leftIcon={<LogIn size={15} color={colors.text.inverse} />}
-              onPress={() => router.push('/auth/login' as any)}
-              style={styles.flex1}
-            />
-            <Button
-              title="Créer un compte"
-              variant="soft"
-              size="md"
-              leftIcon={<UserPlus size={15} color={accent[700]} />}
-              onPress={() => router.push('/auth/register' as any)}
-              style={styles.flex1}
-            />
-          </View>
-
-          <View style={styles.trustRow}>
-            <View style={styles.trustItem}>
-              <ShieldCheck size={14} color={colors.status.successDark} />
-              <AppText variant="caption" color={colors.text.muted}>
-                Séquestre Garanti
-              </AppText>
-            </View>
-            <View style={styles.trustDivider} />
-            <View style={styles.trustItem}>
-              <Truck size={14} color={accent.DEFAULT} />
-              <AppText variant="caption" color={colors.text.muted}>
-                Livraison Daloa
-              </AppText>
-            </View>
-          </View>
-        </View>
-
-        {/* ── 3. Accès Rapides ── */}
-        <AppText variant="overline" color={colors.text.muted} style={styles.sectionTitle}>
-          Accès rapides
+    <MarketPattern />
+    <ScrollView
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing[5] }]}
+    >
+      <View>
+        <AppText variant="h2">Bienvenue</AppText>
+        <AppText variant="body" color={colors.text.muted} style={styles.intro}>
+          Connectez-vous pour suivre vos commandes, écrire aux vendeurs et vendre.
         </AppText>
-        <View style={styles.menuGroup}>
-          <MenuItem
-            icon={<Heart size={18} color={accent[600]} />}
-            tint={accent[50]}
-            label="Mes favoris"
-            sublabel="Articles sauvegardés"
-            badgeCount={favoriteIds.size}
-            onPress={() => router.push('/favorites' as any)}
-          />
-          <View style={styles.sep} />
-          <MenuItem
-            icon={<Package size={18} color={colors.status.infoDark} />}
-            tint={colors.status.infoLight}
-            label="Mes commandes"
-            sublabel="Suivi des achats en cours"
-            onPress={() => router.push('/auth/login' as any)}
-          />
-          <View style={styles.sep} />
-          <MenuItem
-            icon={<Store size={18} color={accent[600]} />}
-            tint={accent[50]}
-            label="Vendre sur DaloaMarket"
-            sublabel="Ouvrez votre vitrine gratuitement"
-            onPress={() => router.push('/auth/login' as any)}
-          />
-        </View>
+      </View>
+      <View style={styles.buttons}>
+        <Button title="Se connecter" variant="market" size="lg" onPress={go('/auth/login')} />
+        <Button title="Créer un compte" variant="soft" size="lg" onPress={go('/auth/register')} />
+      </View>
 
-        {/* ── 4. Informations & Support (identique au profil connecté) ── */}
-        <AppText variant="overline" color={colors.text.muted} style={styles.sectionTitle}>
-          Informations & support
-        </AppText>
-        <View style={styles.menuGroup}>
-          <MenuItem
-            icon={<HelpCircle size={18} color={colors.grey[600]} />}
-            tint={colors.bg.subtle}
-            label="Aide & support"
-            onPress={() => router.push('/legal/help' as any)}
-          />
-          <View style={styles.sep} />
-          <MenuItem
-            icon={<HelpCircle size={18} color={colors.grey[600]} />}
-            tint={colors.bg.subtle}
-            label="Questions fréquentes (FAQ)"
-            onPress={() => router.push('/legal/faq' as any)}
-          />
-          <View style={styles.sep} />
-          <MenuItem
-            icon={<Store size={18} color={colors.grey[600]} />}
-            tint={colors.bg.subtle}
-            label="À propos de DaloaMarket"
-            onPress={() => router.push('/legal/about' as any)}
-          />
-          <View style={styles.sep} />
-          <MenuItem
-            icon={<FileText size={18} color={colors.grey[600]} />}
-            tint={colors.bg.subtle}
-            label="Conditions générales (CGU)"
-            onPress={() => router.push('/legal/terms' as any)}
-          />
-          <View style={styles.sep} />
-          <MenuItem
-            icon={<Shield size={18} color={colors.grey[600]} />}
-            tint={colors.bg.subtle}
-            label="Garantie séquestre & litiges"
-            onPress={() => router.push('/legal/how-it-works' as any)}
-          />
-        </View>
-      </ScrollView>
+      <Group
+        rows={[
+          { label: 'Mes favoris', value: favoriteIds.size > 0 ? String(favoriteIds.size) : undefined, icon: Heart, onPress: go('/favorites') },
+          { label: 'Mes commandes', icon: Package, onPress: go('/auth/login') },
+          { label: 'Vendre un article', icon: Tag, onPress: go('/auth/login') },
+        ]}
+      />
+      <Group
+        title="AIDE"
+        rows={[
+          BOT_ROW,
+          { label: 'Aide et support', icon: HelpCircle, onPress: go('/legal/help') },
+          { label: 'Questions fréquentes', icon: MessageCircleQuestion, onPress: go('/legal/faq') },
+          { label: 'Paiement protégé et litiges', icon: Shield, onPress: go('/legal/how-it-works') },
+          { label: 'À propos', icon: Info, onPress: go('/legal/about') },
+          { label: "Conditions d'utilisation", icon: FileText, onPress: go('/legal/terms') },
+        ]}
+      />
+    </ScrollView>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.bg.DEFAULT,
-  },
-  scrollContent: {
-    paddingBottom: spacing[10],
-  },
-  hero: {
-    paddingHorizontal: spacing[4],
-    paddingBottom: spacing[6],
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[3],
-  },
-  avatarBorder: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-    borderWidth: 3,
-    borderColor: colors.border.DEFAULT,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  heroInfo: {
-    flex: 1,
-    gap: spacing[1],
-  },
-  authCard: {
-    backgroundColor: colors.bg.surface,
-    borderRadius: radii.xl,
-    borderWidth: 1,
-    borderColor: colors.border.DEFAULT,
-    marginHorizontal: spacing[4],
-    marginTop: -16,
-    padding: spacing[4],
-    gap: spacing[3],
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 3,
-  },
-  btnRow: {
-    flexDirection: 'row',
-    gap: spacing[2],
-  },
-  flex1: { flex: 1 },
-  trustRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing[3],
-    paddingTop: spacing[2],
-    borderTopWidth: 1,
-    borderTopColor: colors.border.subtle,
-  },
-  trustItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  trustDivider: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.border.strong,
-  },
-  sectionTitle: {
-    marginTop: spacing[4],
-    marginBottom: spacing[2],
-    paddingHorizontal: spacing[4] + 4,
-  },
-  menuGroup: {
-    backgroundColor: colors.bg.surface,
-    borderRadius: radii.xl,
-    borderWidth: 1,
-    borderColor: colors.border.DEFAULT,
-    marginHorizontal: spacing[4],
-    overflow: 'hidden',
-  },
-  menuItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: spacing[3],
-    gap: spacing[3],
-  },
-  menuIconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  menuTexts: {
-    flex: 1,
-    gap: 1,
-  },
-  menuBadge: {
-    backgroundColor: colors.primary.DEFAULT,
-    borderRadius: radii.full,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-  },
-  badgeTxt: {
-    fontSize: 10,
-    fontFamily: typography.families.extrabold,
-  },
-  sep: {
-    height: 1,
-    backgroundColor: colors.border.subtle,
-    marginLeft: 36 + spacing[3] * 2,
-  },
+  container: { flex: 1, backgroundColor: colors.bg.DEFAULT },
+  content: { paddingHorizontal: spacing[4], paddingBottom: spacing[10], gap: spacing[4] },
+  intro: { marginTop: spacing[1] },
+  buttons: { gap: spacing[2] },
 });
 
 export default ProfileGuestView;

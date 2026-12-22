@@ -47,6 +47,16 @@ export const PRICING_CONFIG = {
     proSellerFeeRate: 0.025, // 2.5% commission vendeur Pro
   },
 
+  // DaloaFood. Doit rester identique à system_settings.food_config
+  // (lu par la RPC food_place_order). Livraison : même grille que `delivery`.
+  food: {
+    restaurantCommissionRate: 0.10, // 10 % retenu sur le montant des plats
+    buyerServiceFee: 0, // FCFA par commande
+    acceptTimeoutMin: 5, // le resto doit accepter en 5 min, sinon annulation et remboursement
+    paymentTimeoutMin: 30, // paiement en ligne non reçu : annulation
+    maxKm: 15,
+  },
+
   // Forfaits Pro & Monétisation
   proSubscription: {
     monthlyPrice: 2500, // FCFA / mois
@@ -213,7 +223,7 @@ export interface GroupedDeliveryBreakdown {
 
 /**
  * Calcule le devis de livraison groupée multi-marchands (F06).
- * Dégressif : base = max(frais individuels), puis +300 FCFA par stop supplémentaire.
+ * Dégressif : base = max(frais individuels), puis +300 F par stop supplémentaire.
  */
 export function calculateGroupedDeliveryQuote(
   sellerDeliveryFees: number[],

@@ -44,7 +44,7 @@ export const GroupedDeliveryBanner: React.FC<GroupedDeliveryBannerProps> = ({
         </View>
 
         <AppText variant="caption" color={accent[800]} style={styles.description}>
-          Vos commandes auprès de {sellerCount} boutiques sont combinées en une seule course optimisée (+300 FCFA par boutique supplémentaire).
+          Vos commandes auprès de {sellerCount} boutiques sont combinées en une seule course optimisée (+300 F par boutique supplémentaire).
         </AppText>
       </View>
     </View>

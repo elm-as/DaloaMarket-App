@@ -3,13 +3,15 @@ import { View, ScrollView, TextInput, StyleSheet, KeyboardAvoidingView, Platform
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuth } from '../../src/context/AuthContext';
-import { useChatMessages, chatService } from '@daloa/api';
+import { useChatMessages, chatService, isClosedConversation } from '@daloa/api';
 import { colors, radii, spacing, typography, AppText, AppPressable, useAccent, showAlert } from '@daloa/ui';
 import { Send, Lock } from 'lucide-react-native';
 import { formatDate, censorMessageContent } from '@daloa/utils';
 import { AuthGuardView } from '../../src/components/common/AuthGuardView';
 import { useChatPartnerDetails } from '../../src/hooks/useChatPartnerDetails';
 import { ChatRoomHeader } from '../../src/components/chat/ChatRoomHeader';
+import { PersonMenu } from '../../src/components/common/PersonMenu';
+import { useUserBlock } from '../../src/hooks/useUserBlock';
 
 import { useScreenTop } from '../../src/hooks/useScreenTop';
 export default function ChatRoomScreen() {
@@ -70,6 +72,7 @@ export default function ChatRoomScreen() {
     partnerId === 'c9842647-f3d3-4ed8-9e42-ce16a2e40262'
   );
   const isReadOnly = isSupport && !isAdmin;
+  const { isBlocked, setBlocked } = useUserBlock(user?.id, partnerId);
 
   if (!user) {
     return (
@@ -113,7 +116,10 @@ export default function ChatRoomScreen() {
     } catch (err) {
       console.warn('Erreur envoi message:', err);
       setInputText(textToSend);
-      showAlert('Envoi impossible', 'Le message n\'a pas pu être envoyé. Vérifiez votre connexion.');
+      showAlert(
+        'Message non envoyé',
+        isClosedConversation(err) ? 'Cette conversation est fermée.' : 'Vérifiez votre connexion et réessayez.'
+      );
     } finally {
       setIsSending(false);
     }
@@ -130,6 +136,18 @@ export default function ChatRoomScreen() {
         listingPhoto={listingPhoto}
         listingPrice={listingPrice}
         accent={accent}
+        menu={
+          !isSupport && partnerId ? (
+            <PersonMenu
+              userId={user.id}
+              personId={partnerId}
+              personName={partnerName || 'cette personne'}
+              returnTo={`/chat/${partnerId}`}
+              isBlocked={isBlocked}
+              setBlocked={setBlocked}
+            />
+          ) : null
+        }
       />
 
       <KeyboardAvoidingView style={styles.flex1} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
@@ -179,6 +197,19 @@ export default function ChatRoomScreen() {
               Message officiel de l’équipe DaloaMarket. Ce canal informatif ne reçoit pas de réponse directe.
             </AppText>
           </View>
+        ) : isBlocked ? (
+          <View style={styles.readOnlyBanner}>
+            <AppText variant="caption" color={colors.text.muted} style={styles.readOnlyText}>
+              Vous avez bloqué cette personne.
+            </AppText>
+            <AppPressable
+              onPress={() => setBlocked(false).catch(() => showAlert('Ça n’a pas marché', 'Vérifiez votre connexion et réessayez.'))}
+              style={styles.unblockBtn}
+              accessibilityRole="button"
+            >
+              <AppText variant="label" color={colors.primary[700]}>Débloquer</AppText>
+            </AppPressable>
+          </View>
         ) : (
           <View style={styles.inputBar}>
             <TextInput
@@ -213,6 +244,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg.DEFAULT },
   topFill: { backgroundColor: colors.bg.surface },
   flex1: { flex: 1 },
+  unblockBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing[2] },
   messagesScroll: { padding: spacing[4], gap: spacing[2] },
   messageRow: { flexDirection: 'row', marginVertical: 2 },
   myRow: { justifyContent: 'flex-end' },

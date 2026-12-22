@@ -248,7 +248,8 @@ export const authService = {
    * Elle s'exécute avec le JWT de l'utilisateur (aucune clé service_role côté client).
    * Le fallback marque le profil `deletion_requested` si la RPC n'existe pas encore.
    */
-  async deleteAccount(): Promise<void> {
+  async deleteAccount(): Promise<'deleted' | 'requested'> {
+    let result: 'deleted' | 'requested' = 'deleted';
     // Les fichiers partent d'abord : apres la RPC, la session est revoquee et
     // l'API Storage refusera l'acces.
     const { data: sessionUser } = await supabase.auth.getUser();
@@ -262,15 +263,20 @@ export const authService = {
       // Fallback : demande de suppression enregistrée pour traitement manuel/cron.
       const { data: sessionData } = await supabase.auth.getUser();
       const uid = sessionData.user?.id;
-      if (uid) {
-        await supabase
-          .from('users')
-          .update({ deletion_requested_at: new Date().toISOString() })
-          .eq('id', uid);
-      }
+      const { data: saved } = uid
+        ? await supabase
+            .from('users')
+            .update({ deletion_requested_at: new Date().toISOString() })
+            .eq('id', uid)
+            .select('id')
+        : { data: null };
+      // Rien n'a été enregistré : l'écran doit le dire, pas annoncer une suppression.
+      if (!saved?.length) throw error;
+      result = 'requested';
     }
 
     await supabase.auth.signOut();
+    return result;
   },
 
   /**

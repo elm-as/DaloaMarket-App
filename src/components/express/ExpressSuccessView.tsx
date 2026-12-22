@@ -1,27 +1,26 @@
 import React from 'react';
 import { View, StyleSheet, Linking } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CheckCircle2, KeyRound, MessageSquare, ArrowRight } from 'lucide-react-native';
-import { colors, radii, spacing, AppText, Button, useAccent } from '@daloa/ui';
-import { Haptics } from '@daloa/utils';
+import { CheckCircle2 } from 'lucide-react-native';
+import { colors, spacing, typography, AppText, Button, WhatsAppIcon } from '@daloa/ui';
+import { formatFCFA } from '@daloa/utils';
 import { expressDeliveryService } from '@daloa/api';
+import { expressStyles, type ExpressPayer } from './expressForm.types';
 
 export interface ExpressSuccessViewProps {
   orderId: string;
-  assignmentId?: string;
   deliveryFee: number;
   pickupOtp: string;
   deliveryOtp: string;
   recipientName: string;
   recipientPhone: string;
   senderName: string;
-  packageDescription: string;
   pickupDistrict: string;
   dropoffDistrict: string;
-  payerRole?: 'sender' | 'recipient';
-  packageTypeLabel?: string;
+  payerRole: ExpressPayer;
 }
 
+/** Après la demande : votre code, puis le code à envoyer à la personne qui reçoit. */
 export const ExpressSuccessView: React.FC<ExpressSuccessViewProps> = ({
   orderId,
   deliveryFee,
@@ -32,162 +31,75 @@ export const ExpressSuccessView: React.FC<ExpressSuccessViewProps> = ({
   senderName,
   pickupDistrict,
   dropoffDistrict,
-  payerRole = 'sender',
-  packageTypeLabel,
+  payerRole,
 }) => {
-  const accent = useAccent();
   const router = useRouter();
+  const price = formatFCFA(deliveryFee);
 
-  const handleShareWhatsApp = () => {
-    Haptics.lightImpact();
+  const share = () => {
     const url = expressDeliveryService.generateRecipientWhatsAppUrl({
       recipientPhone,
       recipientName,
       deliveryOtp,
       orderId,
       senderName,
-      packageTypeLabel,
       payerRole,
-      deliveryFee,
+      priceLabel: price,
     });
     Linking.openURL(url).catch(() => {});
   };
 
-  const handleTrackLive = () => {
-    Haptics.mediumImpact();
-    router.replace(`/order/${orderId}` as any);
-  };
-
   return (
     <View style={styles.container}>
-      {/* En-tête succès */}
-      <View style={styles.successHeader}>
-        <View style={styles.iconCircle}>
-          <CheckCircle2 size={36} color={colors.status.successDark} />
-        </View>
-        <AppText variant="h2" style={styles.title}>
-          Course Express Confirmée !
-        </AppText>
-        <AppText variant="body" color={colors.text.muted} style={styles.subtitle}>
-          Un coursier DaloaDelivery disponible est alerté pour venir récupérer votre colis.
-        </AppText>
-      </View>
-
-      {/* Carte OTP Ramassage */}
-      <View style={[styles.card, styles.pickupCard]}>
-        <View style={styles.cardHeader}>
-          <KeyRound size={16} color={colors.status.warningDark} />
-          <AppText variant="overline" color={colors.status.warningDark}>
-            VOTRE CODE DE RAMASSAGE (À DONNER AU COURSIER)
+      <View style={styles.head}>
+        <CheckCircle2 size={28} color={colors.status.successDark} />
+        <View style={styles.flex}>
+          <AppText variant="h2" style={styles.title}>Demande envoyée aux livreurs</AppText>
+          <AppText variant="body" color={colors.text.muted}>De {pickupDistrict} à {dropoffDistrict}</AppText>
+          <AppText variant="body" color={colors.text.muted}>
+            {payerRole === 'sender'
+              ? `Préparez ${price} en espèces pour le départ.`
+              : `${price} à payer en espèces à l’arrivée.`}
           </AppText>
         </View>
-        <AppText variant="display" color={colors.status.warningDark} style={styles.otpCode}>
-          {pickupOtp}
-        </AppText>
-        <AppText variant="caption" color={colors.text.muted}>
-          Donnez ce code au coursier uniquement lorsqu'il est présent pour prendre le colis à {pickupDistrict}.
-        </AppText>
       </View>
 
-      {/* Partage Destinataire WhatsApp */}
-      <View style={[styles.card, { borderColor: '#BBF7D0', backgroundColor: '#F0FDF4' }]}>
-        <View style={styles.cardHeader}>
-          <MessageSquare size={16} color="#16A34A" />
-          <AppText variant="overline" color="#166534">
-            TRANSMISSION AU DESTINATAIRE ({recipientName})
-          </AppText>
-        </View>
-        <AppText variant="caption" color={colors.text.body} style={styles.descText}>
-          Le destinataire doit recevoir son lien de suivi en direct et son code secret de remise ({deliveryOtp}).
-        </AppText>
-        <Button
-          variant="market"
-          size="md"
-          title="Envoyer le suivi au destinataire (WhatsApp)"
-          onPress={handleShareWhatsApp}
-          leftIcon={<MessageSquare size={16} color={colors.text.inverse} />}
-          style={styles.whatsAppBtn}
-        />
+      <View style={expressStyles.card}>
+        <AppText variant="bodyStrong" style={expressStyles.cardTitle}>1. Votre code</AppText>
+        <AppText variant="display" style={styles.code}>{pickupOtp}</AppText>
+        <AppText variant="body" color={colors.text.muted}>Donnez-le au livreur quand il prend le colis.</AppText>
       </View>
 
-      {/* Actions de navigation */}
-      <View style={styles.actionsBox}>
+      <View style={expressStyles.card}>
+        <AppText variant="bodyStrong" style={expressStyles.cardTitle}>
+          2. Le code de {recipientName || 'la personne qui reçoit'}
+        </AppText>
+        <AppText variant="display" style={styles.code}>{deliveryOtp}</AppText>
+        <AppText variant="body" color={colors.text.muted}>
+          Sans ce code, le livreur ne peut pas terminer la livraison.
+        </AppText>
         <Button
-          variant="market"
+          variant="whatsapp"
           size="lg"
-          title="Suivre la course en direct"
-          onPress={handleTrackLive}
-          rightIcon={<ArrowRight size={18} color={colors.text.inverse} />}
-        />
-        <Button
-          variant="ghost"
-          size="md"
-          title="Retour à l'accueil"
-          onPress={() => router.replace('/(tabs)' as any)}
-          style={styles.homeBtn}
+          title="Lui envoyer le code"
+          onPress={share}
+          leftIcon={<WhatsAppIcon size={20} color={colors.text.inverse} />}
+          style={styles.share}
+          fullWidth
         />
       </View>
+
+      <Button variant="outline" size="lg" title="Suivre le colis" onPress={() => router.replace(`/order/${orderId}` as any)} fullWidth />
+      <Button variant="ghost" size="md" title="Retour à l’accueil" onPress={() => router.replace('/(tabs)' as any)} fullWidth />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    padding: spacing[4],
-  },
-  successHeader: {
-    alignItems: 'center',
-    marginBottom: spacing[4],
-  },
-  iconCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: radii.full,
-    backgroundColor: colors.status.successLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing[3],
-  },
-  title: {
-    textAlign: 'center',
-    marginBottom: spacing[1],
-  },
-  subtitle: {
-    textAlign: 'center',
-    paddingHorizontal: spacing[2],
-  },
-  card: {
-    borderWidth: 1,
-    borderRadius: radii.xl,
-    padding: spacing[3],
-    marginBottom: spacing[3],
-  },
-  pickupCard: {
-    backgroundColor: colors.status.warningLight,
-    borderColor: colors.status.warning,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: spacing[1],
-  },
-  otpCode: {
-    letterSpacing: 8,
-    marginVertical: spacing[1],
-    fontVariant: ['tabular-nums'],
-  },
-  descText: {
-    marginBottom: spacing[3],
-  },
-  whatsAppBtn: {
-    backgroundColor: '#25D366',
-  },
-  actionsBox: {
-    marginTop: spacing[2],
-    gap: spacing[2],
-  },
-  homeBtn: {
-    marginTop: 4,
-  },
+  container: { padding: spacing[4], gap: spacing[3] },
+  head: { flexDirection: 'row', gap: 12, paddingBottom: 8 },
+  flex: { flex: 1 },
+  title: { fontSize: 22, lineHeight: 28 },
+  code: { fontSize: 34, lineHeight: 44, letterSpacing: 6, marginTop: 6, fontFamily: typography.families.extrabold, fontVariant: ['tabular-nums'] },
+  share: { marginTop: 14, backgroundColor: '#128C4B' },
 });

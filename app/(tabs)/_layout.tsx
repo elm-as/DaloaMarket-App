@@ -3,7 +3,6 @@ import { Tabs, useRouter } from 'expo-router';
 import { View, Text, StyleSheet, Platform, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Home, Search, Plus, MessageSquare, User } from 'lucide-react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -156,14 +155,9 @@ export default function TabLayout() {
               style={styles.centerBtnWrapper}
               accessibilityLabel="Vendre un article"
             >
-              <LinearGradient
-                colors={[accent[400], accent.DEFAULT, accent[700]]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={[styles.centerBtnCircle, { shadowColor: accent.DEFAULT }]}
-              >
+              <View style={[styles.centerBtnCircle, { backgroundColor: accent.DEFAULT, shadowColor: accent.DEFAULT }]}>
                 <Plus size={24} color={colors.text.inverse} strokeWidth={2.5} />
-              </LinearGradient>
+              </View>
               <Text style={[styles.centerBtnLabel, { color: accent[700] }]}>Vendre</Text>
             </TouchableOpacity>
           ),
@@ -205,7 +199,7 @@ export default function TabLayout() {
         options={{
           title: 'Moi',
           tabBarIcon: ({ focused }) => (
-            <TabItemView icon={User} label="Profil" focused={focused} />
+            <TabItemView icon={User} label="Moi" focused={focused} />
           ),
         }}
         listeners={{

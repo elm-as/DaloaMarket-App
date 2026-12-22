@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Linking, Platform } from 'react-native';
+import { AppState, Linking, Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
@@ -100,6 +100,17 @@ export function usePushNotifications() {
       }
     })();
   }, [user?.id]);
+
+  // Pastille rouge de l'icône : remise à zéro dès que l'application est ouverte.
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const clear = () => void Notifications.setBadgeCountAsync(0).catch(() => {});
+    clear();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') clear();
+    });
+    return () => sub.remove();
+  }, []);
 
   // 2. Tap sur une notification → navigation contextuelle (iOS / Android uniquement).
   useEffect(() => {

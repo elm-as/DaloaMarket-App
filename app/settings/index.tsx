@@ -27,6 +27,7 @@ const NOTIF_ROWS: { key: NotificationPrefKey; label: string; sub: string }[] = [
 
 import { lightHero } from '../../src/components/common/lightHero';
 import Constants from 'expo-constants';
+import { MarketPattern } from '../../src/components/common/MarketPattern';
 export default function SettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -40,6 +41,7 @@ export default function SettingsScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: Math.max(insets.top, 12) }]}>
+      <MarketPattern />
       {/* Hero banner */}
       <View style={[styles.heroBanner, lightHero]}>
         <View style={styles.heroRow}>

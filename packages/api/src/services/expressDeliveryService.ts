@@ -111,46 +111,30 @@ export const expressDeliveryService = {
     };
   },
 
-  /**
-   * Génère l'URL WhatsApp avec message pré-rempli pour envoyer le code OTP au destinataire
-   */
+  /** Message WhatsApp envoyé à la personne qui reçoit le colis (même texte que le site). */
   generateRecipientWhatsAppUrl(params: {
     recipientPhone?: string | null;
     recipientName: string;
     deliveryOtp: string;
     orderId: string;
     senderName?: string;
-    packageTypeLabel?: string;
     payerRole?: 'sender' | 'recipient';
-    deliveryFee?: number;
+    priceLabel: string;
   }): string {
-    const cleanPhone = (params.recipientPhone || '').replace(/\D/g, '');
-    const internationalPhone =
-      cleanPhone.length === 10 ? `225${cleanPhone}` : cleanPhone;
-
-    const paymentLine =
+    const digits = (params.recipientPhone || '').replace(/\D/g, '');
+    const phone = digits.length === 10 ? `225${digits}` : digits;
+    const text = [
+      `Bonjour${params.recipientName ? ` ${params.recipientName}` : ''}, ${params.senderName ? `${params.senderName} vous envoie` : 'on vous envoie'} un colis avec DaloaMarket.`,
+      '',
+      `Votre code : *${params.deliveryOtp}*`,
+      'Donnez-le au livreur seulement quand vous avez le colis en main.',
+      '',
       params.payerRole === 'recipient'
-        ? `💰 Frais de livraison : ${params.deliveryFee ? `${params.deliveryFee} FCFA` : 'à régler'} au livreur.`
-        : `💰 Frais de livraison : 0 FCFA (Déjà réglé par l'expéditeur).`;
-
-    const message = [
-      `Bonjour ${params.recipientName || ''},`,
-      `${params.senderName || "L'expéditeur"} vous envoie un colis via DaloaDelivery Express 🛵📦.`,
-      params.packageTypeLabel ? `Format : ${params.packageTypeLabel}` : null,
-      paymentLine,
-      ``,
-      `🔐 Votre code secret de remise est : ${params.deliveryOtp}`,
-      `Communiquez ce code au coursier uniquement quand vous recevez le colis en main propre.`,
-      ``,
-      `Suivez l'arrivée de votre coursier en direct :`,
-      `https://daloamarket.com/suivi/${params.orderId}`,
-    ]
-      .filter((line) => line !== null)
-      .join('\n');
-
-    const encoded = encodeURIComponent(message);
-    return internationalPhone
-      ? `https://wa.me/${internationalPhone}?text=${encoded}`
-      : `https://wa.me/?text=${encoded}`;
+        ? `Livraison à payer au livreur : ${params.priceLabel}.`
+        : 'Vous n’avez rien à payer au livreur.',
+      '',
+      `Suivre le colis : https://daloamarket.com/suivi/${params.orderId}`,
+    ].join('\n');
+    return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
   },
 };

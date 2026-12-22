@@ -3,7 +3,7 @@ import { View, StyleSheet, RefreshControl, ActivityIndicator, ScrollView } from 
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Search, ShoppingCart, Package, Sparkles, Flame, MapPin, Bell } from 'lucide-react-native';
+import { Search, ShoppingCart, Package, Flame, MapPin, Bell } from 'lucide-react-native';
 import {
   colors,
   radii,
@@ -31,12 +31,11 @@ import { useCart } from '../../src/context/CartContext';
 import { useFavorites } from '../../src/context/FavoritesContext';
 import { HomeBannerCarousel } from '../../src/components/home/HomeBannerCarousel';
 import { HomeFlashDeals } from '../../src/components/home/HomeFlashDeals';
-import { HomeDeliveryBanner } from '../../src/components/home/HomeDeliveryBanner';
+import { HomeShortcuts } from '../../src/components/home/HomeShortcuts';
 import { HomeForYouSection } from '../../src/components/home/HomeForYouSection';
 import { HomeActiveOrderCard } from '../../src/components/home/HomeActiveOrderCard';
 import { FestiveGarland } from '../../src/components/festive/FestiveGarland';
 import { FestiveGreetingCard } from '../../src/components/festive/FestiveGreetingCard';
-import { GiftsTeaser } from '../../src/components/fetes/GiftsTeaser';
 import { VariantPickerSheet } from '../../src/components/listing-detail/VariantPickerSheet';
 import { OwnerActionSheet } from '../../src/components/listing-detail/OwnerActionSheet';
 import { getRecommendationsForUser, getTrendingRecommendations } from '../../src/lib/recommendationEngine';
@@ -44,6 +43,7 @@ import { userBehaviorService } from '../../src/services/userBehaviorService';
 
 import { useScreenTop } from '../../src/hooks/useScreenTop';
 import { WelcomeSheet, usePreferredDistrict } from '../../src/components/system/WelcomeSheet';
+import { MarketPattern } from '../../src/components/common/MarketPattern';
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const screenTop = useScreenTop();
@@ -53,6 +53,7 @@ export default function HomeScreen() {
   const { data: unreadNotifs = 0 } = useUnreadNotificationsCount(user?.id);
   const [pickedDistrict, setPickedDistrict] = useState<string | null>(null);
   const guestDistrict = pickedDistrict || storedDistrict;
+  const [districtOpen, setDistrictOpen] = useState(false);
   const district: string = (profile as any)?.district
     ? `${(profile as any).district}, Daloa`
     : guestDistrict
@@ -230,8 +231,7 @@ export default function HomeScreen() {
   const ListHeader = (
     <View>
       <View style={styles.headerSpacer} />
-      <FestiveGreetingCard variant="market" firstName={profile?.full_name} />
-      <GiftsTeaser />
+      {/* Même ordre que le site : commande en cours, catégories, carrousel, puis les annonces. */}
       <HomeActiveOrderCard userId={user?.id} sellingCount={activeOrders?.selling ?? 0} />
 
       <CategoryGrid selectedCategory={selectedCategory} onSelectCategory={setSelectedCategory} showAllOption />
@@ -239,9 +239,6 @@ export default function HomeScreen() {
       {!selectedCategory && (
         <>
           <HomeBannerCarousel />
-          <HomeDeliveryBanner />
-          <HomeFlashDeals />
-
           {/* Recommandations : personnalisé d'abord, tendance en complément */}
           <HomeForYouSection
             recommendations={forYouRecommendations}
@@ -251,38 +248,39 @@ export default function HomeScreen() {
             isFavorited={(id) => isFavorited(id)}
             getCartQty={getCartQty}
           />
+          <HomeFlashDeals />
+          <HomeShortcuts />
+          <FestiveGreetingCard variant="market" firstName={profile?.full_name} />
         </>
       )}
 
       <View style={[styles.sectionHeader, styles.sectionHeaderSpaced]}>
-        <View style={styles.sectionTitleRow}>
-          <Sparkles size={16} color={colors.primary.DEFAULT} />
-          <AppText variant="title" style={styles.feedTitle}>
-            {selectedCategory ? 'Dans cette catégorie' : 'Les dernières annonces'}
-          </AppText>
-        </View>
-        <View style={styles.countBadge}>
-          <AppText variant="caption" color={colors.text.muted}>
-            {listingsList.length}
-          </AppText>
-        </View>
+        <AppText variant="title" style={styles.feedTitle}>
+          {selectedCategory ? 'Dans cette catégorie' : 'Les dernières annonces'}
+        </AppText>
       </View>
     </View>
   );
 
   return (
     <View style={[styles.rootContainer, { paddingTop: insets.top }]}>
-      <WelcomeSheet enabled={!user} onDistrict={setPickedDistrict} />
+      <MarketPattern />
+      <WelcomeSheet
+        enabled={!user}
+        onDistrict={setPickedDistrict}
+        open={districtOpen}
+        current={guestDistrict}
+        onClose={() => setDistrictOpen(false)}
+      />
       {/* En-tête (maquette Accueil) : où l'on est livré, commandes, panier, puis la recherche */}
       <View style={[styles.appBar, { paddingTop: screenTop - insets.top }]}>
         <FestiveGarland />
         <View style={styles.topRow}>
           <AppPressable
             haptic="none"
-            disabled={!user}
-            onPress={() => router.push('/settings/account' as any)}
+            onPress={() => (user ? router.push('/settings/account' as any) : setDistrictOpen(true))}
             style={styles.locationBtn}
-            accessibilityLabel={`Livré à ${district}${user ? ', changer de quartier' : ''}`}
+            accessibilityLabel={`Livré à ${district}, changer de quartier`}
           >
             <MapPin size={18} color={colors.primary[700]} />
             <View style={styles.searchFlex}>

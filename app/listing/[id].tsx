@@ -10,7 +10,7 @@ import { useAuth } from '../../src/context/AuthContext';
 import { userBehaviorService } from '../../src/services/userBehaviorService';
 import { ListingVariant } from '@daloa/types';
 import { colors, radii, spacing, Skeleton, ListingCard, AppText, AppPressable, useAccent, useResponsive, typography, showAlert } from '@daloa/ui';
-import { Tag, MapPin, Truck, Check, Home, ChevronLeft } from 'lucide-react-native';
+import { Gift, Tag, MapPin, Truck, Check, Home, ChevronLeft } from 'lucide-react-native';
 import { formatFCFA, formatRelativeTime, Haptics, getListingPriceRange, getUnavailabilityReason, buildListingShareUrl, resolveSellerPoint, resolveBuyerPoint, straightDistanceKm } from '@daloa/utils';
 import { calculateDeliveryFee, DELIVERY_DISTANCE_RULE } from '@daloa/config';
 import { usePreferredDistrict } from '../../src/components/system/WelcomeSheet';
@@ -604,7 +604,8 @@ export default function ListingDetailScreen() {
               style={styles.giftLink}
               accessibilityLabel="Offrir cet article à quelqu'un"
             >
-              <AppText variant="label" color={accent[700]}>🎁 Offrir à quelqu'un</AppText>
+              <Gift size={16} color={accent[700]} />
+              <AppText variant="label" color={accent[700]}>Offrir à quelqu’un</AppText>
             </AppPressable>
           )}
 
@@ -754,7 +755,7 @@ export default function ListingDetailScreen() {
 // ─── styles ──────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-  giftLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  giftLink: { minHeight: 44, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
   metaLine: { marginTop: 4, fontSize: 13 },
   sellerTop: { marginTop: spacing[3] },
   container: {

@@ -1,12 +1,12 @@
 /**
- * Formate un prix en FCFA avec séparateurs de milliers
- * Ex: 15000 -> "15 000 FCFA"
+ * Formate un montant en francs CFA, écriture unique du site et de l'app.
+ * Ex: 15000 -> "15 000 F" (espaces insécables)
  */
 export function formatFCFA(amount: number | null | undefined): string {
-  if (amount == null || isNaN(amount)) return '0 FCFA';
+  if (amount == null || isNaN(amount)) return '0\u00A0F';
   const rounded = Math.round(amount);
-  const formatted = rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-  return `${formatted} FCFA`;
+  const formatted = rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
+  return `${formatted}\u00A0F`;
 }
 
 /**
