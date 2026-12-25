@@ -35,11 +35,14 @@ export const analyticsService = {
    * Enregistre une interaction. Fire-and-forget : n'attend pas, n'échoue jamais.
    */
   logEvent({ eventName, userId, listingId, props }: LogEventArgs): void {
+    // La base n'accepte que les comptes connectés : inutile d'envoyer une
+    // requête qui sera refusée pour un visiteur.
+    if (!userId) return;
     void supabase
       .from('events')
       .insert({
         event_name: eventName,
-        user_id: userId ?? null,
+        user_id: userId,
         listing_id: listingId ?? null,
         props: (props ?? {}) as Json,
       })

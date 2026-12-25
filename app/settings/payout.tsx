@@ -109,19 +109,6 @@ export default function PayoutSettingsScreen() {
 
       if (error) throw error;
 
-      // Synchronisation avec payout_settings
-      try {
-        await (supabase.from as any)('payout_settings').upsert({
-          user_id: user.id,
-          network: selectedNetwork,
-          phone: cleaned,
-          is_active: true,
-          updated_at: new Date().toISOString(),
-        });
-      } catch {
-        // Table optionnelle selon la migration
-      }
-
       await refreshProfile();
       Haptics.success();
       setFeedback({ type: 'success', text: 'Coordonnées de retrait enregistrées avec succès !' });

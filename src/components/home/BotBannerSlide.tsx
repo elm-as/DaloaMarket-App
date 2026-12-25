@@ -22,7 +22,6 @@ export const BotBannerSlide: React.FC<BotBannerSlideProps> = ({ banner, width, o
     accessibilityRole="button"
     accessibilityLabel={`${banner.title}. ${banner.subtitle || ''}`}
   >
-    <Image source={require('../../../assets/motif-blanc.png')} resizeMode="repeat" style={styles.pattern} />
     <View style={styles.texts}>
       {banner.badge_text ? (
         <View style={styles.badge}>
@@ -58,7 +57,6 @@ const styles = StyleSheet.create({
     paddingLeft: spacing[4],
     paddingRight: 6,
   },
-  pattern: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
   texts: { flex: 1, alignItems: 'flex-start' },
   badge: { backgroundColor: '#FFC15E', borderRadius: radii.full, paddingHorizontal: 9, paddingVertical: 2, marginBottom: 7 },
   badgeText: { fontSize: 10, lineHeight: 14, fontFamily: typography.families.extrabold },

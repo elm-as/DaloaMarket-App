@@ -3,7 +3,9 @@ import { View, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { colors, radii, spacing, Button, AppText, useAccent } from '@daloa/ui';
 import { Store, Sparkles, CheckCircle2 } from 'lucide-react-native';
-import { Haptics } from '@daloa/utils';
+import { Haptics, formatFCFA } from '@daloa/utils';
+import { PRICING_CONFIG } from '@daloa/config';
+import { FEES } from '../../legal/legal-facts';
 
 interface ShopProGateCardProps {
   onUpgrade?: () => void;
@@ -13,7 +15,7 @@ const PRO_BENEFITS = [
   'Bannière & logo de vitrine personnalisés',
   'Nom commercial & identifiant URL exclusif',
   'Badge PRO vérifié sur toutes vos annonces',
-  'Commission de vente réduite à 2,5%',
+  `Commission de vente réduite à ${FEES.sellerProPct}`,
 ];
 
 export function ShopProGateCard({ onUpgrade }: ShopProGateCardProps) {
@@ -52,7 +54,7 @@ export function ShopProGateCard({ onUpgrade }: ShopProGateCardProps) {
       </View>
 
       <Button
-        title="Devenir Vendeur Pro : 2 500 F/mois"
+        title={`Devenir Vendeur Pro : ${formatFCFA(PRICING_CONFIG.proSubscription.monthlyPrice)}/mois`}
         variant="primary"
         size="md"
         leftIcon={<Sparkles size={16} color={colors.text.inverse} />}

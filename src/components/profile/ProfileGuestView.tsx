@@ -6,7 +6,6 @@ import { FileText, Heart, HelpCircle, Info, MessageCircleQuestion, Package, Shie
 import { colors, spacing, AppText, Button } from '@daloa/ui';
 import { useFavorites } from '../../context/FavoritesContext';
 import { BOT_ROW, Group } from './ProfileMenuSections';
-import { MarketPattern } from '../common/MarketPattern';
 
 /** Onglet Moi sans compte : se connecter, puis les mêmes listes que le profil connecté. */
 export const ProfileGuestView: React.FC = () => {
@@ -17,7 +16,6 @@ export const ProfileGuestView: React.FC = () => {
 
   return (
     <View style={styles.container}>
-    <MarketPattern />
     <ScrollView
       showsVerticalScrollIndicator={false}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing[5] }]}

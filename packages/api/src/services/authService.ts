@@ -144,10 +144,10 @@ export const authService = {
 
     const userId = data.user.id;
 
-    // Création ou mise à jour de l'enregistrement dans public.users (colonnes réelles)
+    // La ligne public.users est créée par la base (handle_new_user). On complète
+    // seulement ce qu'elle ne remplit pas. Un upsert est refusé ici : il lit
+    // e-mail et téléphone, colonnes privées, donc rien n'était enregistré.
     const userPayload: any = {
-      id: userId,
-      email: input.email,
       full_name: input.fullName,
       phone: input.phone,
       district: input.district || 'Centre-ville',
@@ -163,7 +163,8 @@ export const authService = {
     // colonnes privées. Le profil complet se lit dans `users_private`.
     const { error: profileErr } = await supabase
       .from('users')
-      .upsert(userPayload, { onConflict: 'id' });
+      .update(userPayload)
+      .eq('id', userId);
 
     if (profileErr) console.warn('Avertissement profil:', profileErr.message);
 

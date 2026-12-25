@@ -99,7 +99,11 @@ export const listingsService = {
         expansion.originalQuery,
         expansion.correctedQuery,
         ...expansion.expandedTerms,
-      ].filter((t, i, arr) => t.length >= 2 && arr.indexOf(t) === i);
+      ]
+        // Virgules, parenthèses, guillemets et jokers font partie de la syntaxe
+        // des filtres PostgREST : laissés dans le texte, ils cassent la requête.
+        .map((t) => t.replace(/[,()"'\\%*]+/g, ' ').replace(/\s+/g, ' ').trim())
+        .filter((t, i, arr) => t.length >= 2 && arr.indexOf(t) === i);
 
       // Limiter à 4 termes majeurs pour garder une requête PostgREST concise et performante
       const primaryTerms = searchTerms.slice(0, 4);
@@ -113,7 +117,8 @@ export const listingsService = {
         conditions.push(`district.ilike.%${t}%`);
       }
 
-      query = query.or(conditions.join(','));
+      // Une seule lettre tapée : aucun terme utilisable, on montre toutes les annonces.
+      if (conditions.length > 0) query = query.or(conditions.join(','));
     }
 
     // Tri

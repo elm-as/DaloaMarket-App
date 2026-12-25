@@ -111,5 +111,5 @@ const styles = StyleSheet.create({
   thumbEmpty: { alignItems: 'center', justifyContent: 'center' },
   itemTitle: { fontSize: 13 },
   price: { fontSize: 14, fontFamily: typography.families.extrabold },
-  orderBtn: { height: 36, paddingHorizontal: 12, borderRadius: 12, justifyContent: 'center' },
+  orderBtn: { height: 44, paddingHorizontal: 12, borderRadius: 12, justifyContent: 'center' },
 });

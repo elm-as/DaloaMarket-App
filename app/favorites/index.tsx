@@ -22,7 +22,6 @@ import { useCart } from '../../src/context/CartContext';
 import { useFavorites } from '../../src/context/FavoritesContext';
 
 import { lightHero } from '../../src/components/common/lightHero';
-import { MarketPattern } from '../../src/components/common/MarketPattern';
 export default function FavoritesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -65,7 +64,6 @@ export default function FavoritesScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: Math.max(insets.top, 12) }]}>
-      <MarketPattern />
       {/* Hero banner */}
       <View style={[styles.heroBanner, lightHero]}>
         <View style={styles.heroRow}>

@@ -9,7 +9,6 @@ import { festivePhase } from '../src/lib/season';
 import { fetchDailyGifts, readOpenedGifts, saveOpenedGifts, timeToNextGifts, type DailyGift } from '../src/lib/gifts';
 import { GiftBox } from '../src/components/fetes/GiftBox';
 import { GiftBoxLoading } from '../src/components/fetes/GiftBoxLoading';
-import { MarketPattern } from '../src/components/common/MarketPattern';
 
 /**
  * Les cadeaux du jour (même page que /fetes sur le site) : chaque matin,
@@ -47,7 +46,6 @@ export default function FetesScreen() {
 
   return (
     <View style={[styles.root, { paddingTop: top }]}>
-      <MarketPattern />
       <View style={styles.header}>
         <AppPressable onPress={() => safeBack(router, '/(tabs)')} rippleBorderless style={styles.backBtn} accessibilityLabel="Retour">
           <ArrowLeft size={20} color={colors.text.DEFAULT} />

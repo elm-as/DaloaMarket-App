@@ -11,7 +11,6 @@ import { formatFCFA, Haptics } from '@daloa/utils';
 import { useAuth } from '../../src/context/AuthContext';
 
 import { useScreenTop } from '../../src/hooks/useScreenTop';
-import { MarketPattern } from '../../src/components/common/MarketPattern';
 type ShopGroup = { sellerId: string; name: string; district?: string | null; items: CartItem[] };
 
 /**
@@ -67,7 +66,6 @@ export default function CartScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: screenTop }]}>
-      <MarketPattern />
       <View style={styles.header}>
         <AppPressable onPress={() => router.back()} style={styles.backBtn} accessibilityLabel="Retour">
           <ArrowLeft size={20} color={colors.text.DEFAULT} />

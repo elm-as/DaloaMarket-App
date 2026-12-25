@@ -19,7 +19,6 @@ import { formatWhatsAppPhone, formatShopWhatsAppShareMessage, buildWhatsAppLink,
 import { PersonMenu } from '../../src/components/common/PersonMenu';
 import { useUserBlock } from '../../src/hooks/useUserBlock';
 import { useScreenTop } from '../../src/hooks/useScreenTop';
-import { MarketPattern } from '../../src/components/common/MarketPattern';
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default function SellerShopScreen() {
@@ -232,7 +231,6 @@ export default function SellerShopScreen() {
 
   return (
     <View style={styles.container}>
-      <MarketPattern />
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={[styles.banner, { backgroundColor: colors.primary[100] }]}>
           {seller.shop_banner_url ? (

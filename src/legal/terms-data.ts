@@ -1,4 +1,4 @@
-import { FEES, VISIBILITY } from './legal-facts';
+import { FEES, PRO_PASS, VISIBILITY } from './legal-facts';
 import type { PhaseFacts } from './usePhaseFacts';
 
 export interface LegalArticle {
@@ -111,7 +111,7 @@ export const buildTermsArticles = (phase: PhaseFacts): LegalArticle[] => [
     title: 'Pass Vendeur Pro & Visibilité',
     summary: 'Avantages Pro, badge certifié, livreurs affiliés et options Boost.',
     paragraphs: [
-      'Le Pass Vendeur Pro est proposé à 2 500 FCFA / mois ou 25 000 FCFA / an (2 mois offerts).',
+      `Le Pass Vendeur Pro est proposé à ${PRO_PASS.monthly} / mois ou ${PRO_PASS.yearly} / an (2 mois offerts).`,
       `Il confère le badge Vendeur Pro vérifié, une priorité de classement et la commission réduite à ${FEES.sellerProPct}${phase.noSellerCommission ? ' lorsque la grille de commission entrera en vigueur' : ''}.`,
       phase.proFeaturesOpenToAll
         ? 'Pendant la phase de lancement, le paiement à la livraison, le retrait sur place et l’affiliation de coursiers sont ouverts à tous les vendeurs, Pro ou non. Ces fonctionnalités redeviendront des avantages réservés au Pass Vendeur Pro à l’issue de cette phase.'

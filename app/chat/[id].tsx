@@ -6,7 +6,7 @@ import { useAuth } from '../../src/context/AuthContext';
 import { useChatMessages, chatService, isClosedConversation } from '@daloa/api';
 import { colors, radii, spacing, typography, AppText, AppPressable, useAccent, showAlert } from '@daloa/ui';
 import { Send, Lock } from 'lucide-react-native';
-import { formatDate, censorMessageContent } from '@daloa/utils';
+import { censorMessageContent } from '@daloa/utils';
 import { AuthGuardView } from '../../src/components/common/AuthGuardView';
 import { useChatPartnerDetails } from '../../src/hooks/useChatPartnerDetails';
 import { ChatRoomHeader } from '../../src/components/chat/ChatRoomHeader';
@@ -14,6 +14,13 @@ import { PersonMenu } from '../../src/components/common/PersonMenu';
 import { useUserBlock } from '../../src/hooks/useUserBlock';
 
 import { useScreenTop } from '../../src/hooks/useScreenTop';
+
+/** « 14:05 » */
+const formatMessageTime = (iso: string): string => {
+  const d = new Date(iso);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
+
 export default function ChatRoomScreen() {
   const searchParams = useLocalSearchParams<{
     id: string;
@@ -74,16 +81,6 @@ export default function ChatRoomScreen() {
   const isReadOnly = isSupport && !isAdmin;
   const { isBlocked, setBlocked } = useUserBlock(user?.id, partnerId);
 
-  if (!user) {
-    return (
-      <AuthGuardView
-        title="Connexion requise"
-        description="Connectez-vous pour échanger directement avec vos correspondants."
-        fallbackRoute="/(tabs)"
-      />
-    );
-  }
-
   useEffect(() => {
     if (!user?.id) return;
     const channel = chatService.subscribeToMessages(user.id, () => refetch());
@@ -124,6 +121,17 @@ export default function ChatRoomScreen() {
       setIsSending(false);
     }
   };
+
+  // Après tous les hooks : sinon l'écran plante à la connexion ou à la déconnexion.
+  if (!user) {
+    return (
+      <AuthGuardView
+        title="Connexion requise"
+        description="Connectez-vous pour échanger directement avec vos correspondants."
+        fallbackRoute="/(tabs)"
+      />
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -176,10 +184,10 @@ export default function ChatRoomScreen() {
                   </AppText>
                   <AppText
                     variant="overline"
-                    color={isMine ? 'rgba(255,255,255,0.75)' : colors.text.subtle}
+                    color={isMine ? 'rgba(255,255,255,0.9)' : colors.text.subtle}
                     style={styles.bubbleTime}
                   >
-                    {formatDate(msg.created_at, true).split(' à ')[1] || ''}
+                    {formatMessageTime(msg.created_at)}
                   </AppText>
                 </View>
               </View>

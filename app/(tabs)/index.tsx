@@ -43,7 +43,6 @@ import { userBehaviorService } from '../../src/services/userBehaviorService';
 
 import { useScreenTop } from '../../src/hooks/useScreenTop';
 import { WelcomeSheet, usePreferredDistrict } from '../../src/components/system/WelcomeSheet';
-import { MarketPattern } from '../../src/components/common/MarketPattern';
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const screenTop = useScreenTop();
@@ -264,7 +263,6 @@ export default function HomeScreen() {
 
   return (
     <View style={[styles.rootContainer, { paddingTop: insets.top }]}>
-      <MarketPattern />
       <WelcomeSheet
         enabled={!user}
         onDistrict={setPickedDistrict}

@@ -22,7 +22,6 @@ import {
   type ExpressPayer,
   type ExpressStop,
 } from '../../src/components/express/expressForm.types';
-import { MarketPattern } from '../../src/components/common/MarketPattern';
 
 type FieldErrors = Partial<Record<'from' | 'to' | 'senderPhone' | 'recipientPhone', string>>;
 
@@ -164,7 +163,6 @@ export default function ExpressDeliveryScreen() {
   if (created) {
     return (
       <View style={[styles.container, { paddingTop: screenTop }]}>
-        <MarketPattern />
       <ScrollView style={styles.flex} contentContainerStyle={{ paddingBottom: insets.bottom + spacing[6] }}>
         <ExpressSuccessView
           orderId={created.orderId!}
@@ -212,7 +210,6 @@ export default function ExpressDeliveryScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <MarketPattern />
       <View style={[styles.header, { paddingTop: screenTop }]}>
         <AppPressable onPress={() => safeBack(router, '/(tabs)')} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Retour">
           <ArrowLeft size={22} color={colors.text.DEFAULT} />

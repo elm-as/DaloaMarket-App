@@ -219,8 +219,8 @@ export default function PacksScreen() {
           <View style={styles.perkRow}>
             <CheckCircle size={16} color={accent.DEFAULT} style={styles.perkIcon} />
             <AppText variant="caption" color={colors.text.body} style={styles.flex1}>
-              <AppText variant="caption" color={colors.text.body} style={styles.bold}>3x plus de contacts : </AppText>
-              Les articles boostés sont consultés en moyenne 3 fois plus vite.
+              <AppText variant="caption" color={colors.text.body} style={styles.bold}>Plus de contacts : </AppText>
+              Un article en tête de liste est vu par plus d’acheteurs.
             </AppText>
           </View>
           <View style={styles.perkRow}>

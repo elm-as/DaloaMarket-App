@@ -26,7 +26,7 @@ import {
   showAlert,
 } from '@daloa/ui';
 import { Bike, ArrowLeft, UserPlus, X, Clock, CheckCircle, Sparkles, Truck, Smartphone } from 'lucide-react-native';
-import { Haptics } from '@daloa/utils';
+import { Haptics, formatFCFA } from '@daloa/utils';
 import { safeBack } from '../../src/utils/navigation';
 import { AuthGuardView } from '../../src/components/common/AuthGuardView';
 
@@ -47,7 +47,7 @@ function ProGate({ accent }: { accent: any }) {
         paiement à la livraison avec le Pass Vendeur Pro.
       </AppText>
       <Button
-        title="Passer au Pro : 2 500 F/mois"
+        title={`Passer au Pro : ${formatFCFA(PRICING_CONFIG.proSubscription.monthlyPrice)}/mois`}
         variant="market"
         size="lg"
         onPress={() => router.push('/pro/become-pro' as any)}
