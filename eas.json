@@ -18,6 +18,16 @@
         "buildType": "apk"
       }
     },
+    "iphone-test": {
+      "node": "22.14.0",
+      "withoutCredentials": true,
+      "env": {
+        "EXPO_USE_PNPM": "1"
+      },
+      "ios": {
+        "config": "iphone-test.yml"
+      }
+    },
     "production": {
       "node": "22.14.0",
       "env": {

@@ -1,0 +1,44 @@
+# Version iPhone de test, sans compte Apple Developer payant.
+# Le fichier .ipa n'est pas signé : il s'installe depuis un PC avec un compte Apple gratuit.
+# Étapes d'installation : docs/TESTS_IPHONE.md du projet.
+build:
+  name: DaloaMarket pour iPhone (test, non signé)
+  steps:
+    - eas/checkout
+    - eas/use_npm_token
+    - eas/install_node_modules
+    - eas/resolve_build_config
+    - eas/prebuild
+    - run:
+        name: Installer les pods
+        working_directory: ./ios
+        command: pod install
+    - run:
+        name: Compiler sans signature
+        command: |
+          set -eo pipefail
+          xcodebuild build \
+            -workspace ios/DaloaMarket.xcworkspace \
+            -scheme DaloaMarket \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath ios/build \
+            -quiet \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+    - run:
+        name: Créer le fichier ipa
+        command: |
+          set -e
+          mkdir -p sortie/Payload
+          cp -R ios/build/Build/Products/Release-iphoneos/DaloaMarket.app sortie/Payload/
+          test -f sortie/Payload/DaloaMarket.app/main.jsbundle
+          cd sortie
+          zip -qry DaloaMarket-test.ipa Payload
+    - eas/upload_artifact:
+        name: Envoyer le fichier ipa
+        inputs:
+          type: application-archive
+          path: sortie/DaloaMarket-test.ipa
