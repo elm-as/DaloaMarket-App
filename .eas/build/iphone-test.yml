@@ -24,10 +24,11 @@ build:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath ios/build \
-            -quiet \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+            CODE_SIGN_IDENTITY="" \
+            | tee xcodebuild.log \
+            | grep --line-buffered -E "error:|PhaseScriptExecution|Metro|Bundl|Writing|BUILD"
     - run:
         name: Créer le fichier ipa
         command: |
